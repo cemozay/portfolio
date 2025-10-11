@@ -19,7 +19,7 @@ export default function Card({
   const baseClasses =
     "bg-retro-bg dark:bg-retro-bg-dark border-2 border-retro-primary dark:border-retro-border-dark p-6 relative overflow-hidden";
   const hoverClasses = hover
-    ? "hover:border-retro-accent dark:hover:border-retro-accent transition-all duration-300"
+    ? "hover:border-retro-accent dark:hover:border-retro-accent transition-all duration-200"
     : "";
   const glowClasses = glow ? "pixel-glow" : "";
 
@@ -28,8 +28,8 @@ export default function Card({
       className={`${baseClasses} ${hoverClasses} ${glowClasses} ${className}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      whileHover={hover ? { y: -5 } : {}}
+      transition={{ duration: 0.2 }}
+      whileHover={hover ? { y: -8, transition: { duration: 0.2 } } : {}}
     >
       {children}
     </motion.div>

@@ -2,11 +2,12 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
 
 export default function NotFound() {
   const locale = useLocale();
+  const t = useTranslations("notFound");
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
@@ -21,13 +22,10 @@ export default function NotFound() {
             className="mb-8"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="font-pixel text-6xl sm:text-8xl text-retro-primary dark:text-retro-text-dark mb-4">
-              404
-            </div>
-            <div className="font-pixel text-2xl sm:text-3xl text-retro-primary dark:text-retro-text-dark">
-              GAME OVER
+            <div className="font-mono text-6xl sm:text-8xl text-retro-primary dark:text-retro-text-dark mb-4">
+              {t("title")}
             </div>
           </motion.div>
 
@@ -36,12 +34,11 @@ export default function NotFound() {
             className="font-mono text-lg text-retro-text dark:text-retro-text-dark mb-8"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+            transition={{ duration: 0.6 }}
           >
-            The page you&apos;re looking for doesn&apos;t exist in this
-            dimension.
+            {t("message")}
             <br />
-            Maybe it got lost in the pixel void?
+            {t("submessage")}
           </motion.p>
 
           {/* Action Buttons */}
@@ -49,16 +46,11 @@ export default function NotFound() {
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
+            transition={{ duration: 0.6 }}
           >
             <Link href={`/${locale}`}>
-              <Button size="lg" variant="primary">
-                Return to Base
-              </Button>
-            </Link>
-            <Link href={`/${locale}/projects`}>
               <Button size="lg" variant="outline">
-                Explore Projects
+                {t("returnHome")}
               </Button>
             </Link>
           </motion.div>
@@ -68,15 +60,23 @@ export default function NotFound() {
             className="mt-12 font-mono text-xs text-retro-primary dark:text-retro-text-dark opacity-50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.5 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
+            transition={{ duration: 0.6 }}
           >
             <pre>{`
-    ██████╗  ██████╗  ██████╗ 
-    ██╔══██╗██╔═══██╗██╔═══██╗
-    ██████╔╝██║   ██║██║   ██║
-    ██╔══██╗██║   ██║██║   ██║
-    ██║  ██║╚██████╔╝╚██████╔╝
-    ╚═╝  ╚═╝ ╚═════╝  ╚═════╝ 
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣀⡀⠒⠒⠦⣄⡀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢀⣤⣶⡾⠿⠿⠿⠿⣿⣿⣶⣦⣄⠙⠷⣤⡀⠀⠀⠀⠀
+⠀⠀⠀⣠⡾⠛⠉⠀⠀⠀⠀⠀⠀⠀⠈⠙⠻⣿⣷⣄⠘⢿⡄⠀⠀⠀
+⠀⢀⡾⠋⠀⠀⠀⠀⠀⠀⠀⠀⠐⠂⠠⢄⡀⠈⢿⣿⣧⠈⢿⡄⠀⠀
+⢀⠏⠀⠀⠀⢀⠄⣀⣴⣾⠿⠛⠛⠛⠷⣦⡙⢦⠀⢻⣿⡆⠘⡇⠀⠀
+⠀⠀⠀⠀⡐⢁⣴⡿⠋⢀⠠⣠⠤⠒⠲⡜⣧⢸⠄⢸⣿⡇⠀⡇⠀⠀
+⠀⠀⠀⡼⠀⣾⡿⠁⣠⢃⡞⢁⢔⣆⠔⣰⠏⡼⠀⣸⣿⠃⢸⠃⠀⠀
+⠀⠀⢰⡇⢸⣿⡇⠀⡇⢸⡇⣇⣀⣠⠔⠫⠊⠀⣰⣿⠏⡠⠃⠀⠀⢀
+⠀⠀⢸⡇⠸⣿⣷⠀⢳⡈⢿⣦⣀⣀⣀⣠⣴⣾⠟⠁⠀⠀⠀⠀⢀⡎
+⠀⠀⠘⣷⠀⢻⣿⣧⠀⠙⠢⠌⢉⣛⠛⠋⠉⠀⠀⠀⠀⠀⠀⣠⠎⠀
+⠀⠀⠀⠹⣧⡀⠻⣿⣷⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⡾⠃⠀⠀
+⠀⠀⠀⠀⠈⠻⣤⡈⠻⢿⣿⣷⣦⣤⣤⣤⣤⣤⣴⡾⠛⠉⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠈⠙⠶⢤⣈⣉⠛⠛⠛⠛⠋⠉⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
             `}</pre>
           </motion.div>
         </motion.div>

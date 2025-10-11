@@ -12,18 +12,17 @@ const config: Config = {
       colors: {
         // Light theme colors
         "retro-bg": "#FAF4E5",
-        "retro-primary": "#FF9800",
-        "retro-accent": "#FFB84C",
+        "retro-primary": "#e67e22",
+        "retro-accent": "#f39c12",
         "retro-text": "#0D0D0D",
-        "retro-border": "#FF9800",
+        "retro-border": "#e67e22",
 
         // Dark theme colors
         "retro-bg-dark": "#0D0D0D",
         "retro-text-dark": "#FAF4E5",
-        "retro-border-dark": "#FF9800",
+        "retro-border-dark": "#f39c12",
       },
       fontFamily: {
-        pixel: ["Press Start 2P", "monospace"],
         mono: ["Space Mono", "IBM Plex Mono", "monospace"],
       },
       animation: {
@@ -34,10 +33,12 @@ const config: Config = {
       keyframes: {
         "pixel-glow": {
           "0%": {
-            boxShadow: "0 0 5px #FF9800, 0 0 10px #FF9800, 0 0 15px #FF9800",
+            boxShadow:
+              "0 0 5px var(--primary), 0 0 10px var(--primary), 0 0 15px var(--primary)",
           },
           "100%": {
-            boxShadow: "0 0 10px #FF9800, 0 0 20px #FF9800, 0 0 30px #FF9800",
+            boxShadow:
+              "0 0 10px var(--primary), 0 0 20px var(--primary), 0 0 30px var(--primary)",
           },
         },
         scanline: {

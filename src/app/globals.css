@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,17 +7,17 @@
 :root {
   --background: #faf4e5;
   --foreground: #0d0d0d;
-  --primary: #ff9800;
-  --accent: #ffb84c;
-  --border: #ff9800;
+  --primary: #e67e22;
+  --accent: #f39c12;
+  --border: #e67e22;
 }
 
 .dark {
   --background: #0d0d0d;
   --foreground: #faf4e5;
-  --primary: #ff9800;
-  --accent: #ffb84c;
-  --border: #ff9800;
+  --primary: #f39c12;
+  --accent: #e67e22;
+  --border: #f39c12;
 }
 
 * {

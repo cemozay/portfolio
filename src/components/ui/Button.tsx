@@ -23,15 +23,15 @@ export default function Button({
   type = "button",
 }: ButtonProps) {
   const baseClasses =
-    "font-pixel text-xs uppercase tracking-wider transition-all duration-300 cursor-pointer relative overflow-hidden";
+    "font-mono font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer relative overflow-hidden";
 
   const variantClasses = {
     primary:
-      "bg-retro-primary text-retro-bg border-2 border-retro-primary hover:bg-retro-accent hover:border-retro-accent pixel-glow",
+      "bg-[var(--primary)] text-[var(--background)] border-2 border-[var(--primary)] hover:bg-[var(--accent)] hover:border-[var(--accent)] pixel-glow",
     secondary:
-      "bg-retro-bg text-retro-primary border-2 border-retro-primary hover:bg-retro-primary hover:text-retro-bg",
+      "bg-[var(--background)] text-[var(--primary)] border-2 border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--background)]",
     outline:
-      "bg-transparent text-retro-primary border-2 border-retro-primary hover:bg-retro-primary hover:text-retro-bg",
+      "bg-transparent text-[var(--primary)] border-2 border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--background)]",
   };
 
   const sizeClasses = {
@@ -48,17 +48,21 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${disabledClasses} ${className}`}
-      whileHover={!disabled ? { scale: 1.05 } : {}}
-      whileTap={!disabled ? { scale: 0.95 } : {}}
+      whileHover={
+        !disabled ? { scale: 1.05, transition: { duration: 0.2 } } : {}
+      }
+      whileTap={!disabled ? { scale: 0.95, transition: { duration: 0.2 } } : {}}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10 flex items-center justify-center">
+        {children}
+      </span>
       {!disabled && (
         <motion.div
-          className="absolute inset-0 bg-retro-accent opacity-0"
-          whileHover={{ opacity: 0.1 }}
+          className="absolute inset-0 bg-[var(--accent)] opacity-0"
+          whileHover={{ opacity: 0.1, transition: { duration: 0.2 } }}
           transition={{ duration: 0.2 }}
         />
       )}

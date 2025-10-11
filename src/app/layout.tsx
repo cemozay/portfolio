@@ -16,6 +16,18 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Yunus Cem Özay" }],
   creator: "Yunus Cem Özay",
+  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icon0.svg", type: "image/svg+xml" },
+      { url: "/icon1.png", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+  },
+  appleWebApp: {
+    title: "Yunus Cem Özay",
+  },
   openGraph: {
     type: "website",
     url: "https://cemozay.com",

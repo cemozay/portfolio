@@ -2,7 +2,6 @@
   "common": {
     "navigation": {
       "home": "Home",
-      "projects": "Projects",
       "about": "About",
       "contact": "Contact"
     },
@@ -31,17 +30,6 @@
       "title": "Tech Stack",
       "subtitle": "Technologies I work with"
     }
-  },
-  "projects": {
-    "title": "My Projects",
-    "subtitle": "A collection of my work",
-    "filter": {
-      "all": "All",
-      "web": "Web",
-      "mobile": "Mobile",
-      "backend": "Backend"
-    },
-    "noProjects": "No projects found"
   },
   "about": {
     "title": "About Me",
@@ -78,12 +66,25 @@
       "email": "Email",
       "subject": "Subject",
       "message": "Message",
-      "send": "Send Message"
+      "send": "Send Message",
+      "sending": "Sending...",
+      "success": "Message sent successfully!",
+      "error": "Failed to send message. Please try again.",
+      "validation": {
+        "required": "This field is required",
+        "email": "Please enter a valid email address"
+      }
     },
     "social": {
       "email": "Email",
       "github": "GitHub",
       "linkedin": "LinkedIn"
     }
+  },
+  "notFound": {
+    "title": "404",
+    "message": "The page you're looking for doesn't exist in this dimension.",
+    "submessage": "Maybe it got lost in the pixel void?",
+    "returnHome": "Return to Home"
   }
 }

@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "../ui/ThemeToggle";
 import LanguageToggle from "../ui/LanguageToggle";
+import Logo from "../ui/Logo";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -29,14 +30,9 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <motion.div className="flex-shrink-0" whileHover={{ scale: 1.05 }}>
-            <Link
-              href={`/${locale}`}
-              className="font-pixel text-lg text-retro-primary dark:text-retro-text-dark"
-            >
-              CEM
-            </Link>
-          </motion.div>
+          <Link href={`/${locale}`} className="flex-shrink-0">
+            <Logo width={64} height={64} priority={true} />
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
@@ -45,14 +41,14 @@ export default function Header() {
                 key={item.name}
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                transition={{ duration: 0.5 }}
               >
                 <Link
                   href={item.href}
-                  className="font-mono text-sm uppercase tracking-wider text-retro-text dark:text-retro-text-dark hover:text-retro-primary dark:hover:text-retro-primary transition-colors duration-300 relative group"
+                  className="font-mono text-sm uppercase tracking-wider text-retro-text dark:text-retro-text-dark hover:text-retro-primary dark:hover:text-retro-primary transition-colors duration-200 relative group"
                 >
                   {item.name}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-retro-primary group-hover:w-full transition-all duration-300"></span>
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-retro-primary group-hover:w-full transition-all duration-200"></span>
                 </Link>
               </motion.div>
             ))}
@@ -71,8 +67,8 @@ export default function Header() {
             <motion.button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-2 border-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark text-retro-primary dark:text-retro-text-dark"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.1, transition: { duration: 0.2 } }}
+              whileTap={{ scale: 0.9, transition: { duration: 0.2 } }}
             >
               {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </motion.button>
@@ -94,11 +90,11 @@ export default function Header() {
                   key={item.name}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
+                  transition={{ duration: 0.3 }}
                 >
                   <Link
                     href={item.href}
-                    className="block px-3 py-2 font-mono text-sm uppercase tracking-wider text-retro-text dark:text-retro-text-dark hover:text-retro-primary dark:hover:text-retro-primary hover:bg-retro-primary/10 dark:hover:bg-retro-primary/10 transition-all duration-300"
+                    className="block px-3 py-2 font-mono text-sm uppercase tracking-wider text-retro-text dark:text-retro-text-dark hover:text-retro-primary dark:hover:text-retro-primary hover:bg-retro-primary/10 dark:hover:bg-retro-primary/10 transition-all duration-200"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {item.name}

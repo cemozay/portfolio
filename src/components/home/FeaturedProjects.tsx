@@ -6,7 +6,7 @@ import Card from "../ui/Card";
 import Button from "../ui/Button";
 import Badge from "../ui/Badge";
 import { projects } from "@/data/projects";
-import { ExternalLink, Github } from "lucide-react";
+import { Github } from "lucide-react";
 
 export default function FeaturedProjects() {
   const t = useTranslations("home.featuredProjects");
@@ -27,7 +27,7 @@ export default function FeaturedProjects() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2 className="font-pixel text-3xl sm:text-4xl lg:text-5xl text-retro-primary dark:text-retro-text-dark mb-4">
+          <h2 className="font-mono font-bold text-3xl sm:text-4xl lg:text-5xl text-retro-primary dark:text-retro-text-dark mb-4">
             {t("title")}
           </h2>
           <p className="font-mono text-lg text-retro-text dark:text-retro-text-dark">
@@ -42,20 +42,30 @@ export default function FeaturedProjects() {
               key={project.id}
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
+              transition={{ duration: 0.6 }}
               viewport={{ once: true }}
             >
               <Card className="h-full flex flex-col">
                 {/* Project Image */}
-                <div className="w-full h-48 bg-retro-primary/10 dark:bg-retro-primary/20 mb-4 flex items-center justify-center border-2 border-retro-primary dark:border-retro-border-dark">
-                  <div className="font-pixel text-2xl text-retro-primary dark:text-retro-text-dark">
-                    {project.title.charAt(0)}
-                  </div>
+                <div className="w-full h-48 bg-retro-primary/10 dark:bg-retro-primary/20 mb-4 flex items-center justify-center border-2 border-retro-primary dark:border-retro-border-dark overflow-hidden">
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                      const fallback = document.createElement("div");
+                      fallback.className =
+                        "font-mono text-2xl text-retro-primary dark:text-retro-text-dark";
+                      fallback.textContent = project.title.charAt(0);
+                      e.currentTarget.parentElement?.appendChild(fallback);
+                    }}
+                  />
                 </div>
 
                 {/* Project Info */}
                 <div className="flex-1 flex flex-col">
-                  <h3 className="font-pixel text-lg text-retro-primary dark:text-retro-text-dark mb-2">
+                  <h3 className="font-mono font-bold text-xl text-retro-primary dark:text-retro-text-dark mb-2">
                     {project.title}
                   </h3>
                   <p className="font-mono text-sm text-retro-text dark:text-retro-text-dark mb-4 flex-1">
@@ -77,34 +87,23 @@ export default function FeaturedProjects() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex gap-2">
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1"
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1"
+                    >
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full flex items-center justify-center"
                       >
-                        <Button variant="outline" size="sm" className="w-full">
-                          <Github size={16} className="mr-2" />
-                          {tButtons("viewCode")}
-                        </Button>
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1"
-                      >
-                        <Button variant="primary" size="sm" className="w-full">
-                          <ExternalLink size={16} className="mr-2" />
-                          {tButtons("liveDemo")}
-                        </Button>
-                      </a>
-                    )}
-                  </div>
+                        <Github size={16} className="mr-2" />
+                        {tButtons("viewCode")}
+                      </Button>
+                    </a>
+                  )}
                 </div>
               </Card>
             </motion.div>

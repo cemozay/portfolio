@@ -24,21 +24,23 @@ export default function Hero() {
             className="mb-8"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="w-32 h-32 mx-auto border-4 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark pixel-glow">
-              <div className="w-full h-full bg-retro-primary/20 flex items-center justify-center font-pixel text-4xl text-retro-primary dark:text-retro-text-dark">
-                YC
-              </div>
+            <div className="w-80 h-80 mx-auto border-4 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark pixel-glow overflow-hidden">
+              <img
+                src="/images/profile/profile.png"
+                alt="Profile Picture"
+                className="w-full h-full object-cover"
+              />
             </div>
           </motion.div>
 
           {/* Title */}
           <motion.h1
-            className="font-pixel text-4xl sm:text-6xl lg:text-7xl text-retro-primary dark:text-retro-text-dark mb-4"
+            className="font-mono font-bold text-4xl sm:text-6xl lg:text-7xl text-retro-primary dark:text-retro-text-dark mb-4"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+            transition={{ duration: 0.6 }}
           >
             {t("title")}
           </motion.h1>
@@ -48,7 +50,7 @@ export default function Hero() {
             className="font-mono text-xl sm:text-2xl lg:text-3xl text-retro-text dark:text-retro-text-dark mb-6"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
+            transition={{ duration: 0.6 }}
           >
             {t("subtitle")}
           </motion.h2>
@@ -58,7 +60,7 @@ export default function Hero() {
             className="font-mono text-base sm:text-lg lg:text-xl text-retro-text dark:text-retro-text-dark mb-8 max-w-3xl mx-auto leading-relaxed"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
+            transition={{ duration: 0.6 }}
           >
             {t("description")}
           </motion.p>
@@ -68,7 +70,7 @@ export default function Hero() {
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.0 }}
+            transition={{ duration: 0.6 }}
           >
             <Link href={`/${locale}/about`}>
               <Button size="lg" variant="primary">

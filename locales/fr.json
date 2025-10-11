@@ -1,0 +1,83 @@
+{
+  "common": {
+    "navigation": {
+      "home": "Accueil",
+      "about": "À propos",
+      "contact": "Contact"
+    },
+    "buttons": {
+      "viewProjects": "En savoir plus",
+      "getInTouch": "Prendre contact",
+      "viewCode": "Voir le code",
+      "liveDemo": "Démo en direct",
+      "sendMessage": "Envoyer le message"
+    },
+    "language": {
+      "switchTo": "Switch to English"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Bonjour, je suis Yunus Cem",
+      "subtitle": "Développeur Full Stack",
+      "description": "Je crée des applications web et mobiles modernes. Passionné par le code propre et les designs pixel-perfect."
+    },
+    "featuredProjects": {
+      "title": "Projets en vedette",
+      "subtitle": "Quelques-uns de mes travaux récents"
+    },
+    "skills": {
+      "title": "Stack technologique",
+      "subtitle": "Technologies avec lesquelles je travaille"
+    }
+  },
+  "about": {
+    "title": "À propos de moi",
+    "subtitle": "Apprenez à me connaître",
+    "description": "Je suis un développeur full-stack passionné avec une expérience en développement web, mobile et de jeux. J'ai commencé la programmation avec le développement de jeux mobiles Unity et je travaille maintenant avec des technologies modernes.",
+    "education": {
+      "title": "Éducation",
+      "degree": "Génie électrique",
+      "university": "Université technique de Yildiz",
+      "year": "2021-2025"
+    },
+    "experience": {
+      "title": "Expérience",
+      "current": "Présent"
+    },
+    "interests": {
+      "title": "Intérêts",
+      "items": [
+        "Développement de jeux",
+        "Développement web",
+        "Développement mobile",
+        "Jeux vidéo",
+        "Musique",
+        "Cinéma"
+      ]
+    }
+  },
+  "contact": {
+    "title": "Contactez-moi",
+    "subtitle": "Travaillons ensemble",
+    "description": "Je suis toujours intéressé par de nouvelles opportunités et des projets passionnants. N'hésitez pas à me contacter !",
+    "form": {
+      "name": "Nom",
+      "email": "E-mail",
+      "subject": "Sujet",
+      "message": "Message",
+      "send": "Envoyer le message"
+    },
+    "social": {
+      "email": "E-mail",
+      "github": "GitHub",
+      "linkedin": "LinkedIn"
+    }
+  },
+  "notFound": {
+    "title": "404",
+    "message": "La page que vous recherchez n'existe pas dans cette dimension.",
+    "submessage": "Peut-être s'est-elle perdue dans le vide de pixels ?",
+    "returnHome": "Retour à l'accueil"
+  }
+}
