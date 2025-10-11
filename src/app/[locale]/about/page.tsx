@@ -31,7 +31,7 @@ export default function AboutPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <h1 className="font-pixel text-4xl sm:text-5xl lg:text-6xl text-retro-primary dark:text-retro-text-dark mb-4">
+          <h1 className="font-mono font-bold text-4xl sm:text-5xl lg:text-6xl text-retro-primary dark:text-retro-text-dark mb-4">
             {t("title")}
           </h1>
           <p className="font-mono text-lg text-retro-text dark:text-retro-text-dark">
@@ -44,17 +44,27 @@ export default function AboutPage() {
           className="mb-16"
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          transition={{ duration: 0.6 }}
         >
           <Card className="text-center">
             {/* Avatar */}
-            <div className="w-32 h-32 mx-auto mb-6 border-4 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark pixel-glow">
-              <div className="w-full h-full bg-retro-primary/20 flex items-center justify-center font-pixel text-4xl text-retro-primary dark:text-retro-text-dark">
-                C
-              </div>
+            <div className="w-32 h-32 mx-auto mb-6 border-4 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark pixel-glow overflow-hidden">
+              <img
+                src="/images/profile/profile.jpg"
+                alt={personalInfo.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                  const fallback = document.createElement("div");
+                  fallback.className =
+                    "w-full h-full bg-retro-primary/20 flex items-center justify-center font-mono text-4xl text-retro-primary dark:text-retro-text-dark";
+                  fallback.textContent = personalInfo.name.charAt(0);
+                  e.currentTarget.parentElement?.appendChild(fallback);
+                }}
+              />
             </div>
 
-            <h2 className="font-pixel text-2xl text-retro-primary dark:text-retro-text-dark mb-4">
+            <h2 className="font-mono font-bold text-2xl text-retro-primary dark:text-retro-text-dark mb-4">
               {personalInfo.name}
             </h2>
 
@@ -79,7 +89,7 @@ export default function AboutPage() {
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+            transition={{ duration: 0.6 }}
           >
             <Card>
               <div className="flex items-center mb-6">
@@ -87,7 +97,7 @@ export default function AboutPage() {
                   size={24}
                   className="mr-3 text-retro-primary dark:text-retro-text-dark"
                 />
-                <h3 className="font-pixel text-xl text-retro-primary dark:text-retro-text-dark">
+                <h3 className="font-mono font-bold text-xl text-retro-primary dark:text-retro-text-dark">
                   {t("education.title")}
                 </h3>
               </div>
@@ -118,7 +128,7 @@ export default function AboutPage() {
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
+            transition={{ duration: 0.6 }}
           >
             <Card>
               <div className="flex items-center mb-6">
@@ -126,7 +136,7 @@ export default function AboutPage() {
                   size={24}
                   className="mr-3 text-retro-primary dark:text-retro-text-dark"
                 />
-                <h3 className="font-pixel text-xl text-retro-primary dark:text-retro-text-dark">
+                <h3 className="font-mono font-bold text-xl text-retro-primary dark:text-retro-text-dark">
                   {t("experience.title")}
                 </h3>
               </div>
@@ -164,7 +174,7 @@ export default function AboutPage() {
           className="mt-16"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
+          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
           <Card>
@@ -173,7 +183,7 @@ export default function AboutPage() {
                 size={24}
                 className="mr-3 text-retro-primary dark:text-retro-text-dark"
               />
-              <h3 className="font-pixel text-xl text-retro-primary dark:text-retro-text-dark">
+              <h3 className="font-mono font-bold text-xl text-retro-primary dark:text-retro-text-dark">
                 {t("interests.title")}
               </h3>
             </div>
@@ -182,11 +192,11 @@ export default function AboutPage() {
               {interests.map((interest, index) => (
                 <motion.div
                   key={index}
-                  className="text-center p-4 border-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark hover:border-retro-accent dark:hover:border-retro-accent transition-all duration-300"
-                  whileHover={{ scale: 1.05 }}
+                  className="text-center p-4 border-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark hover:border-retro-accent dark:hover:border-retro-accent transition-all duration-200"
+                  whileHover={{ scale: 1.05, transition: { duration: 0.2 } }}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: index * 0.1 }}
+                  transition={{ duration: 0.4 }}
                   viewport={{ once: true }}
                 >
                   <div className="text-3xl mb-3">{interest.icon}</div>

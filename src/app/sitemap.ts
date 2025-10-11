@@ -2,8 +2,8 @@ import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://cemozay.com";
-  const locales = ["en", "tr"];
-  const pages = ["", "/projects", "/about", "/contact"];
+  const locales = ["en", "tr", "fr"];
+  const pages = ["", "/about", "/contact"];
 
   const sitemap: MetadataRoute.Sitemap = [];
 
@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
           languages: {
             en: `${baseUrl}/en${page}`,
             tr: `${baseUrl}/tr${page}`,
+            fr: `${baseUrl}/fr${page}`,
           },
         },
       });

@@ -2,7 +2,6 @@
   "common": {
     "navigation": {
       "home": "Ana Sayfa",
-      "projects": "Projeler",
       "about": "Hakkımda",
       "contact": "İletişim"
     },
@@ -31,17 +30,6 @@
       "title": "Teknoloji Yığını",
       "subtitle": "Çalıştığım teknolojiler"
     }
-  },
-  "projects": {
-    "title": "Projelerim",
-    "subtitle": "Çalışmalarımın koleksiyonu",
-    "filter": {
-      "all": "Tümü",
-      "web": "Web",
-      "mobile": "Mobil",
-      "backend": "Backend"
-    },
-    "noProjects": "Proje bulunamadı"
   },
   "about": {
     "title": "Hakkımda",
@@ -78,12 +66,25 @@
       "email": "E-posta",
       "subject": "Konu",
       "message": "Mesaj",
-      "send": "Mesaj Gönder"
+      "send": "Mesaj Gönder",
+      "sending": "Gönderiliyor...",
+      "success": "Mesaj başarıyla gönderildi!",
+      "error": "Mesaj gönderilemedi. Lütfen tekrar deneyin.",
+      "validation": {
+        "required": "Bu alan zorunludur",
+        "email": "Lütfen geçerli bir e-posta adresi girin"
+      }
     },
     "social": {
       "email": "E-posta",
       "github": "GitHub",
       "linkedin": "LinkedIn"
     }
+  },
+  "notFound": {
+    "title": "404",
+    "message": "Aradığınız sayfa bu boyutta mevcut değil.",
+    "submessage": "Belki de piksel boşluğunda kayboldu?",
+    "returnHome": "Ana Sayfaya Dön"
   }
 }

@@ -12,6 +12,7 @@ Modern portfolio website with retro pixel art aesthetics. Built with Next.js 15,
 - **📜 Scroll Snap**: Section-based scrolling with snap effects
 - **♿ Accessible**: Semantic HTML and ARIA labels for accessibility
 - **⚡ Performance**: Optimized with Next.js 15 and modern best practices
+- **📧 Contact Form**: Functional contact form with EmailJS integration
 
 ## 🛠️ Tech Stack
 
@@ -21,7 +22,8 @@ Modern portfolio website with retro pixel art aesthetics. Built with Next.js 15,
 - **Animations**: Framer Motion
 - **Internationalization**: next-intl
 - **Icons**: Lucide React
-- **Fonts**: Press Start 2P (Pixel), Space Mono (Monospace)
+- **Fonts**: Space Mono (Monospace)
+- **Email Service**: EmailJS
 
 ## 🌍 Internationalization
 
@@ -52,7 +54,7 @@ Animations are powered by Framer Motion:
 - **Hover Effects**: Interactive hover states
 - **Loading States**: Retro loading animations
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 

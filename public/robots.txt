@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cemozay.dev/sitemap.xml
+Sitemap: https://cemozay.com/sitemap.xml
