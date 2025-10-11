@@ -48,9 +48,9 @@ export default function AboutPage() {
         >
           <Card className="text-center">
             {/* Avatar */}
-            <div className="w-32 h-32 mx-auto mb-6 border-4 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark pixel-glow overflow-hidden">
+            <div className="w-64 h-64 mx-auto mb-6 border-4 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark pixel-glow overflow-hidden">
               <img
-                src="/images/profile/profile.jpg"
+                src="/images/profile/profile.png"
                 alt={personalInfo.name}
                 className="w-full h-full object-cover"
                 onError={(e) => {
