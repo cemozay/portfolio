@@ -11,6 +11,7 @@ import { Github } from "lucide-react";
 export default function FeaturedProjects() {
   const t = useTranslations("home.featuredProjects");
   const tButtons = useTranslations("common.buttons");
+  const tProjects = useTranslations("projects");
   const featuredProjects = projects;
 
   return (
@@ -64,46 +65,53 @@ export default function FeaturedProjects() {
                 </div>
 
                 {/* Project Info */}
-                <div className="flex-1 flex flex-col">
-                  <h3 className="font-mono font-bold text-xl text-retro-primary dark:text-retro-text-dark mb-2">
-                    {project.title}
-                  </h3>
-                  <p className="font-mono text-sm text-retro-text dark:text-retro-text-dark mb-4 flex-1">
-                    {project.description}
-                  </p>
-
-                  {/* Technologies */}
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.technologies.slice(0, 3).map((tech) => (
-                      <Badge key={tech} variant="secondary" size="sm">
-                        {tech}
-                      </Badge>
-                    ))}
-                    {project.technologies.length > 3 && (
-                      <Badge variant="secondary" size="sm">
-                        +{project.technologies.length - 3}
-                      </Badge>
-                    )}
+                <div className="flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-mono font-bold text-xl text-retro-primary dark:text-retro-text-dark mb-2">
+                      {tProjects(`items.${project.id}.title`)}
+                    </h3>
+                    <p className="font-mono text-sm text-retro-text dark:text-retro-text-dark mb-4">
+                      {tProjects(`items.${project.id}.description`)}
+                    </p>
                   </div>
 
-                  {/* Action Buttons */}
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1"
+                  <div className="mt-auto">
+                    {/* Technologies */}
+                    <div
+                      className={`flex flex-wrap gap-2 ${
+                        project.githubUrl ? "mb-4" : ""
+                      }`}
                     >
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full flex items-center justify-center"
+                      {project.technologies.slice(0, 3).map((tech) => (
+                        <Badge key={tech} variant="secondary" size="sm">
+                          {tech}
+                        </Badge>
+                      ))}
+                      {project.technologies.length > 3 && (
+                        <Badge variant="secondary" size="sm">
+                          +{project.technologies.length - 3}
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Action Buttons */}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        <Github size={16} className="mr-2" />
-                        {tButtons("viewCode")}
-                      </Button>
-                    </a>
-                  )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full flex items-center justify-center"
+                        >
+                          <Github size={16} className="mr-2" />
+                          {tButtons("viewCode")}
+                        </Button>
+                      </a>
+                    )}
+                  </div>
                 </div>
               </Card>
             </motion.div>
