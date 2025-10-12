@@ -62,13 +62,12 @@ export const experience: Experience[] = [
     description:
       "Full stack development using ColdFusion, MSSQL, PostgreSQL and Vue.js. Building scalable web and mobile applications, developing RESTful APIs and optimizing system performance and contributed to the development of Wappi mobile application.",
     technologies: [
-      "ColdFusion",
-      "Vue.js",
+      "COLDFUSION",
+      "VUE.JS",
       "MSSQL",
-      "PostgreSQL",
-      "RESTful APIs",
-      "Git",
-      "Docker",
+      "POSTGRESQL",
+      "RESTFUL APIs",
+      "DOCKER",
     ],
   },
   {
@@ -77,7 +76,7 @@ export const experience: Experience[] = [
     period: "February 2022 - September 2023",
     description:
       "Started as an intern and advanced to Junior Software Developer within three months. Worked on web application using ColdFusion and MSSQL.",
-    technologies: ["ColdFusion", "MSSQL", "JavaScript", "HTML", "CSS", "Git"],
+    technologies: ["COLDFUSION", "MSSQL", "JAVASCRIPT", "HTML", "CSS", "GIT"],
   },
 ];
 
@@ -85,7 +84,7 @@ export const interests: Interest[] = [
   {
     name: "Game Development",
     description:
-      "Participated in IEEE Game Team and BUGLAB Tekmer and developed several hyper-casual mobile games using Unity and C#. Explored game mechanics, physics engines, animations, and UI/UX design for mobile platforms.",
+      "Built hyper-casual mobile games with Unity; explored gameplay, physics, animation, and mobile UI/UX.",
     icon: "🎮",
   },
   {
@@ -107,7 +106,7 @@ export const interests: Interest[] = [
     icon: "🕹️",
   },
   {
-    name: "Movies & TV Series",
+    name: "Movies & TV Shows",
     description:
       "Big fan of movies and TV series. Created Moview, a social review platform for tracking and discussing content.",
     icon: "🎬",

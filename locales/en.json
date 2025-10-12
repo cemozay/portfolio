@@ -6,14 +6,12 @@
       "contact": "Contact"
     },
     "buttons": {
-      "viewProjects": "Learn More",
+      "aboutMe": "Get to Know Me",
       "getInTouch": "Get In Touch",
       "viewCode": "View Code",
-      "liveDemo": "Live Demo",
       "sendMessage": "Send Message"
     },
     "language": {
-      "switchTo": "Switch to Turkish",
       "changeLanguage": "Change Language",
       "languages": {
         "en": "English",
@@ -25,8 +23,8 @@
   "home": {
     "hero": {
       "title": "Hi, I'm Yunus Cem",
-      "subtitle": "Full Stack Developer",
-      "description": "I create modern web and mobile applications. Passionate about clean code and pixel-perfect designs."
+      "subtitle": "Full-Stack Developer",
+      "description": "I build modern web and mobile applications, and I'm passionate about clean code and pixel-perfect design."
     },
     "featuredProjects": {
       "title": "Featured Projects",
@@ -37,8 +35,8 @@
       "subtitle": "Technologies I work with",
       "categories": {
         "all": "All",
-        "frontend": "Frontend",
-        "backend": "Backend",
+        "frontend": "Front-end",
+        "backend": "Back-end",
         "mobile": "Mobile",
         "tools": "Tools"
       }
@@ -46,28 +44,86 @@
   },
   "about": {
     "title": "About Me",
-    "subtitle": "Get to know me better",
-    "description": "I'm a passionate full-stack developer with experience in web, mobile, and game development. I started programming with Unity mobile game development and now work with modern technologies.",
+    "subtitle": "A quick introduction",
+    "description": "I'm a passionate full-stack developer with experience in web, mobile, and game development. I started programming by building mobile games with Unity and now work with modern technologies.",
     "education": {
       "title": "Education",
-      "degree": "Electrical Engineering",
-      "university": "Yildiz Technical University",
-      "year": "2021-2025"
+      "items": {
+        "university": {
+          "degree": "Electrical Engineering",
+          "school": "Yildiz Technical University",
+          "year": "2021"
+        },
+        "highschool": {
+          "degree": "High School Diploma",
+          "school": "Saint Benoît French High School",
+          "year": "2016 - 2021"
+        }
+      }
     },
     "experience": {
       "title": "Experience",
-      "current": "Present"
+      "current": "Present",
+      "items": {
+        "fullstack": {
+          "title": "Full-Stack Developer",
+          "company": "Workcube Türkiye",
+          "period": "October 2023 - Present",
+          "description": "Full-stack development using ColdFusion, PostgreSQL, MSSQL, and Vue.js. Building scalable web and mobile applications, developing RESTful APIs, optimizing system performance, and contributing to the Wappi mobile application."
+        },
+        "junior": {
+          "title": "Junior Software Developer",
+          "company": "Workcube Türkiye",
+          "period": "February 2022 - September 2023",
+          "description": "Started as an intern and advanced to Junior Software Developer within three months. Worked on web applications using ColdFusion and SQL Server (MSSQL)."
+        }
+      }
     },
     "interests": {
       "title": "Interests",
-      "items": [
-        "Game Development",
-        "Web Development",
-        "Mobile Development",
-        "Gaming",
-        "Movies & TV Series",
-        "Learning New Technologies"
-      ]
+      "items": {
+        "gamedev": {
+          "name": "Game Development",
+          "description": "Built hyper-casual mobile games with Unity (C#); explored gameplay, physics, animation, and mobile UI/UX."
+        },
+        "webdev": {
+          "name": "Web Development",
+          "description": "Building modern, scalable web applications with cutting-edge technologies and best practices."
+        },
+        "mobiledev": {
+          "name": "Mobile Development",
+          "description": "Developing cross-platform mobile applications with React Native and Expo, focusing on performance and user experience."
+        },
+        "gaming": {
+          "name": "Gaming",
+          "description": "Passionate about playing video games and exploring new titles."
+        },
+        "movies": {
+          "name": "Movies & TV Shows",
+          "description": "Big fan of movies and TV shows. Created Moview, a social review platform for tracking and discussing content."
+        },
+        "learning": {
+          "name": "Learning New Technologies",
+          "description": "Always eager to explore new technologies, improve system efficiency, and stay updated with industry trends."
+        }
+      }
+    },
+    "languages": {
+      "title": "Languages",
+      "items": {
+        "turkish": {
+          "language": "Turkish",
+          "level": "Native Speaker"
+        },
+        "english": {
+          "language": "English",
+          "level": "Advanced"
+        },
+        "french": {
+          "language": "French",
+          "level": "Advanced"
+        }
+      }
     }
   },
   "contact": {
@@ -95,6 +151,48 @@
     },
     "getInTouch": "Get In Touch",
     "contactMe": "Contact Me"
+  },
+  "projects": {
+    "categories": {
+      "all": "All",
+      "web": "Web",
+      "mobile": "Mobile",
+      "backend": "Backend",
+      "desktop": "Desktop",
+      "game": "Game"
+    },
+    "items": {
+      "moview-app": {
+        "title": "Moview",
+        "description": "Full-featured mobile app for movie discovery, reviews, and community interaction",
+        "longDescription": "A comprehensive mobile application built with Expo for movie, series, and anime discovery. Features include personalized recommendations, user reviews, ratings, social features, and real-time community interaction. Built with Firebase for backend services and Zustand for state management."
+      },
+      "wappi-app": {
+        "title": "Wappi",
+        "description": "Enterprise mobile app for management and communication",
+        "longDescription": "A professional mobile application built for Workcube Türkiye using React Native. Features include real-time messaging, user profiles, social networking, and enterprise-grade security. Built with Firebase for real-time data synchronization and scalable backend services."
+      },
+      "party-games-bot": {
+        "title": "Party Games Bot",
+        "description": "Interactive Discord bot with multiplayer games and entertainment",
+        "longDescription": "A feature-rich Discord bot built with Node.js and Discord.js that provides various multiplayer party games and entertainment features. Includes mini-games, trivia, and interactive commands."
+      },
+      "shutdown-timer": {
+        "title": "Shutdown Timer",
+        "description": "Python desktop application for PC shutdown scheduling",
+        "longDescription": "A Python desktop application that allows users to schedule automatic PC shutdowns. Features a simple GUI with time selection and countdown display."
+      },
+      "otso-game": {
+        "title": "Otso",
+        "description": "Unity game demo for the BUGLAB Tekmer",
+        "longDescription": "A Unity game demo with cute, simple game mechanics. Showcases Unity development skills and game design principles."
+      },
+      "felaket-tellali-bot": {
+        "title": "Felaket Tellali Bot",
+        "description": "Discord bot for disaster and emergency information",
+        "longDescription": "A Discord bot that provides disaster and emergency information to users. Built with JavaScript and Node.js, includes real-time updates and alert systems."
+      }
+    }
   },
   "notFound": {
     "title": "404",

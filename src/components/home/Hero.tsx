@@ -75,7 +75,7 @@ export default function Hero() {
           >
             <Link href={`/${locale}/about`}>
               <Button size="lg" variant="primary">
-                {tButtons("viewProjects")}
+                {tButtons("aboutMe")}
               </Button>
             </Link>
             <Link href={`/${locale}/contact`}>
