@@ -13,7 +13,13 @@
       "sendMessage": "Send Message"
     },
     "language": {
-      "switchTo": "Switch to Turkish"
+      "switchTo": "Switch to Turkish",
+      "changeLanguage": "Change Language",
+      "languages": {
+        "en": "English",
+        "tr": "Türkçe",
+        "fr": "Français"
+      }
     }
   },
   "home": {
@@ -28,7 +34,14 @@
     },
     "skills": {
       "title": "Tech Stack",
-      "subtitle": "Technologies I work with"
+      "subtitle": "Technologies I work with",
+      "categories": {
+        "all": "All",
+        "frontend": "Frontend",
+        "backend": "Backend",
+        "mobile": "Mobile",
+        "tools": "Tools"
+      }
     }
   },
   "about": {
@@ -52,8 +65,8 @@
         "Web Development",
         "Mobile Development",
         "Gaming",
-        "Music",
-        "Cinema"
+        "Movies & TV Series",
+        "Learning New Technologies"
       ]
     }
   },
@@ -79,7 +92,9 @@
       "email": "Email",
       "github": "GitHub",
       "linkedin": "LinkedIn"
-    }
+    },
+    "getInTouch": "Get In Touch",
+    "contactMe": "Contact Me"
   },
   "notFound": {
     "title": "404",

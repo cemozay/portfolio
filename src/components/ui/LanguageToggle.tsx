@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
 import { Languages } from "lucide-react";
 import { useState } from "react";
@@ -10,12 +10,13 @@ export default function LanguageToggle() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations("common.language");
   const [isOpen, setIsOpen] = useState(false);
 
   const languages = [
-    { code: "en", name: "English" },
-    { code: "tr", name: "Türkçe" },
-    { code: "fr", name: "Français" },
+    { code: "en", name: t("languages.en") },
+    { code: "tr", name: t("languages.tr") },
+    { code: "fr", name: t("languages.fr") },
   ];
 
   const handleLanguageChange = (newLocale: string) => {
@@ -36,7 +37,7 @@ export default function LanguageToggle() {
         className="w-10 h-10 flex items-center justify-center border-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark text-retro-primary dark:text-retro-text-dark hover:bg-retro-primary dark:hover:bg-retro-primary hover:text-retro-bg dark:hover:text-retro-bg transition-all duration-200"
         whileHover={{ scale: 1.1, transition: { duration: 0.2 } }}
         whileTap={{ scale: 0.9, transition: { duration: 0.2 } }}
-        title="Change Language"
+        title={t("changeLanguage")}
       >
         <Languages size={20} />
       </motion.button>

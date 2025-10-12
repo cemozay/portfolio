@@ -313,7 +313,7 @@ export default function ContactPage() {
           >
             <Card>
               <h2 className="font-mono font-bold text-2xl text-retro-primary dark:text-retro-text-dark mb-6">
-                Get In Touch
+                {t("getInTouch")}
               </h2>
 
               <p className="font-mono text-retro-text dark:text-retro-text-dark mb-8 leading-relaxed">
@@ -349,7 +349,7 @@ export default function ContactPage() {
               {/* Social Links */}
               <div>
                 <h3 className="font-mono text-lg text-retro-primary dark:text-retro-text-dark mb-4">
-                  Contact Me
+                  {t("contactMe")}
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   {socialLinks.map((social) => (

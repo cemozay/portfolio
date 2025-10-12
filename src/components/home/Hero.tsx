@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import Button from "../ui/Button";
+import { personalInfo } from "@/data/personal";
 
 export default function Hero() {
   const t = useTranslations("home.hero");
@@ -29,7 +30,7 @@ export default function Hero() {
             <div className="w-80 h-80 mx-auto border-4 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark pixel-glow overflow-hidden">
               <img
                 src="/images/profile/profile.png"
-                alt="Profile Picture"
+                alt={personalInfo.name}
                 className="w-full h-full object-cover"
               />
             </div>

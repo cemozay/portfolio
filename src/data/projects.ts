@@ -7,7 +7,6 @@ export interface Project {
   technologies: string[];
   category: "web" | "mobile" | "backend" | "desktop" | "game";
   githubUrl?: string;
-  liveUrl?: string;
   date: string;
 }
 

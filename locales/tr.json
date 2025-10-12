@@ -13,7 +13,13 @@
       "sendMessage": "Mesaj Gönder"
     },
     "language": {
-      "switchTo": "Switch to English"
+      "switchTo": "Switch to English",
+      "changeLanguage": "Dili Değiştir",
+      "languages": {
+        "en": "English",
+        "tr": "Türkçe",
+        "fr": "Français"
+      }
     }
   },
   "home": {
@@ -28,7 +34,14 @@
     },
     "skills": {
       "title": "Teknoloji Yığını",
-      "subtitle": "Çalıştığım teknolojiler"
+      "subtitle": "Çalıştığım teknolojiler",
+      "categories": {
+        "all": "Tümü",
+        "frontend": "Frontend",
+        "backend": "Backend",
+        "mobile": "Mobil",
+        "tools": "Araçlar"
+      }
     }
   },
   "about": {
@@ -52,8 +65,8 @@
         "Web Geliştirme",
         "Mobil Geliştirme",
         "Oyun Oynama",
-        "Müzik",
-        "Sinema"
+        "Film ve Dizi",
+        "Yeni Teknolojiler Öğrenme"
       ]
     }
   },
@@ -79,7 +92,9 @@
       "email": "E-posta",
       "github": "GitHub",
       "linkedin": "LinkedIn"
-    }
+    },
+    "getInTouch": "İletişime Geç",
+    "contactMe": "Benimle İletişime Geç"
   },
   "notFound": {
     "title": "404",
