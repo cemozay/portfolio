@@ -11,11 +11,11 @@ export default function Skills() {
 
   const categories = ["all", "frontend", "backend", "mobile", "tools"];
   const categoryLabels = {
-    all: "All",
-    frontend: "Frontend",
-    backend: "Backend",
-    mobile: "Mobile",
-    tools: "Tools",
+    all: t("categories.all"),
+    frontend: t("categories.frontend"),
+    backend: t("categories.backend"),
+    mobile: t("categories.mobile"),
+    tools: t("categories.tools"),
   };
 
   const filteredSkills =

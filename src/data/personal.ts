@@ -13,7 +13,6 @@ export interface Education {
   degree: string;
   school: string;
   year: string;
-  description?: string;
 }
 
 export interface Experience {
@@ -38,17 +37,20 @@ export const personalInfo: PersonalInfo = {
   email: "cemyunusozay@gmail.com",
   github: "cemozay",
   linkedin: "yunuscemozay",
-  location: "Istanbul, Turkey",
-  avatar: "/images/avatar.jpg",
+  location: "İstanbul, Türkiye",
+  avatar: "/images/profile/profile.png",
 };
 
 export const education: Education[] = [
   {
-    degree: "Electrical Engineering",
+    degree: "Bachelor's Degree in Electrical Engineering",
     school: "Yildiz Technical University",
-    year: "2021-2025",
-    description:
-      "Bachelor of Science in Electrical Engineering with focus on software engineering, web development and mobile development.",
+    year: "2021",
+  },
+  {
+    degree: "High School Diploma",
+    school: "Saint Benoît French High School",
+    year: "2016 - 2021",
   },
 ];
 
@@ -56,47 +58,26 @@ export const experience: Experience[] = [
   {
     title: "Full Stack Developer",
     company: "Workcube Türkiye",
-    period: "2023 - Present",
+    period: "October 2023 - Present",
     description:
-      "Full stack development using CFML, MSSQL, PostgreSQL, Vue.js, React Native, JavaScript, and Linux operations. Building scalable web and mobile applications.",
+      "Full stack development using ColdFusion, MSSQL, PostgreSQL and Vue.js. Building scalable web and mobile applications, developing RESTful APIs and optimizing system performance and contributed to the development of Wappi mobile application.",
     technologies: [
-      "CFML",
+      "ColdFusion",
+      "Vue.js",
       "MSSQL",
       "PostgreSQL",
-      "Vue.js",
-      "React Native",
-      "JavaScript",
-      "Linux",
+      "RESTful APIs",
+      "Git",
+      "Docker",
     ],
   },
   {
     title: "Junior Software Developer",
     company: "Workcube Türkiye",
-    period: "2022 - 2023",
+    period: "February 2022 - September 2023",
     description:
-      "Started as junior developer, working on various web applications and learning modern development practices. Gained experience in full-stack development.",
-    technologies: [
-      "CFML",
-      "MSSQL",
-      "PostgreSQL",
-      "Vue.js",
-      "React Native",
-      "JavaScript",
-    ],
-  },
-  {
-    title: "Co-Founder & Mobile Developer",
-    company: "Moview",
-    period: "2023 - Present",
-    description:
-      "Co-founded a mobile application for movie, series, and anime reviews, ratings, and community features. Built with Expo and Firebase for social interaction and content discovery.",
-    technologies: [
-      "Expo",
-      "React Native",
-      "Firebase",
-      "JavaScript",
-      "Mobile Development",
-    ],
+      "Started as an intern and advanced to Junior Software Developer within three months. Worked on web application using ColdFusion and MSSQL.",
+    technologies: ["ColdFusion", "MSSQL", "JavaScript", "HTML", "CSS", "Git"],
   },
 ];
 
@@ -104,18 +85,19 @@ export const interests: Interest[] = [
   {
     name: "Game Development",
     description:
-      "Started programming with Unity mobile game development. Created mini game demos with Unity and Unreal Engine.",
+      "Participated in IEEE Game Team and BUGLAB Tekmer and developed several hyper-casual mobile games using Unity and C#. Explored game mechanics, physics engines, animations, and UI/UX design for mobile platforms.",
     icon: "🎮",
   },
   {
     name: "Web Development",
     description:
-      "Building modern web applications with cutting-edge technologies.",
+      "Building modern, scalable web applications with cutting-edge technologies and best practices.",
     icon: "💻",
   },
   {
     name: "Mobile Development",
-    description: "Developing mobile applications with Expo and React Native.",
+    description:
+      "Developing cross-platform mobile applications with React Native and Expo, focusing on performance and user experience.",
     icon: "📱",
   },
   {
@@ -125,14 +107,30 @@ export const interests: Interest[] = [
     icon: "🕹️",
   },
   {
-    name: "Music",
-    description: "Love listening to music and playing guitar.",
-    icon: "🎵",
+    name: "Movies & TV Series",
+    description:
+      "Big fan of movies and TV series. Created Moview, a social review platform for tracking and discussing content.",
+    icon: "🎬",
   },
   {
-    name: "Cinema",
+    name: "Learning New Technologies",
     description:
-      "Big fan of movies, series, and anime. Love discovering new content.",
-    icon: "🎬",
+      "Always eager to explore new technologies, improve system efficiency, and stay updated with industry trends.",
+    icon: "🚀",
+  },
+];
+
+export const languages = [
+  {
+    language: "Turkish",
+    level: "Native Speaker",
+  },
+  {
+    language: "English",
+    level: "Proficient",
+  },
+  {
+    language: "French",
+    level: "Proficient",
   },
 ];

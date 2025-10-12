@@ -13,7 +13,13 @@
       "sendMessage": "Envoyer le message"
     },
     "language": {
-      "switchTo": "Switch to English"
+      "switchTo": "Switch to English",
+      "changeLanguage": "Changer de langue",
+      "languages": {
+        "en": "English",
+        "tr": "Türkçe",
+        "fr": "Français"
+      }
     }
   },
   "home": {
@@ -28,7 +34,14 @@
     },
     "skills": {
       "title": "Stack technologique",
-      "subtitle": "Technologies avec lesquelles je travaille"
+      "subtitle": "Technologies avec lesquelles je travaille",
+      "categories": {
+        "all": "Tout",
+        "frontend": "Frontend",
+        "backend": "Backend",
+        "mobile": "Mobile",
+        "tools": "Outils"
+      }
     }
   },
   "about": {
@@ -52,8 +65,8 @@
         "Développement web",
         "Développement mobile",
         "Jeux vidéo",
-        "Musique",
-        "Cinéma"
+        "Films et séries",
+        "Apprendre de nouvelles technologies"
       ]
     }
   },
@@ -66,13 +79,22 @@
       "email": "E-mail",
       "subject": "Sujet",
       "message": "Message",
-      "send": "Envoyer le message"
+      "send": "Envoyer le message",
+      "sending": "Envoi en cours...",
+      "success": "Message envoyé avec succès !",
+      "error": "Échec de l'envoi du message. Veuillez réessayer.",
+      "validation": {
+        "required": "Ce champ est obligatoire",
+        "email": "Veuillez saisir une adresse e-mail valide"
+      }
     },
     "social": {
       "email": "E-mail",
       "github": "GitHub",
       "linkedin": "LinkedIn"
-    }
+    },
+    "getInTouch": "Prendre contact",
+    "contactMe": "Me contacter"
   },
   "notFound": {
     "title": "404",

@@ -66,35 +66,53 @@ export default function Header() {
             <ThemeToggle />
             <motion.button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 border-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark text-retro-primary dark:text-retro-text-dark"
+              className="w-10 h-10 flex items-center justify-center border-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark text-retro-primary dark:text-retro-text-dark hover:bg-retro-primary dark:hover:bg-retro-primary hover:text-retro-bg dark:hover:text-retro-bg transition-all duration-200"
               whileHover={{ scale: 1.1, transition: { duration: 0.2 } }}
               whileTap={{ scale: 0.9, transition: { duration: 0.2 } }}
             >
-              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              <motion.div
+                animate={{ rotate: isMenuOpen ? 180 : 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              </motion.div>
             </motion.button>
           </div>
         </div>
+      </div>
 
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <motion.div
-            className="md:hidden border-t-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="px-2 pt-2 pb-3 space-y-1">
+      {/* Mobile Navigation */}
+      <motion.div
+        className="md:hidden overflow-hidden"
+        initial={false}
+        animate={{
+          height: isMenuOpen ? "auto" : 0,
+          opacity: isMenuOpen ? 1 : 0,
+        }}
+        transition={{
+          duration: 0.3,
+          ease: "easeInOut",
+        }}
+      >
+        <div className="border-t-2 border-retro-primary dark:border-retro-border-dark bg-retro-bg dark:bg-retro-bg-dark">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="pt-2 pb-3 space-y-1">
               {navigation.map((item, index) => (
                 <motion.div
                   key={item.name}
                   initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3 }}
+                  animate={{
+                    opacity: isMenuOpen ? 1 : 0,
+                    x: isMenuOpen ? 0 : -20,
+                  }}
+                  transition={{
+                    duration: 0.3,
+                    delay: isMenuOpen ? index * 0.1 : 0,
+                  }}
                 >
                   <Link
                     href={item.href}
-                    className="block px-3 py-2 font-mono text-sm uppercase tracking-wider text-retro-text dark:text-retro-text-dark hover:text-retro-primary dark:hover:text-retro-primary hover:bg-retro-primary/10 dark:hover:bg-retro-primary/10 transition-all duration-200"
+                    className="block px-3 py-2 font-mono text-sm uppercase tracking-wider text-retro-text dark:text-retro-text-dark hover:text-retro-primary dark:hover:text-retro-primary hover:bg-retro-primary/10 dark:hover:bg-retro-primary/10 transition-all duration-200 rounded-sm"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {item.name}
@@ -102,9 +120,9 @@ export default function Header() {
                 </motion.div>
               ))}
             </div>
-          </motion.div>
-        )}
-      </div>
+          </div>
+        </div>
+      </motion.div>
     </motion.header>
   );
 }
