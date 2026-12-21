@@ -6,6 +6,7 @@
     var(--page) 75%
   );
   height: var(--screen);
+  overflow: clip;
   position: relative;
 }
 
@@ -31,7 +32,7 @@
   max-width: 28ch;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 759px) {
   .text {
     right: var(--pad);
     top: 76px;

@@ -97,7 +97,7 @@ export async function createStage(options: StageOptions) {
     const worldW = worldH * camera.aspect;
     narrow = width < NARROW;
     computer?.group.scale.setScalar(
-      narrow ? Math.min(worldW / 4.2, 0.98) : Math.min(worldW / 7.7, 1.3),
+      narrow ? Math.min(worldW / 4.7, 0.98) : Math.min(worldW / 7.7, 1.3),
     );
     computerAt = narrow
       ? { x: 0, y: -worldH * 0.15 }

@@ -18,6 +18,8 @@ type Status = "waiting" | "ready" | "off";
 
 interface Scene {
   status: Status;
+  /** Whether the visitor has opened a window with the buttons. */
+  chosen: boolean;
   /** The window last opened on the computer. */
   current: WindowId;
   open(id: WindowId): void;
@@ -25,6 +27,7 @@ interface Scene {
 
 const SceneContext = createContext<Scene>({
   status: "waiting",
+  chosen: false,
   current: "me",
   open() {},
 });
@@ -55,6 +58,7 @@ export default function SceneCanvas({
   const stage = useRef<{ open(id: WindowId): void } | null>(null);
   const [status, setStatus] = useState<Status>("waiting");
   const [current, setCurrent] = useState<WindowId>("me");
+  const [chosen, setChosen] = useState(false);
 
   useEffect(() => {
     const visit = new AbortController();
@@ -93,22 +97,25 @@ export default function SceneCanvas({
 
   const open = useCallback((id: WindowId) => {
     setCurrent(id);
+    setChosen(true);
     stage.current?.open(id);
   }, []);
   const scene = useMemo(
-    () => ({ status, current, open }),
-    [status, current, open],
+    () => ({ status, chosen, current, open }),
+    [status, chosen, current, open],
   );
 
   return (
     <SceneContext value={scene}>
-      <canvas
-        ref={canvas}
-        className={styles.canvas}
-        data-ready={status === "ready" || undefined}
-        aria-hidden="true"
-      />
-      {children}
+      <div className={styles.scene} data-scene={status}>
+        <canvas
+          ref={canvas}
+          className={styles.canvas}
+          data-ready={status === "ready" || undefined}
+          aria-hidden="true"
+        />
+        {children}
+      </div>
     </SceneContext>
   );
 }

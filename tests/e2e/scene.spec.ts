@@ -68,3 +68,22 @@ test("leaving before the 3D has loaded leaves nothing behind", async ({
   await expect(page.locator("canvas")).toHaveAttribute("data-app", "wappi");
   expect(problems).toEqual([]);
 });
+
+test("the picture makes way for the 3D, and returns if the 3D is lost", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const still = page.locator('[data-still="computer"]');
+  await expect(still).toHaveCSS("opacity", "1");
+  await ready(page);
+  await expect(still).toHaveCSS("opacity", "0");
+
+  await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    canvas
+      .getContext("webgl2")!
+      .getExtension("WEBGL_lose_context")!
+      .loseContext();
+  });
+  await expect(still).toHaveCSS("opacity", "1");
+  await expect(page.locator("canvas")).toHaveCSS("opacity", "0");
+});

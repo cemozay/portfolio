@@ -1,0 +1,65 @@
+.still {
+  pointer-events: none;
+}
+
+.still img {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/*
+ * These follow from the camera in src/scene/stage.ts (28 degrees, 13 units
+ * away) and the sizes set in measure(): --unit is one unit of the scene.
+ */
+.computer,
+.phone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.computer {
+  --unit: min(12.99vw, var(--screen) * 0.2005);
+  height: calc(var(--unit) * 6);
+  left: 70%;
+  top: calc(var(--screen) * 0.5);
+  width: calc(var(--unit) * 6);
+}
+
+.phone {
+  --unit: min(13.89vw, var(--screen) * 0.15426);
+  height: calc(var(--unit) * 5.6);
+  left: 72%;
+  top: calc(var(--screen) * 0.5463);
+  width: calc(var(--unit) * 3.2);
+}
+
+.loose {
+  aspect-ratio: 3.2 / 5.6;
+  flex: none;
+  height: min(76svh, 600px);
+  min-height: 320px;
+}
+
+:global([data-scene="ready"]) .still[data-placed] {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+@media (max-width: 759px) {
+  .computer {
+    --unit: min(21.28vw, var(--screen) * 0.1512);
+    left: 50%;
+    top: calc(var(--screen) * 0.65);
+  }
+
+  .phone {
+    --unit: calc(var(--screen) * 0.08638);
+    left: 60%;
+    top: calc(var(--screen) * 0.335);
+  }
+
+  .loose {
+    height: 340px;
+  }
+}

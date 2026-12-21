@@ -39,7 +39,7 @@
   background: #b34700;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 759px) {
   .name {
     font-size: 30px;
     margin-bottom: 6px;

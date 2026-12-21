@@ -30,6 +30,7 @@ export function pageMetadata(o: {
       title: o.title,
       description: o.description,
       url,
+      images: [{ url: "/images/share.png", width: 1200, height: 630 }],
     },
     twitter: { card: "summary_large_image" },
   };

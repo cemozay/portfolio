@@ -70,9 +70,11 @@ for (const locale of ["en", "tr", "fr"]) {
     await page.goto(`/${locale}`);
     const widest = await page.evaluate(() =>
       Math.max(
-        ...[...document.querySelectorAll("main *, header *")].map(
-          (e) => e.getBoundingClientRect().right,
-        ),
+        ...[
+          ...document.querySelectorAll(
+            "main *:not(picture, picture *), header *",
+          ),
+        ].map((e) => e.getBoundingClientRect().right),
       ),
     );
     expect(widest).toBeLessThanOrEqual(360);

@@ -13,3 +13,8 @@
 .canvas[data-ready] {
   opacity: 1;
 }
+
+/* Only marks how the 3D is doing, for the parts of the page inside it. */
+.scene {
+  display: contents;
+}

@@ -50,3 +50,12 @@ test("the sitemap lists the nine pages", async ({ request }) => {
   expect(pages).toContain("https://cemozay.com/tr/work/wappi");
   expect(xml).not.toContain("about");
 });
+
+test("a shared link shows a picture", async ({ request }) => {
+  const html = await (await request.get("/en")).text();
+  const picture = html.match(/<meta property="og:image" content="([^"]+)"/)![1];
+  const { pathname, search } = new URL(picture);
+  const response = await request.get(pathname + search);
+  expect(response.headers()["content-type"]).toBe("image/png");
+  expect(html).toContain('rel="icon"');
+});

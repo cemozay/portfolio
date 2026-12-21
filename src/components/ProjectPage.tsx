@@ -4,6 +4,7 @@ import { appIds, projects, type AppId } from "@/data/site";
 import { Link } from "@/i18n/navigation";
 import ProjectLinks from "./ProjectLinks";
 import styles from "./ProjectPage.module.css";
+import Still from "./Still";
 import Window from "./Window";
 
 export default function ProjectPage({ id }: { id: AppId }) {
@@ -16,6 +17,7 @@ export default function ProjectPage({ id }: { id: AppId }) {
   return (
     <main className={styles.page}>
       <section className={styles.top} data-phone={id}>
+        <Still name={`phone-${id}`} />
         <div className={styles.text}>
           <h1>{names(id)}</h1>
           <Window title={names(id)} decorative>
