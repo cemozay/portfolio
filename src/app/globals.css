@@ -1,116 +1,69 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 :root {
-  --background: #faf4e5;
-  --foreground: #0d0d0d;
-  --primary: #e67e22;
-  --accent: #f39c12;
-  --border: #e67e22;
-}
-
-.dark {
-  --background: #0d0d0d;
-  --foreground: #faf4e5;
-  --primary: #f39c12;
-  --accent: #e67e22;
-  --border: #f39c12;
+  --page: #110e0b;
+  --text: #f3e8d2;
+  --amber: #ffa629;
+  --ink: #14151a;
+  --paper: #fbfaf6;
+  --pixel: "Departure Mono", monospace;
+  --reading: "IBM Plex Sans", sans-serif;
+  --pad: clamp(20px, 4.5vw, 72px);
+  /* Height of the first screen; the 3D scene and its still pictures use it too. */
+  --screen: max(100svh, 600px);
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
 }
 
 html {
+  -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: "Space Mono", monospace;
-  line-height: 1.6;
-  overflow-x: hidden;
+  background: var(--page);
+  color: var(--text);
+  font: 17px/1.55 var(--reading);
+  overflow-x: clip;
 }
 
-/* Retro pixel border utility */
-.pixel-border {
-  border: 2px solid var(--border);
-  position: relative;
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
 }
 
-.pixel-border::before {
-  content: "";
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
-  border: 2px solid var(--border);
-  z-index: -1;
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
 }
 
-/* Scanline effect */
-.scanlines {
-  position: relative;
-  overflow: hidden;
+p {
+  text-wrap: pretty;
 }
 
-.scanlines::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(transparent 50%, rgba(255, 152, 0, 0.03) 50%);
-  background-size: 100% 4px;
-  pointer-events: none;
-  z-index: 1;
+h1,
+h2,
+h3 {
+  font-family: var(--pixel);
+  font-weight: 400;
 }
 
-/* CRT flicker effect */
-.crt-flicker {
-  animation: flicker 0.15s infinite linear;
+ul,
+dl,
+dd {
+  list-style: none;
+  padding: 0;
 }
 
-/* Pixel glow effect */
-.pixel-glow {
-  animation: pixel-glow 2s ease-in-out infinite alternate;
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--background);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--primary);
-  border-radius: 0;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-/* Selection color */
-::selection {
-  background: var(--primary);
-  color: var(--background);
-}
-
-/* Smooth transitions */
-* {
-  transition: color 0.3s ease, background-color 0.3s ease,
-    border-color 0.3s ease;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

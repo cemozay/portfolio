@@ -1,13 +1,27 @@
-import Hero from "@/components/home/Hero";
-import FeaturedProjects from "@/components/home/FeaturedProjects";
-import Skills from "@/components/home/Skills";
+import { getTranslations } from "next-intl/server";
+import { site } from "@/data/site";
+import { pageMetadata } from "@/lib/addresses";
+import { pageLocale } from "@/lib/locale";
 
-export default function HomePage() {
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const locale = await pageLocale(params);
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return pageMetadata({
+    locale,
+    path: "",
+    title: site.name,
+    description: t("description"),
+  });
+}
+
+export default async function HomePage({ params }: Props) {
+  await pageLocale(params);
+
   return (
-    <div className="scanlines scroll-snap-type-y-mandatory">
-      <Hero />
-      <FeaturedProjects />
-      <Skills />
-    </div>
+    <main>
+      <h1>{site.name}</h1>
+    </main>
   );
 }

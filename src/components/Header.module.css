@@ -1,0 +1,40 @@
+.header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--pixel);
+  gap: 4px clamp(14px, 2vw, 30px);
+  inset: 0 0 auto;
+  padding: 14px var(--pad);
+  position: absolute;
+  z-index: 3;
+}
+
+.header a {
+  padding: 8px 0;
+  text-decoration: none;
+}
+
+.header a:hover {
+  text-decoration: underline;
+}
+
+.header .home {
+  color: var(--amber);
+  font-size: 22px;
+  margin-right: auto;
+}
+
+.languages {
+  display: flex;
+  gap: 4px;
+}
+
+.languages a {
+  padding: 8px 6px;
+}
+
+.languages a[aria-current] {
+  background: var(--amber);
+  color: var(--page);
+}

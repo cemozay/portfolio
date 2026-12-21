@@ -1,29 +1,12 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
+import { address, languages, paths } from "@/lib/addresses";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://cemozay.com";
-  const locales = ["en", "tr", "fr"];
-  const pages = ["", "/about", "/contact"];
-
-  const sitemap: MetadataRoute.Sitemap = [];
-
-  locales.forEach((locale) => {
-    pages.forEach((page) => {
-      sitemap.push({
-        url: `${baseUrl}/${locale}${page}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: page === "" ? 1 : 0.8,
-        alternates: {
-          languages: {
-            en: `${baseUrl}/en${page}`,
-            tr: `${baseUrl}/tr${page}`,
-            fr: `${baseUrl}/fr${page}`,
-          },
-        },
-      });
-    });
-  });
-
-  return sitemap;
+  return routing.locales.flatMap((locale) =>
+    paths.map((path) => ({
+      url: address(locale, path),
+      alternates: { languages: languages(path) },
+    })),
+  );
 }
