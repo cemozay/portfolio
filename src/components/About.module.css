@@ -1,0 +1,153 @@
+/* The computer's own desktop: same blue, same pattern, same menu bar. */
+.about {
+  background: repeating-conic-gradient(#7083ba 0 25%, #7c8fc4 0 50%) 0 0 / 4px
+    4px;
+  color: var(--ink);
+  position: relative;
+  z-index: 3;
+}
+
+.about :focus-visible {
+  outline-color: var(--ink);
+}
+
+.menu {
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
+  border-top: 3px solid var(--ink);
+  padding: 8px var(--pad);
+}
+
+.menu h2 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.desktop {
+  display: grid;
+  gap: clamp(26px, 3vw, 44px);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  max-width: 1600px;
+  padding: clamp(32px, 5vw, 76px) var(--pad) clamp(70px, 8vw, 120px);
+}
+
+.column {
+  align-content: start;
+  display: grid;
+  gap: inherit;
+}
+
+.column + .column {
+  margin-top: clamp(0px, 4vw, 64px);
+}
+
+.me {
+  align-items: start;
+  display: grid;
+  gap: clamp(18px, 2.4vw, 34px);
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+}
+
+.me img {
+  border: 3px solid var(--ink);
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.me p {
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+
+.jobs li {
+  display: grid;
+  gap: 0 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 14px 0;
+}
+
+.jobs li + li {
+  border-top: 2px dotted var(--ink);
+}
+
+.jobs li:first-child,
+.facts > :first-child {
+  padding-top: 0;
+}
+
+.jobs li:last-child,
+.facts > :last-child {
+  padding-bottom: 0;
+}
+
+.jobs b {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.jobs time {
+  font-family: var(--pixel);
+  white-space: nowrap;
+}
+
+.jobs span {
+  color: #57534a;
+  grid-column: 1 / -1;
+}
+
+.facts > div {
+  padding: 8px 0;
+}
+
+.facts dt {
+  color: #57534a;
+}
+
+.facts dd {
+  font-weight: 500;
+}
+
+.contact p {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+.contact div {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--pixel);
+  gap: 10px 18px;
+}
+
+.contact a {
+  padding: 8px 0;
+}
+
+.contact .main {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 11px 15px;
+  text-decoration: none;
+}
+
+.contact .main:hover {
+  background: #b34700;
+}
+
+@media (max-width: 900px) {
+  .desktop {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: calc(var(--pad) + 8px);
+  }
+
+  .column + .column {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .me {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

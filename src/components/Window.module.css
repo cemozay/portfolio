@@ -1,0 +1,33 @@
+.window {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 9px 0 var(--ink);
+  color: var(--ink);
+}
+
+.window ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bar {
+  align-items: center;
+  border-bottom: 3px solid var(--ink);
+  display: flex;
+  font: 17px/1.2 var(--pixel);
+  gap: 12px;
+  padding: 7px 10px;
+}
+
+.bar::before,
+.bar::after {
+  background: repeating-linear-gradient(var(--ink) 0 2px, #0000 2px 4px);
+  content: "";
+  flex: 1;
+  height: 18px;
+  min-width: 14px;
+}
+
+.body {
+  padding: clamp(18px, 2.4vw, 34px);
+}

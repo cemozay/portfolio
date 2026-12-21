@@ -1,0 +1,46 @@
+.hero {
+  background: radial-gradient(
+    60% 60% at 72% 55%,
+    #38200f 0,
+    #1d140d 45%,
+    var(--page) 75%
+  );
+  height: var(--screen);
+  position: relative;
+}
+
+.text {
+  left: var(--pad);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(37vw, 560px);
+  z-index: 2;
+}
+
+.text h1 {
+  color: var(--amber);
+  font-size: clamp(40px, 5.7vw, 92px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.text p {
+  font-size: clamp(17px, 1.5vw, 21px);
+  margin: 20px 0 26px;
+  max-width: 28ch;
+}
+
+@media (max-width: 760px) {
+  .text {
+    right: var(--pad);
+    top: 76px;
+    transform: none;
+    width: auto;
+  }
+
+  .text p {
+    margin: 12px 0 16px;
+    max-width: 34ch;
+  }
+}

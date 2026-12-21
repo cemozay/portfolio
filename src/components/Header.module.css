@@ -38,3 +38,19 @@
   background: var(--amber);
   color: var(--page);
 }
+
+@media (max-width: 520px) {
+  .header {
+    font-size: 15px;
+    gap: 0 10px;
+    padding-block: 8px;
+  }
+
+  .languages {
+    gap: 0;
+  }
+
+  .languages a {
+    padding: 8px 5px;
+  }
+}

@@ -1,4 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import About from "@/components/About";
+import Hero from "@/components/Hero";
+import Work from "@/components/Work";
 import { site } from "@/data/site";
 import { pageMetadata } from "@/lib/addresses";
 import { pageLocale } from "@/lib/locale";
@@ -21,7 +24,9 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <main>
-      <h1>{site.name}</h1>
+      <Hero />
+      <Work />
+      <About />
     </main>
   );
 }

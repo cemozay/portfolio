@@ -1,0 +1,18 @@
+import { useTranslations } from "next-intl";
+import { site } from "@/data/site";
+import ComputerButtons from "./ComputerButtons";
+import styles from "./Hero.module.css";
+
+export default function Hero() {
+  const t = useTranslations("hero");
+
+  return (
+    <section className={styles.hero}>
+      <div className={styles.text}>
+        <h1>{site.name}</h1>
+        <p>{t("text")}</p>
+        <ComputerButtons />
+      </div>
+    </section>
+  );
+}

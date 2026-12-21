@@ -1,0 +1,85 @@
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { jobs, site, skills, spoken } from "@/data/site";
+import styles from "./About.module.css";
+import Window from "./Window";
+
+export default function About() {
+  const t = useTranslations("about");
+  const windows = useTranslations("windows");
+  const contact = useTranslations("contact");
+  const nav = useTranslations("nav");
+  const groups = Object.keys(skills) as (keyof typeof skills)[];
+
+  return (
+    <section id="about" className={styles.about}>
+      <div className={styles.menu}>
+        <h2>{nav("about")}</h2>
+      </div>
+      <div className={styles.desktop}>
+        <div className={styles.column}>
+          <Window title={windows("me")}>
+            <div className={styles.me}>
+              <Image
+                src="/images/portrait.jpg"
+                alt={site.name}
+                width={400}
+                height={400}
+                sizes="(max-width: 520px) 90vw, 340px"
+              />
+              <p>{t("text")}</p>
+            </div>
+          </Window>
+          <Window title={t("experience")}>
+            <ul className={styles.jobs}>
+              {jobs.map(({ id, from, to }) => (
+                <li key={id}>
+                  <b>{t(`jobs.${id}.name`)}</b>
+                  <time>{`${from} – ${to ?? t("now")}`}</time>
+                  <span>{t(`jobs.${id}.role`)}</span>
+                </li>
+              ))}
+            </ul>
+          </Window>
+        </div>
+        <div className={styles.column}>
+          <Window title={t("skills")}>
+            <dl className={styles.facts}>
+              {groups.map((group) => (
+                <div key={group}>
+                  <dt>{t(`skillGroups.${group}`)}</dt>
+                  <dd>{skills[group].join(", ")}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>{t("spoken")}</dt>
+                <dd>
+                  {spoken
+                    .map(({ id, level }) => {
+                      const shown =
+                        level === "native" ? t("languages.native") : level;
+                      return `${t(`languages.${id}`)} (${shown})`;
+                    })
+                    .join(", ")}
+                </dd>
+              </div>
+            </dl>
+          </Window>
+          <Window id="contact" title={contact("title")}>
+            <div className={styles.contact}>
+              <p>{contact("text")}</p>
+              <div>
+                <a href={site.linkedin} rel="me" className={styles.main}>
+                  LinkedIn
+                </a>
+                <a href={site.github} rel="me">
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </Window>
+        </div>
+      </div>
+    </section>
+  );
+}
