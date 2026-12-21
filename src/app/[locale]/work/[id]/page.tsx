@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import ProjectPage from "@/components/ProjectPage";
+import SceneCanvas from "@/components/SceneCanvas";
 import { appIds, site, type AppId } from "@/data/site";
 import { pageMetadata } from "@/lib/addresses";
 import { pageLocale } from "@/lib/locale";
@@ -28,5 +29,11 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Page({ params }: Props) {
   await pageLocale(params);
-  return <ProjectPage id={await projectId(params)} />;
+  const id = await projectId(params);
+
+  return (
+    <SceneCanvas app={id}>
+      <ProjectPage id={id} />
+    </SceneCanvas>
+  );
 }

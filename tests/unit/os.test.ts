@@ -1,0 +1,100 @@
+import { beforeEach, expect, test, vi } from "vitest";
+import { createOS, type Art, type ScreenText } from "@/scene/os";
+
+// A canvas that draws nothing. Letters are 14 px wide, as on the real screen.
+function fakeCanvas() {
+  const context = new Proxy({} as Record<string, unknown>, {
+    get: (target, key: string) => {
+      if (key === "measureText")
+        return (s: string) => ({ width: s.length * 14 });
+      return target[key] ?? (() => undefined);
+    },
+  });
+  return { width: 0, height: 0, getContext: () => context };
+}
+
+const text: ScreenText = {
+  titles: { me: "Moi", frames: "Frames", wappi: "Wappi", resume: "CV" },
+  color: "Couleur",
+  me: ["a", "b", "c"],
+  frames: ["a", "b"],
+  wappi: ["a", "b"],
+  soon: "Bientôt",
+  stores: "App Store",
+  resume: [{ name: "Workcube", dates: "2022–", role: "Dev" }],
+};
+
+let opened: string[];
+const start = (reduced = true) => {
+  const os = createOS({
+    art: { photo: [], frames: [], wappi: [] } as unknown as Art,
+    text,
+    reduced,
+    onOpen: (id) => opened.push(id),
+  });
+  os.first();
+  opened = [];
+  return os;
+};
+/** Presses and lets go at a point on the screen. */
+const click = (os: ReturnType<typeof createOS>, x: number, y: number) => {
+  os.down(x, y);
+  os.up();
+};
+
+beforeEach(() => {
+  opened = [];
+  vi.stubGlobal("document", { createElement: fakeCanvas });
+});
+
+test("clicking an icon opens its window", () => {
+  const os = start();
+  click(os, 583, 290);
+  expect(opened).toEqual(["wappi"]);
+  expect(os.windows().map((w) => w.id)).toEqual(["me", "wappi"]);
+});
+
+test("the close box closes a window", () => {
+  const os = start();
+  const [me] = os.windows();
+  click(os, me.x + 28, me.y + 16);
+  expect(os.windows()).toEqual([]);
+});
+
+test("a window moves by its title bar and can't be lost off the screen", () => {
+  const os = start();
+  const [me] = os.windows();
+  os.down(me.x + 200, me.y + 10);
+  os.move(me.x + 230, me.y + 50);
+  expect(os.windows()[0]).toMatchObject({ x: me.x + 30, y: me.y + 40 });
+  os.move(5000, 5000);
+  expect(os.windows()[0].x).toBeLessThanOrEqual(560);
+  expect(os.windows()[0].y).toBeLessThanOrEqual(440);
+  os.move(-5000, -5000);
+  expect(os.windows()[0].x).toBeGreaterThanOrEqual(-300);
+  expect(os.windows()[0].y).toBeGreaterThanOrEqual(34);
+});
+
+test("the color label works along its whole length", () => {
+  const os = start();
+  expect(os.color).toBe(1);
+  click(os, 95, 16);
+  expect(os.color).toBe(0);
+  // "[ ] Couleur" is 11 letters, so it ends at 90 + 154.
+  click(os, 240, 16);
+  expect(os.color).toBe(1);
+  click(os, 300, 16);
+  expect(os.color).toBe(1);
+});
+
+test("the demo shows every window once, then stops", () => {
+  const os = start(false);
+  for (let i = 0; i < 400; i++) os.draw(0.25);
+  expect(opened).toEqual(["frames", "wappi", "resume", "me"]);
+});
+
+test("there is no demo with reduced motion", () => {
+  const os = start(true);
+  for (let i = 0; i < 400; i++) os.draw(0.25);
+  expect(opened).toEqual([]);
+});

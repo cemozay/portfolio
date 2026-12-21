@@ -53,6 +53,7 @@ describe.each(Object.entries(files))("%s text", (_, text) => {
       ...screen.frames,
       ...screen.wappi,
       screen.stores,
+      ...Object.values(screen.roles),
       text.projects.soon,
     ];
     for (const line of wide) expect(line.length, line).toBeLessThanOrEqual(33);

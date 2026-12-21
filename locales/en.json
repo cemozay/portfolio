@@ -7,21 +7,35 @@
     "text": "Full-stack developer. I build mobile and web apps.",
     "pick": "Open on the computer"
   },
-  "windows": { "me": "Me", "frames": "Frames", "wappi": "Wappi", "resume": "Resume" },
+  "windows": {
+    "me": "Me",
+    "frames": "Frames",
+    "wappi": "Wappi",
+    "resume": "Resume"
+  },
   "screen": {
     "color": "Color",
     "me": ["Full-stack", "developer"],
     "frames": ["Rate, review and track films", "and TV with your friends."],
     "wappi": ["Workcube on your phone, from", "the warehouse to HR."],
     "stores": "App Store and Google Play",
-    "ytu": "Yıldız Technical Uni"
+    "ytu": "Yıldız Technical Uni",
+    "roles": {
+      "workcube": "Software developer",
+      "ytu": "Electrical Engineering",
+      "saintBenoit": "French high school"
+    }
   },
   "projects": {
     "soon": "Launching soon",
     "see": "See the project",
     "next": "Next: {name}",
     "role": "What I did",
-    "links": { "appStore": "App Store", "googlePlay": "Google Play", "web": "Website" },
+    "links": {
+      "appStore": "App Store",
+      "googlePlay": "Google Play",
+      "web": "Website"
+    },
     "frames": {
       "short": "A social app for rating, reviewing and tracking films and TV. On iOS, Android and the web.",
       "long": "You rate and review what you watch, keep a diary, make lists and see what your friends are watching.",
@@ -45,15 +59,34 @@
         "name": "Yıldız Technical University",
         "role": "Electrical Engineering"
       },
-      "ieee": { "name": "IEEE YTU", "role": "Computer Society, mobile games in Unity" },
+      "ieee": {
+        "name": "IEEE YTU",
+        "role": "Computer Society, mobile games in Unity"
+      },
       "saintBenoit": {
         "name": "Saint Benoît French High School",
         "role": "High school diploma"
       }
     },
-    "skillGroups": { "web": "Web", "mobile": "Mobile", "server": "Back end", "tools": "Tools" },
-    "languages": { "tr": "Turkish", "en": "English", "fr": "French", "native": "native" }
+    "skillGroups": {
+      "web": "Web",
+      "mobile": "Mobile",
+      "server": "Back end",
+      "tools": "Tools"
+    },
+    "languages": {
+      "tr": "Turkish",
+      "en": "English",
+      "fr": "French",
+      "native": "native"
+    }
   },
-  "contact": { "title": "Contact", "text": "The best way to reach me is LinkedIn." },
-  "notFound": { "text": "This page doesn’t exist.", "home": "Back to the start" }
+  "contact": {
+    "title": "Contact",
+    "text": "The best way to reach me is LinkedIn."
+  },
+  "notFound": {
+    "text": "This page doesn’t exist.",
+    "home": "Back to the start"
+  }
 }

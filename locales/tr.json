@@ -7,21 +7,38 @@
     "text": "Full-stack geliştiriciyim. Mobil ve web uygulamaları geliştiriyorum.",
     "pick": "Bilgisayarda aç"
   },
-  "windows": { "me": "Ben", "frames": "Frames", "wappi": "Wappi", "resume": "CV" },
+  "windows": {
+    "me": "Ben",
+    "frames": "Frames",
+    "wappi": "Wappi",
+    "resume": "CV"
+  },
   "screen": {
     "color": "Renkli",
     "me": ["Full-stack", "geliştirici"],
-    "frames": ["Film ve dizileri puanla, yorumla", "ve arkadaşlarınla takip et."],
+    "frames": [
+      "Film ve dizileri puanla, yorumla",
+      "ve arkadaşlarınla takip et."
+    ],
     "wappi": ["Workcube telefonunda: depodan", "insan kaynaklarına."],
     "stores": "App Store ve Google Play",
-    "ytu": "Yıldız Teknik Üni."
+    "ytu": "Yıldız Teknik Üni.",
+    "roles": {
+      "workcube": "Yazılım geliştirici",
+      "ytu": "Elektrik Mühendisliği",
+      "saintBenoit": "Fransız lisesi"
+    }
   },
   "projects": {
     "soon": "Yakında",
     "see": "Projeyi gör",
     "next": "Sıradaki: {name}",
     "role": "Ne yaptım",
-    "links": { "appStore": "App Store", "googlePlay": "Google Play", "web": "Web sitesi" },
+    "links": {
+      "appStore": "App Store",
+      "googlePlay": "Google Play",
+      "web": "Web sitesi"
+    },
     "frames": {
       "short": "Film ve dizileri puanlamak, yorumlamak ve takip etmek için sosyal bir uygulama. iOS, Android ve web’de.",
       "long": "İzlediklerini puanlayıp yorumluyor, günlük tutuyor, listeler yapıyor ve arkadaşlarının ne izlediğini görüyorsun.",
@@ -45,12 +62,31 @@
         "name": "Yıldız Teknik Üniversitesi",
         "role": "Elektrik Mühendisliği"
       },
-      "ieee": { "name": "IEEE YTÜ", "role": "Computer Society, Unity ile mobil oyunlar" },
-      "saintBenoit": { "name": "Saint Benoît Fransız Lisesi", "role": "Lise diploması" }
+      "ieee": {
+        "name": "IEEE YTÜ",
+        "role": "Computer Society, Unity ile mobil oyunlar"
+      },
+      "saintBenoit": {
+        "name": "Saint Benoît Fransız Lisesi",
+        "role": "Lise diploması"
+      }
     },
-    "skillGroups": { "web": "Web", "mobile": "Mobil", "server": "Arka uç", "tools": "Araçlar" },
-    "languages": { "tr": "Türkçe", "en": "İngilizce", "fr": "Fransızca", "native": "ana dil" }
+    "skillGroups": {
+      "web": "Web",
+      "mobile": "Mobil",
+      "server": "Arka uç",
+      "tools": "Araçlar"
+    },
+    "languages": {
+      "tr": "Türkçe",
+      "en": "İngilizce",
+      "fr": "Fransızca",
+      "native": "ana dil"
+    }
   },
-  "contact": { "title": "İletişim", "text": "Bana ulaşmanın en iyi yolu LinkedIn." },
+  "contact": {
+    "title": "İletişim",
+    "text": "Bana ulaşmanın en iyi yolu LinkedIn."
+  },
   "notFound": { "text": "Bu sayfa yok.", "home": "Başa dön" }
 }

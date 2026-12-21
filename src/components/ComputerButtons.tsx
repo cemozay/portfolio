@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import type { WindowId } from "@/data/site";
+import { useScene } from "./SceneCanvas";
 import styles from "./ComputerButtons.module.css";
 
 const ids: WindowId[] = ["me", "frames", "wappi", "resume"];
@@ -10,7 +10,7 @@ const ids: WindowId[] = ["me", "frames", "wappi", "resume"];
 /** Opens the windows on the computer's screen without needing to touch it. */
 export default function ComputerButtons() {
   const t = useTranslations();
-  const [current, setCurrent] = useState<WindowId>("me");
+  const { current, open } = useScene();
 
   return (
     <div className={styles.buttons} role="group" aria-label={t("hero.pick")}>
@@ -20,7 +20,7 @@ export default function ComputerButtons() {
           type="button"
           data-open={id}
           aria-pressed={id === current}
-          onClick={() => setCurrent(id)}
+          onClick={() => open(id)}
         >
           {t(`windows.${id}`)}
         </button>

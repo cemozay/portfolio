@@ -7,21 +7,35 @@
     "text": "Développeur full-stack. Je crée des applications mobiles et web.",
     "pick": "Ouvrir sur l’ordinateur"
   },
-  "windows": { "me": "Moi", "frames": "Frames", "wappi": "Wappi", "resume": "CV" },
+  "windows": {
+    "me": "Moi",
+    "frames": "Frames",
+    "wappi": "Wappi",
+    "resume": "CV"
+  },
   "screen": {
     "color": "Couleur",
     "me": ["Développeur", "full-stack"],
     "frames": ["Notez, critiquez et suivez films", "et séries avec vos amis."],
     "wappi": ["Workcube sur votre téléphone,", "de l’entrepôt aux RH."],
     "stores": "App Store et Google Play",
-    "ytu": "Univ. de Yıldız"
+    "ytu": "Univ. de Yıldız",
+    "roles": {
+      "workcube": "Développeur logiciel",
+      "ytu": "Génie électrique",
+      "saintBenoit": "Lycée français"
+    }
   },
   "projects": {
     "soon": "Bientôt disponible",
     "see": "Voir le projet",
     "next": "Suivant : {name}",
     "role": "Mon rôle",
-    "links": { "appStore": "App Store", "googlePlay": "Google Play", "web": "Site web" },
+    "links": {
+      "appStore": "App Store",
+      "googlePlay": "Google Play",
+      "web": "Site web"
+    },
     "frames": {
       "short": "Une application sociale pour noter, critiquer et suivre films et séries. Sur iOS, Android et le web.",
       "long": "On note et critique ce qu’on regarde, on tient un journal, on crée des listes et on voit ce que regardent ses amis.",
@@ -45,14 +59,27 @@
         "name": "Université technique de Yıldız",
         "role": "Génie électrique"
       },
-      "ieee": { "name": "IEEE YTU", "role": "Computer Society, jeux mobiles avec Unity" },
+      "ieee": {
+        "name": "IEEE YTU",
+        "role": "Computer Society, jeux mobiles avec Unity"
+      },
       "saintBenoit": {
         "name": "Lycée français Saint-Benoît",
         "role": "Diplôme de fin d’études"
       }
     },
-    "skillGroups": { "web": "Web", "mobile": "Mobile", "server": "Back-end", "tools": "Outils" },
-    "languages": { "tr": "Turc", "en": "Anglais", "fr": "Français", "native": "langue maternelle" }
+    "skillGroups": {
+      "web": "Web",
+      "mobile": "Mobile",
+      "server": "Back-end",
+      "tools": "Outils"
+    },
+    "languages": {
+      "tr": "Turc",
+      "en": "Anglais",
+      "fr": "Français",
+      "native": "langue maternelle"
+    }
   },
   "contact": {
     "title": "Contact",

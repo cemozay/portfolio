@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import About from "@/components/About";
 import Hero from "@/components/Hero";
+import SceneCanvas from "@/components/SceneCanvas";
 import Work from "@/components/Work";
 import { site } from "@/data/site";
 import { pageMetadata } from "@/lib/addresses";
@@ -24,9 +25,11 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <main>
-      <Hero />
-      <Work />
-      <About />
+      <SceneCanvas>
+        <Hero />
+        <Work />
+        <About />
+      </SceneCanvas>
     </main>
   );
 }
