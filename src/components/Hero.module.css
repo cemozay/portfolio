@@ -45,3 +45,58 @@
     max-width: 34ch;
   }
 }
+
+/* Read aloud, not seen. */
+.name {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/*
+ * First load: the name is typed, then the text and the buttons appear. This is
+ * CSS so that it starts before any JavaScript has loaded.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-visited])) .text {
+    & h1 [aria-hidden] span {
+      animation: appear 0.01s calc(0.25s + var(--i) * 0.055s) backwards;
+    }
+
+    & > p {
+      animation: appear 0.3s steps(3) 1.1s backwards;
+    }
+
+    & [role="group"] button {
+      animation: rise 0.2s steps(3) 1.25s backwards;
+    }
+
+    & [role="group"] button:nth-child(2) {
+      animation-delay: 1.33s;
+    }
+
+    & [role="group"] button:nth-child(3) {
+      animation-delay: 1.41s;
+    }
+
+    & [role="group"] button:nth-child(4) {
+      animation-delay: 1.49s;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

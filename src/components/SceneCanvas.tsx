@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import type { AppId, WindowId } from "@/data/site";
+import { reducedMotion } from "@/lib/steps";
 import styles from "./SceneCanvas.module.css";
 import { useScreenText } from "./useScreenText";
 
@@ -70,7 +71,7 @@ export default function SceneCanvas({
       return createStage({
         canvas: canvas.current,
         text,
-        reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        reduced: reducedMotion(),
         page: app ? { kind: "project", app } : { kind: "home" },
         signal,
         onOpen: setCurrent,

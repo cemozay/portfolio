@@ -69,7 +69,8 @@
   left: var(--pad);
   position: absolute;
   top: 54%;
-  transform: translateY(-50%);
+  /* Not transform: that belongs to the opening movement in Work.tsx. */
+  translate: 0 -50%;
   width: min(46vw, 640px);
 }
 
@@ -115,7 +116,7 @@
     align-self: end;
     grid-area: 2 / 1;
     position: static;
-    transform: none;
+    translate: none;
     width: auto;
   }
 

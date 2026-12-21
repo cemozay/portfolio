@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { jobs, site, skills, spoken } from "@/data/site";
 import styles from "./About.module.css";
+import PrintedRows from "./PrintedRows";
 import Window from "./Window";
 
 export default function About() {
@@ -31,7 +32,7 @@ export default function About() {
             </div>
           </Window>
           <Window title={t("experience")}>
-            <ul className={styles.jobs}>
+            <PrintedRows className={styles.jobs}>
               {jobs.map(({ id, from, to }) => (
                 <li key={id}>
                   <b>{t(`jobs.${id}.name`)}</b>
@@ -39,7 +40,7 @@ export default function About() {
                   <span>{t(`jobs.${id}.role`)}</span>
                 </li>
               ))}
-            </ul>
+            </PrintedRows>
           </Window>
         </div>
         <div className={styles.column}>

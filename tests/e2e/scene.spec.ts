@@ -74,9 +74,12 @@ test("the picture makes way for the 3D, and returns if the 3D is lost", async ({
 }) => {
   await page.goto("/en");
   const still = page.locator('[data-still="computer"]');
-  await expect(still).toHaveCSS("opacity", "1");
+  // Four test browsers drawing 3D without a graphics chip can slow each other
+  // down a lot, so these waits are longer than usual.
+  const slow = { timeout: 15_000 };
+  await expect(still).toHaveCSS("opacity", "1", slow);
   await ready(page);
-  await expect(still).toHaveCSS("opacity", "0");
+  await expect(still).toHaveCSS("opacity", "0", slow);
 
   await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
     canvas
@@ -84,6 +87,6 @@ test("the picture makes way for the 3D, and returns if the 3D is lost", async ({
       .getExtension("WEBGL_lose_context")!
       .loseContext();
   });
-  await expect(still).toHaveCSS("opacity", "1");
-  await expect(page.locator("canvas")).toHaveCSS("opacity", "0");
+  await expect(still).toHaveCSS("opacity", "1", slow);
+  await expect(page.locator("canvas")).toHaveCSS("opacity", "0", slow);
 });

@@ -44,7 +44,12 @@
 
 :global([data-scene="ready"]) .still[data-placed] {
   opacity: 0;
-  transition: opacity 0.2s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-scene="ready"]) .still[data-placed] {
+    transition: opacity 0.2s;
+  }
 }
 
 @media (max-width: 759px) {

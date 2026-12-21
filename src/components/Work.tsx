@@ -1,8 +1,16 @@
 "use client";
 
+import { animate, stagger } from "motion";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { appIds, type AppId } from "@/data/site";
+import { reducedMotion, steps } from "@/lib/steps";
 import { appAt, progressFor } from "@/lib/work";
 import ProjectWindow from "./ProjectWindow";
 import { useScene } from "./SceneCanvas";
@@ -51,6 +59,9 @@ export default function Work() {
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
     const update = () => {
+      // On leaving the page, React lets go of the section a moment before it
+      // removes this listener, and a scroll can come in between.
+      if (!section.current) return;
       const { top, length } = range();
       setApp(appAt((scrollY - top) / length));
     };
@@ -58,6 +69,33 @@ export default function Work() {
     addEventListener("scroll", update, { passive: true });
     return () => removeEventListener("scroll", update);
   }, [pinned]);
+
+  // The window zooms open, then its lines appear one by one.
+  const opened = useRef(app);
+  useLayoutEffect(() => {
+    if (opened.current === app) return;
+    opened.current = app;
+    const element = document.getElementById(`w-${app}`);
+    if (!pinned || !element || reducedMotion()) return;
+    const lines = [...element.lastElementChild!.children];
+    const movements = [
+      animate(
+        element,
+        { scale: [0.3, 1], x: ["46%", "0%"] },
+        { duration: 0.36, ease: steps(6) },
+      ),
+      animate(
+        lines,
+        { opacity: [0, 1], y: [14, 0] },
+        {
+          delay: stagger(0.07, { startDelay: 0.32 }),
+          duration: 0.24,
+          ease: steps(3),
+        },
+      ),
+    ];
+    return () => movements.forEach((movement) => movement.complete());
+  }, [app, pinned]);
 
   /** The hidden window can still be reached with the keyboard; bring it up. */
   function reveal(id: AppId) {
