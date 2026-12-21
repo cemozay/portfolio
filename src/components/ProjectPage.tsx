@@ -16,7 +16,7 @@ export default function ProjectPage({ id }: { id: AppId }) {
 
   return (
     <main className={styles.page}>
-      <section className={styles.top} data-phone={id}>
+      <section className={styles.top} data-backdrop>
         <Still name={`phone-${id}`} />
         <div className={styles.text}>
           <h1>{names(id)}</h1>

@@ -9,8 +9,9 @@
 }
 
 /*
- * These follow from the camera in src/scene/stage.ts (28 degrees, 13 units
- * away) and the sizes set in measure(): --unit is one unit of the scene.
+ * The 3D scene draws each object where its picture is (see place() in
+ * src/scene/stage.ts). --unit is one unit of the scene; the pictures are 6 by 6
+ * and 3.2 by 5.6 units. scripts/stills.mjs repeats these numbers.
  */
 .computer,
 .phone {

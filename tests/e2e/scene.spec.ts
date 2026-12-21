@@ -58,14 +58,14 @@ test("leaving before the 3D has loaded leaves nothing behind", async ({
   await page.goto("/en", { waitUntil: "commit" });
   await asked;
   await page
-    .locator("#w-wappi")
+    .locator("#w-frames")
     .getByRole("link", { name: "See the project" })
     .click();
-  await expect(page).toHaveURL(/work\/wappi$/);
+  await expect(page).toHaveURL(/work\/frames$/);
   await ready(page);
   await page.waitForTimeout(1500);
   await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator("canvas")).toHaveAttribute("data-app", "wappi");
+  await expect(page.locator("canvas")).toHaveAttribute("data-app", "frames");
   expect(problems).toEqual([]);
 });
 

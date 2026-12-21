@@ -78,7 +78,8 @@ export async function createStage(options: StageOptions) {
   if (computer) scene.add(computer.group);
   scene.add(phone.group);
 
-  // Where things are. `worldH` is how much of the scene fits the canvas's height.
+  // Where things are. The page decides: each object is drawn exactly where its
+  // still picture is (see Still.tsx), so the two can't disagree.
   const worldH = 2 * DISTANCE * Math.tan((VIEW * Math.PI) / 360);
   let width = 1;
   let height = 1;
@@ -88,30 +89,36 @@ export async function createStage(options: StageOptions) {
   /** The pinned Work section: where it starts and ends, or null if not pinned. */
   let work: { start: number; end: number } | null = null;
 
+  const stillOf = (name: string) =>
+    document.querySelector<HTMLElement>(`[data-still^="${name}"]`);
+
+  /** Moves an object onto its picture, which is `units` of the scene high. */
+  function place(
+    object: THREE.Group,
+    still: HTMLElement | null,
+    units: number,
+  ) {
+    const backdrop = still?.closest("[data-backdrop]");
+    if (!still || !backdrop) return { x: 0, y: 0 };
+    const at = still.getBoundingClientRect();
+    const top = at.top - backdrop.getBoundingClientRect().top;
+    const unit = height / worldH;
+    object.scale.setScalar(at.height / units / unit);
+    return {
+      x: (at.left + at.width / 2 - width / 2) / unit,
+      y: (height / 2 - top - at.height / 2) / unit,
+    };
+  }
+
   function measure() {
     width = canvas.clientWidth || 1;
     height = canvas.clientHeight || 1;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    const worldW = worldH * camera.aspect;
     narrow = width < NARROW;
-    computer?.group.scale.setScalar(
-      narrow ? Math.min(worldW / 4.7, 0.98) : Math.min(worldW / 7.7, 1.3),
-    );
-    computerAt = narrow
-      ? { x: 0, y: -worldH * 0.15 }
-      : { x: worldW * 0.2, y: 0 };
-    // On a project page the phone stays clear of the header.
-    const [size, y] = narrow
-      ? home
-        ? [0.62, worldH * 0.2]
-        : [0.56, worldH * 0.165]
-      : home
-        ? [Math.min(worldW / 7.2, 1.16), 0]
-        : [Math.min(worldW / 7.2, 1), -0.3];
-    phone.group.scale.setScalar(size);
-    phoneAt = { x: worldW * (narrow ? 0.1 : 0.22), y };
+    if (computer) computerAt = place(computer.group, stillOf("computer"), 6);
+    phoneAt = place(phone.group, stillOf("phone"), 5.6);
     const section = document.querySelector<HTMLElement>("#work[data-pinned]");
     if (section) {
       const start = section.getBoundingClientRect().top + scrollY;
@@ -122,6 +129,10 @@ export async function createStage(options: StageOptions) {
   const sizes = new ResizeObserver(measure);
   sizes.observe(document.body);
   sizes.observe(canvas);
+  for (const name of ["computer", "phone"]) {
+    const still = stillOf(name);
+    if (still) sizes.observe(still);
+  }
 
   // The visitor's pointer, on the page and on the computer's screen.
   const pointer = { x: 0, y: 0, smoothX: 0, smoothY: 0 };

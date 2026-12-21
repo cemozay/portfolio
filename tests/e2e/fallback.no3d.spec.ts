@@ -42,3 +42,13 @@ test("project pages show the phone's picture", async ({ page }) => {
   await page.goto("/en/work/wappi");
   await expect(page.locator('[data-still="phone-wappi"] img')).toBeVisible();
 });
+
+test("without the 3D both projects are listed one after the other", async ({
+  page,
+}) => {
+  const a = (await page.locator("#w-frames").boundingBox())!;
+  const b = (await page.locator("#w-wappi").boundingBox())!;
+  expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
+  await expect(page.locator("#w-frames")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#w-wappi")).toHaveCSS("opacity", "1");
+});

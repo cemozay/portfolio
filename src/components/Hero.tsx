@@ -8,7 +8,7 @@ export default function Hero() {
   const t = useTranslations("hero");
 
   return (
-    <section className={styles.hero}>
+    <section className={styles.hero} data-backdrop>
       <Still name="computer" />
       <div className={styles.text}>
         <h1>{site.name}</h1>
