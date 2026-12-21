@@ -12,7 +12,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   reporter: "line",
-  use: { baseURL: "http://localhost:3100", locale: "en-US" },
+  timeout: 20_000,
+  use: { baseURL: "http://localhost:3100", locale: "en-US", actionTimeout: 8_000 },
   webServer: {
     command: "npm run start -- -p 3100",
     url: "http://localhost:3100/en",

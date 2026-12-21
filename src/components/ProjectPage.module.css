@@ -1,0 +1,103 @@
+.top {
+  align-items: center;
+  background: radial-gradient(
+    50% 60% at 72% 50%,
+    #1e2333 0,
+    #15151b 50%,
+    var(--page) 78%
+  );
+  display: flex;
+  min-height: var(--screen);
+  padding: 90px var(--pad) 60px;
+  position: relative;
+}
+
+.text {
+  position: relative;
+  width: min(46vw, 640px);
+  z-index: 2;
+}
+
+.text h1 {
+  color: var(--amber);
+  font-size: clamp(44px, 7vw, 112px);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  margin-bottom: clamp(16px, 2.4vw, 34px);
+}
+
+.details {
+  display: grid;
+  gap: 14px;
+}
+
+.details p {
+  font-size: clamp(16px, 1.35vw, 19px);
+  max-width: 50ch;
+}
+
+.details h2 {
+  font-size: 22px;
+}
+
+.details .tech {
+  color: #57534a;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--pixel);
+  gap: 4px 22px;
+}
+
+.links a {
+  padding: 8px 0;
+}
+
+.shots {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  padding: 40px var(--pad);
+}
+
+.shots img {
+  border: 3px solid var(--paper);
+  display: block;
+  height: auto;
+  width: min(60vw, 300px);
+}
+
+.next {
+  background: var(--amber);
+  color: var(--page);
+  display: block;
+  font: clamp(26px, 4vw, 56px) / 1.1 var(--pixel);
+  letter-spacing: -0.04em;
+  padding: clamp(28px, 5vw, 64px) var(--pad);
+  position: relative;
+  text-decoration: none;
+  z-index: 3;
+}
+
+.next:hover {
+  background: var(--paper);
+}
+
+.next:focus-visible {
+  outline-color: var(--page);
+  outline-offset: -9px;
+}
+
+@media (max-width: 760px) {
+  /* The phone takes the upper half of the first screen. */
+  .top {
+    align-items: start;
+    padding: calc(var(--screen) * 0.56) calc(var(--pad) + 8px) 48px var(--pad);
+  }
+
+  .text {
+    width: 100%;
+  }
+}
