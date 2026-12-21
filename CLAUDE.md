@@ -2,48 +2,53 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Personal portfolio site (cemozay.com): Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 3, Framer Motion, next-intl 4.
+Personal portfolio site (cemozay.com): Next.js 16 App Router, React 19, TypeScript, next-intl 4, Three.js, Motion (motion.dev). Styling is plain CSS modules with tokens in `src/app/globals.css`; there is no Tailwind.
 
 ## Commands
 
 ```bash
-npm run dev        # dev server (Turbopack)
-npm run build      # production build (Turbopack); also type-checks and lints
-npm run start      # serve the production build
-npm run lint       # ESLint; `npm run lint -- <path>` for one file
-npx tsc --noEmit   # type-check only
+npm run dev            # dev server
+npm run build          # production build; also type-checks
+npm run lint           # ESLint
+npx tsc --noEmit       # types only (run after a build, or .next/types may be stale)
+npm test               # Vitest, tests/unit. private.test.ts reads .next, so build first
+npm run e2e            # Playwright against `npm run start` on port 3100: build first
+npx playwright test work.spec        # one file. Write project.spec, not "project":
+                                     # that also matches the folder name "Projects"
+npm run stills         # re-photograph the 3D objects (after a build); see below
+npm run check:launch   # go-live check; fails while anything is a stand-in
 ```
 
-There is no test framework. Lint currently reports a handful of warnings (`no-img-element`, unused `index`) and no errors.
+Playwright uses the installed Chrome (`channel: "chrome"`). Project `main` draws 3D with SwiftShader; project `no3d` runs `*.no3d.spec.ts` with 3D switched off. SwiftShader draws on the CPU, so 3D tests slow each other down a lot when several run at once; keep their waits generous rather than raising the worker count.
 
-The contact form sends email from the browser through EmailJS and needs these in `.env.local`: `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`, `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. If unset they fall back to empty strings, so the form only fails on submit. The template params (`from_name`, `from_email`, `subject`, `message`, `to_email`) must match the template in the EmailJS dashboard.
+## Content: `src/data/site.ts` plus `locales/*.json`
 
-## Routing and i18n
+Facts that don't translate (dates, links, technologies, which project is live) are in `src/data/site.ts`. Every displayed word is in `locales/{en,tr,fr}.json`, matched by id (`projects.<id>`, `about.jobs.<id>`, `screen.roles.<id>`). `tests/unit/content.test.ts` checks that the three files have the same keys and that nothing is empty except the roles still being written.
 
-Locales are `en` (default), `tr` and `fr`; the README omits French. Every page lives under `src/app/[locale]/`, and `src/middleware.ts` redirects unprefixed paths to a locale.
+- A project's `standIns` lists the parts that are placeholders (`screen`, `role`, `tech`). `npm run check:launch` fails until all are empty and Frames is `live` (or `ALLOW_SOON=1`). The Wappi phone screen is drawn by `src/scene/standin.ts` until a real screenshot replaces it.
+- The site must never show an email address or a mail form. `tests/unit/private.test.ts` searches the build for `mailto:`, `gmail.com` and `emailjs`. Contact is LinkedIn only.
+- Text drawn on the 3D computer's screen comes from `useScreenText()` (`src/components/useScreenText.ts`); long words there must fit the screen (French "Univ. de Yıldız").
 
-- **The locale list is duplicated.** Adding a locale means updating `src/i18n.ts`, `src/middleware.ts` (both `locales` and the `matcher`), `src/app/sitemap.ts`, `LanguageToggle.tsx`, a new `locales/<code>.json`, and `common.language.languages` in every locale file. A new page must also be added to `pages` in `sitemap.ts`.
-- **Links are prefixed by hand.** There is no next-intl navigation wrapper: use `next/link` with `` `/${locale}/...` `` and `useLocale()`.
-- **Server-side translations need an explicit locale.** `src/i18n.ts` reads `locale`, not `requestLocale`, so calls such as `getTranslations("ns")` without a locale silently return English. Pass `{ locale }`, as `[locale]/layout.tsx` does with `getMessages`. All current translation use is in client components, through `NextIntlClientProvider`.
-- The root `src/app/layout.tsx` renders `<html>` without `lang`, since it sits above `[locale]`; `LangSetter` sets it on the client. Site metadata is defined there in English only.
-- `[locale]/[...slug]/page.tsx` exists only to call `notFound()`, so unknown paths render the localized `[locale]/not-found.tsx`.
+## Locales
 
-## Content: `src/data` plus `locales`
+`src/i18n/routing.ts` holds the locale list; `src/proxy.ts`, links (`Link` from `@/i18n/navigation`, which adds the locale), the sitemap and the `hreflang` alternates all read it. Adding a locale also needs `locales/<code>.json`, `names` in `LanguageSwitcher.tsx`, the `(en|tr|fr)` pattern in `next.config.ts` (old `/about` and `/contact` redirects), the locale list in `scripts/stills.mjs`, then `npm run build && npm run stills`. A new page goes into `paths` in `src/lib/addresses.ts`; give it metadata with `pageMetadata()`.
 
-Content is split between `src/data/*.ts` (structure, order, icons, images, links, technologies) and `locales/*.json` (displayed text). The data files also contain English text for many of the same fields, but the UI mostly ignores it, so editing a description in `src/data` has no visible effect. Change the text in all three locale files and keep their key sets identical.
+## How the page and the 3D fit together
 
-- **Projects** are matched by id: each `id` in `projects.ts` needs `projects.items.<id>` in every locale file.
-- **Education, experience, interests and languages** are matched by array index. `about/page.tsx` hardcodes the translation key for each position (e.g. index 0 is `fullstack`, anything else is `junior`). Adding or reordering entries in `personal.ts` requires updating those mappings too, or the wrong text is shown.
-- **Skills** names are not translated; only the category labels are.
-- `personalInfo` is used directly for name, location, email and LinkedIn, but `Footer.tsx` hardcodes its own copies of the social links.
+The page is server-rendered and complete without JavaScript. `SceneCanvas` (a client component around each page's content) loads the scene when the browser is idle, by dynamic import of `src/scene/stage.ts`, onto one fixed `<canvas>`. `src/scene/*` is plain Three.js, no React. Its state reaches components through `useScene()`: `status` is `waiting`, `ready` or `off` (no WebGL, failed, or context lost), and is also on the wrapper as `data-scene`.
 
-## Theming
+- **Stills.** Each 3D object has a photograph, `<Still>` (`public/images/stills/*.webp`), shown until the scene is ready and kept when it is off. The scene draws each object exactly where its still is: `place()` in `stage.ts` reads the `[data-still]` element inside its `[data-backdrop]` section. So positions and sizes are set only in CSS (`Still.module.css`, `Work.module.css`), in scene units (`--unit`). `scripts/stills.mjs` repeats those numbers to cut its photographs; change both together, then rebuild and run `npm run stills`.
+- **Work section.** `Work.tsx` pins the section (`data-pinned`, 360vh tall) only with JavaScript, a working scene and at least 600px of height; otherwise it is a plain list. `src/lib/work.ts` maps scroll progress to the app shown (`appAt`), the phone's screen scroll (`shotScroll`) and back (`progressFor`, used when keyboard focus lands on the hidden window). Page and scene use the same functions, so they always agree.
+- **Computer buttons.** The hero buttons open windows on the computer's screen through `useScene().open`. When the scene is off they show the same words in a panel instead.
 
-Dark mode is the `dark` class on `<html>`, set by `ThemeToggle` after mount from `localStorage.theme` or the system preference. `Logo` watches that class with a `MutationObserver` to swap images; there is no theme context.
+## Motion
 
-The palette is defined twice, in `tailwind.config.ts` and as CSS variables in `globals.css`, and the two behave differently:
+Flat interface parts move in hard steps (`steps()` in `src/lib/steps.ts`, a CSS `steps()` timing); only 3D objects move with weight. With `prefers-reduced-motion: reduce` nothing types, turns, floats or fades: check with `reducedMotion()`.
 
-- Tailwind `retro-*` colors are fixed, so each needs an explicit dark variant: `bg-retro-bg dark:bg-retro-bg-dark`.
-- CSS variables (`var(--primary)`, used by `Button`) switch automatically. In dark mode `--primary` and `--accent` swap values, so `var(--primary)` is not the same color as `retro-primary` there.
+- The typed name and first-load entrance are CSS keyframes in `Hero.module.css`, so they start before JavaScript. They run only on the first page of a visit: `template.tsx` sets `html[data-visited]` after any in-site page change.
+- `src/app/[locale]/template.tsx` opens each new page with a window outline whose shadow covers the page; it has `pointer-events: none`, so clicks are never blocked. Never animate the page itself with `transform` or `clip-path`: that would break the fixed canvas and block clicks.
+- Project windows zoom open with Motion (`Work.tsx`), using `scale` and `x`; their CSS centring uses `translate`, not `transform`, so the two don't fight. Job rows print once (`PrintedRows.tsx`), but only if the list starts below the screen.
 
-`globals.css` also defines the retro effect classes (`pixel-glow`, `scanlines`, `crt-flicker`, `pixel-border`). The `scroll-snap-*` classes used on pages and home sections are not defined anywhere; snapping comes from `html` in `globals.css` and the inline `scrollSnapAlign` in `FeaturedProjects`.
+## Colours and type
+
+Tokens are CSS variables in `globals.css` (`--page`, `--text`, `--amber`, `--ink`, `--paper`, `--pixel`, `--reading`, `--pad`, `--screen`). Fonts come from `@fontsource` (Departure Mono, IBM Plex Sans), imported in `[locale]/layout.tsx`, not `next/font`: the canvas needs the real family names.
