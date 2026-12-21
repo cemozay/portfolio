@@ -37,7 +37,8 @@ export const projects: Record<AppId, Project> = {
         "https://play.google.com/store/apps/details?id=com.frames.social",
       web: "https://frames.is",
     },
-    standIns: ["role"],
+    // "screen": the phone shows film posters, which belong to their studios.
+    standIns: ["screen", "role"],
   },
   wappi: {
     id: "wappi",

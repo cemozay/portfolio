@@ -28,6 +28,9 @@ const VIEW = 28;
 /** Below this width the objects sit above and below the text, not beside it. */
 const NARROW = 760;
 
+/** Lets the browser answer the visitor between the slow steps of building. */
+const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 const clamp = (n: number, low: number, high: number) =>
   Math.min(high, Math.max(low, n));
 
@@ -45,6 +48,11 @@ export async function createStage(options: StageOptions) {
     document.fonts.load('22px "Departure Mono"', "aÖ"),
   ]);
   if (signal.aborted) return null;
+
+  // Ends when the visitor leaves or the 3D is lost, whichever comes first.
+  const live = new AbortController();
+  signal.addEventListener("abort", () => live.abort(), { once: true });
+  const gone = () => live.signal.aborted;
 
   const renderer = new THREE.WebGLRenderer({ canvas, context });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -64,19 +72,58 @@ export async function createStage(options: StageOptions) {
   const rim = new THREE.DirectionalLight("#ff7a2a", 3);
   rim.position.set(5, 3, -5);
   scene.add(key, rim);
+  let turning: { stop(): void } | null = null;
+  let sizes: ResizeObserver | null = null;
+
+  function dispose() {
+    renderer.setAnimationLoop(null);
+    turning?.stop();
+    sizes?.disconnect();
+    document.body.style.cursor = "";
+    scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      object.geometry.dispose();
+      const material = object.material as THREE.Material;
+      if (material instanceof THREE.ShaderMaterial)
+        material.uniforms.t.value.dispose();
+      material.dispose();
+    });
+    room.dispose();
+    renderer.dispose();
+  }
+  live.signal.addEventListener("abort", dispose, { once: true });
+  canvas.addEventListener(
+    "webglcontextlost",
+    () => {
+      live.abort();
+      onLost();
+    },
+    { signal: live.signal },
+  );
+  await pause();
+  if (gone()) return null;
 
   const os =
     portrait && logo
       ? createOS({ art: makeArt(portrait, logo), text, reduced, onOpen })
       : null;
   os?.first();
+  await pause();
+  if (gone()) return null;
   const computer = os && makeComputer(os.canvas);
+  if (computer) scene.add(computer.group);
+  await pause();
+  if (gone()) return null;
   const phone = makePhone(
     { frames: phonePicture(framesShot), wappi: wappiStandIn() },
     text.titles,
   );
-  if (computer) scene.add(computer.group);
   scene.add(phone.group);
+  await pause();
+  if (gone()) return null;
+  // Shaders are the slowest part; where the browser can, it prepares them aside.
+  await renderer.compileAsync(scene, camera);
+  if (gone()) return null;
 
   // Where things are. The page decides: each object is drawn exactly where its
   // still picture is (see Still.tsx), so the two can't disagree.
@@ -126,7 +173,7 @@ export async function createStage(options: StageOptions) {
     } else work = null;
   }
   measure();
-  const sizes = new ResizeObserver(measure);
+  sizes = new ResizeObserver(measure);
   sizes.observe(document.body);
   sizes.observe(canvas);
   for (const name of ["computer", "phone"]) {
@@ -158,7 +205,7 @@ export async function createStage(options: StageOptions) {
   const listen = <K extends keyof WindowEventMap>(
     type: K,
     act: (e: WindowEventMap[K]) => void,
-  ) => addEventListener(type, act, { signal });
+  ) => addEventListener(type, act, { signal: live.signal });
   listen("pointermove", (e) => {
     pointer.x = (e.clientX / width) * 2 - 1;
     pointer.y = (e.clientY / height) * 2 - 1;
@@ -199,7 +246,6 @@ export async function createStage(options: StageOptions) {
   let shown = app;
   let turn = 0;
   let goal = 0;
-  let turning: { stop(): void } | null = null;
   canvas.dataset.app = shown;
   function show(next: AppId) {
     shown = next;
@@ -310,32 +356,6 @@ export async function createStage(options: StageOptions) {
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(frame);
-
-  function dispose() {
-    renderer.setAnimationLoop(null);
-    turning?.stop();
-    sizes.disconnect();
-    document.body.style.cursor = "";
-    scene.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-      object.geometry.dispose();
-      const material = object.material as THREE.Material;
-      if (material instanceof THREE.ShaderMaterial)
-        material.uniforms.t.value.dispose();
-      material.dispose();
-    });
-    room.dispose();
-    renderer.dispose();
-  }
-  signal.addEventListener("abort", dispose, { once: true });
-  canvas.addEventListener(
-    "webglcontextlost",
-    () => {
-      renderer.setAnimationLoop(null);
-      onLost();
-    },
-    { signal },
-  );
 
   return { open: (id: WindowId) => os?.open(id) };
 }

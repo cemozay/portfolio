@@ -14,3 +14,8 @@ test.skipIf(process.env.ALLOW_SOON === "1")(
     expect(projects.frames.live).toBe(true);
   },
 );
+
+for (const id of appIds)
+  test(`${id}'s page has screenshots`, () => {
+    expect(projects[id].shots.length).toBeGreaterThan(0);
+  });

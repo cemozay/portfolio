@@ -36,10 +36,11 @@ export default function ComputerButtons() {
           </button>
         ))}
       </div>
-      {/* Without the 3D, the computer can't show its windows, so this does. */}
+      {/* The window's words: shown when the computer can't show them, and
+          always there for screen readers. */}
       <div role="status">
-        {status === "off" && chosen && (
-          <div className={styles.panel}>
+        {chosen && (
+          <div className={status === "off" ? styles.panel : styles.unseen}>
             {words[current].map((line) => (
               <p key={line}>{line}</p>
             ))}

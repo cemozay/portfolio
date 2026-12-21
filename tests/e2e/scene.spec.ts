@@ -90,3 +90,43 @@ test("the picture makes way for the 3D, and returns if the 3D is lost", async ({
   await expect(still).toHaveCSS("opacity", "1", slow);
   await expect(page.locator("canvas")).toHaveCSS("opacity", "0", slow);
 });
+
+test("once the 3D is lost, the pictured screen no longer takes the pointer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en");
+  await ready(page);
+  await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    canvas
+      .getContext("webgl2")!
+      .getExtension("WEBGL_lose_context")!
+      .loseContext();
+  });
+  await expect(page.locator("[data-scene]")).toHaveAttribute(
+    "data-scene",
+    "off",
+  );
+  // Where the Frames icon was on the computer's screen.
+  await page.mouse.move(1190, 300);
+  await page.mouse.move(1192, 302);
+  expect(await page.evaluate(() => document.body.style.cursor)).toBe("");
+  await page.mouse.click(1192, 302);
+  await expect(page.locator('button[data-open="frames"]')).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});
+
+test("with the 3D on, a button's window is also given in words", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  await ready(page);
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
+  const words = page.getByRole("status");
+  await expect(words).toContainText("Electrical Engineering");
+  // Sighted visitors read it on the computer, so it isn't shown twice.
+  const box = await words.boundingBox();
+  expect((box?.width ?? 0) * (box?.height ?? 0)).toBeLessThanOrEqual(1);
+});
