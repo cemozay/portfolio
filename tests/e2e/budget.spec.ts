@@ -36,6 +36,8 @@ for (const locale of ["en", "tr", "fr"])
     test(`/${locale} at ${width} wide: no sideways scrolling, no errors`, async ({
       page,
     }) => {
+      // Four browsers drawing 3D on the CPU at once can take a while.
+      test.slow();
       const problems: string[] = [];
       page.on(
         "console",
@@ -47,13 +49,13 @@ for (const locale of ["en", "tr", "fr"])
       await expect(page.locator("canvas")).toHaveAttribute(
         "data-ready",
         "true",
-        { timeout: 12_000 },
+        { timeout: 40_000 },
       );
       for (const part of ["#work", "#about"]) {
-        await page.locator(part).scrollIntoViewIfNeeded();
-        const wide = await page.evaluate(
-          () => document.documentElement.scrollWidth - innerWidth,
-        );
+        const wide = await page.locator(part).evaluate((element) => {
+          element.scrollIntoView({ behavior: "instant" });
+          return document.documentElement.scrollWidth - innerWidth;
+        });
         expect(wide).toBeLessThanOrEqual(0);
       }
       expect(problems).toEqual([]);

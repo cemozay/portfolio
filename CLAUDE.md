@@ -19,13 +19,13 @@ npm run stills         # re-photograph the 3D objects (after a build); see below
 npm run check:launch   # go-live check; fails while anything is a stand-in
 ```
 
-Playwright uses the installed Chrome (`channel: "chrome"`). Project `main` draws 3D with SwiftShader; project `no3d` runs `*.no3d.spec.ts` with 3D switched off. SwiftShader draws on the CPU, so 3D tests slow each other down a lot when several run at once; keep their waits generous rather than raising the worker count.
+Playwright uses the installed Chrome (`channel: "chrome"`). Project `main` draws 3D with SwiftShader; project `no3d` runs `*.no3d.spec.ts` with 3D switched off; project `alone` runs timing tests (`*.alone.spec.ts`) after all the others. SwiftShader draws on the CPU, so 3D tests slow each other down a lot when several run at once; keep their waits generous rather than raising the worker count.
 
 ## Content: `src/data/site.ts` plus `locales/*.json`
 
 Facts that don't translate (dates, links, technologies, which project is live) are in `src/data/site.ts`. Every displayed word is in `locales/{en,tr,fr}.json`, matched by id (`projects.<id>`, `about.jobs.<id>`, `screen.roles.<id>`). `tests/unit/content.test.ts` checks that the three files have the same keys and that nothing is empty except the roles still being written.
 
-- A project's `standIns` lists the parts that are placeholders (`screen`, `role`, `tech`). `npm run check:launch` fails until all are empty and Frames is `live` (or `ALLOW_SOON=1`). The Wappi phone screen is drawn by `src/scene/standin.ts` until a real screenshot replaces it.
+- A project's `standIns` lists the parts that are placeholders (`screen`, `role`, `tech`). `npm run check:launch` fails until all are empty both projects have `shots`, and Frames is `live` (or `ALLOW_SOON=1`). The Wappi phone screen is drawn by `src/scene/standin.ts` until a real screenshot replaces it.
 - The site must never show an email address or a mail form. `tests/unit/private.test.ts` searches the build for `mailto:`, `gmail.com` and `emailjs`. Contact is LinkedIn only.
 - Text drawn on the 3D computer's screen comes from `useScreenText()` (`src/components/useScreenText.ts`); long words there must fit the screen (French "Univ. de Yıldız").
 
@@ -39,7 +39,7 @@ The page is server-rendered and complete without JavaScript. `SceneCanvas` (a cl
 
 - **Stills.** Each 3D object has a photograph, `<Still>` (`public/images/stills/*.webp`), shown until the scene is ready and kept when it is off. The scene draws each object exactly where its still is: `place()` in `stage.ts` reads the `[data-still]` element inside its `[data-backdrop]` section. So positions and sizes are set only in CSS (`Still.module.css`, `Work.module.css`), in scene units (`--unit`). `scripts/stills.mjs` repeats those numbers to cut its photographs; change both together, then rebuild and run `npm run stills`.
 - **Work section.** `Work.tsx` pins the section (`data-pinned`, 360vh tall) only with JavaScript, a working scene and at least 600px of height; otherwise it is a plain list. `src/lib/work.ts` maps scroll progress to the app shown (`appAt`), the phone's screen scroll (`shotScroll`) and back (`progressFor`, used when keyboard focus lands on the hidden window). Page and scene use the same functions, so they always agree.
-- **Computer buttons.** The hero buttons open windows on the computer's screen through `useScene().open`. When the scene is off they show the same words in a panel instead.
+- **Computer buttons.** The hero buttons open windows on the computer's screen through `useScene().open`. The window's words are also in a `role="status"` region: visible as a panel when the scene is off, for screen readers only when it is on.
 
 ## Motion
 
