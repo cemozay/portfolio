@@ -23,7 +23,7 @@ test("an unknown address says so in the visitor's language", async ({
   const response = await page.goto("/tr/nothing");
   expect(response?.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("lang", "tr");
-  await expect(page.getByText("Bu sayfa yok.")).toBeVisible();
+  await expect(page.getByText("Aradığınız sayfa bulunamadı.")).toBeVisible();
 });
 
 test("the language switcher changes the language", async ({ page }) => {

@@ -28,7 +28,7 @@ test("the name and the opening text come with the page itself", async ({
 }) => {
   const html = await (await request.get("/en")).text();
   expect(html).toMatch(/<h1[^>]*>[^]*?Yunus Cem Özay[^]*?<\/h1>/);
-  expect(html).toContain("Full-stack developer.");
+  expect(html).toContain("I’m a full-stack developer.");
 });
 
 for (const locale of ["en", "tr"])

@@ -34,7 +34,7 @@ test("with reduced motion everything is in place at once", async ({ page }) => {
     await expect(row).toHaveCSS("clip-path", "none");
 
   await watchFor(page, OPENING);
-  await page.getByRole("link", { name: "See the project: Frames" }).click();
+  await page.getByRole("link", { name: "View project: Frames" }).click();
   await expect(page).toHaveURL(/work\/frames$/);
   await ready(page);
   expect(await wasSeen(page)).toBe(false);

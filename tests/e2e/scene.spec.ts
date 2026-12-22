@@ -59,7 +59,7 @@ test("leaving before the 3D has loaded leaves nothing behind", async ({
   await asked;
   await page
     .locator("#w-frames")
-    .getByRole("link", { name: "See the project" })
+    .getByRole("link", { name: "View project" })
     .click();
   await expect(page).toHaveURL(/work\/frames$/);
   await ready(page);

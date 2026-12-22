@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const text = {
-  en: { frames: "A social app for rating", wappi: "Workcube’s mobile app" },
-  tr: { frames: "Film ve dizileri puanlamak", wappi: "Workcube’ün mobil" },
+  en: { frames: "A social app for film", wappi: "The mobile app for Workcube" },
+  tr: { frames: "Film ve dizi severler", wappi: "Workcube ERP’nin mobil" },
 };
 
 for (const [locale, projects] of Object.entries(text))
@@ -29,14 +29,14 @@ test("an unknown project is not found, in the visitor's language", async ({
 }) => {
   const response = await page.goto("/tr/work/moview");
   expect(response?.status()).toBe(404);
-  await expect(page.getByText("Bu sayfa yok.")).toBeVisible();
+  await expect(page.getByText("Aradığınız sayfa bulunamadı.")).toBeVisible();
 });
 
 test("a role that isn't written yet leaves no empty heading", async ({
   page,
 }) => {
   await page.goto("/en/work/wappi");
-  await expect(page.getByText("What I did")).toHaveCount(0);
+  await expect(page.getByText("My role")).toHaveCount(0);
 });
 
 test("switching language stays on the project", async ({ page }) => {

@@ -1,10 +1,14 @@
 {
-  "nav": { "work": "Projeler", "about": "Hakkımda", "language": "Dil" },
+  "nav": {
+    "work": "Projeler",
+    "about": "Hakkımda",
+    "language": "Dil"
+  },
   "meta": {
-    "description": "Full-stack geliştiriciyim. Mobil ve web uygulamaları geliştiriyorum."
+    "description": "Yunus Cem Özay, full-stack geliştirici. Mobil ve web uygulamalarını uçtan uca geliştiriyor."
   },
   "hero": {
-    "text": "Full-stack geliştiriciyim. Mobil ve web uygulamaları geliştiriyorum.",
+    "text": "Full-stack geliştiriciyim. Mobil ve web uygulamalarını uçtan uca geliştiriyorum.",
     "pick": "Bilgisayarda aç"
   },
   "windows": {
@@ -16,11 +20,8 @@
   "screen": {
     "color": "Renkli",
     "me": ["Full-stack", "geliştirici"],
-    "frames": [
-      "Film ve dizileri puanla, yorumla",
-      "ve arkadaşlarınla takip et."
-    ],
-    "wappi": ["Workcube telefonunda: depodan", "insan kaynaklarına."],
+    "frames": ["İzlediklerini kaydet, puanla,", "arkadaşlarınla paylaş."],
+    "wappi": ["Workcube’ün mobil uygulaması:", "depo ve insan kaynakları."],
     "stores": "App Store ve Google Play",
     "ytu": "Yıldız Teknik Üni.",
     "roles": {
@@ -31,50 +32,53 @@
   },
   "projects": {
     "soon": "Yakında",
-    "see": "Projeyi gör",
-    "next": "Sıradaki: {name}",
-    "role": "Ne yaptım",
+    "see": "Projeyi incele",
+    "next": "Sıradaki proje: {name}",
+    "role": "Projedeki rolüm",
     "links": {
       "appStore": "App Store",
       "googlePlay": "Google Play",
       "web": "Web sitesi"
     },
     "frames": {
-      "short": "Film ve dizileri puanlamak, yorumlamak ve takip etmek için sosyal bir uygulama. iOS, Android ve web’de.",
-      "long": "İzlediklerini puanlayıp yorumluyor, günlük tutuyor, listeler yapıyor ve arkadaşlarının ne izlediğini görüyorsun.",
+      "short": "Film ve dizi severler için sosyal bir uygulama. İzlediklerini puanla, yorumla, takip et. iOS, Android ve web’de.",
+      "long": "İzlediğin her şeyi günlüğüne ekle, kendi listelerini oluştur, arkadaşlarının neler izlediğini gör.",
       "role": ""
     },
     "wappi": {
-      "short": "Workcube’ün mobil uygulaması. Depo ve insan kaynakları araçları ana sistemle eşzamanlı çalışır.",
-      "long": "Depo çalışanları sevkiyatları bununla topluyor, personel QR kodla giriş yapıyor.",
+      "short": "Workcube ERP’nin mobil uygulaması. Depo ve insan kaynakları işlemlerini telefona taşıyor, ana sistemle eşzamanlı çalışıyor.",
+      "long": "Depo ekipleri sevkiyatları uygulama üzerinden hazırlıyor, çalışanlar işe girişte QR kod okutuyor.",
       "role": ""
     }
   },
   "about": {
-    "text": "Workcube’de full-stack geliştiriciyim; 2022’de stajyer olarak başladım. Programlamaya Unity ile mobil oyunlar yaparak başladım. İş dışında video oyunları oynuyor, bolca film ve dizi izliyorum.",
+    "text": "Workcube’de full-stack geliştirici olarak çalışıyorum. 2022’de stajyer olarak girdim, o günden beri ekipteyim. Yazılıma Unity ile mobil oyunlar yaparak başladım. İş dışında oyun oynuyor, bol bol film ve dizi izliyorum.",
     "experience": "Deneyim",
-    "skills": "Yetenekler",
+    "skills": "Yetkinlikler",
     "spoken": "Diller",
-    "now": "bugün",
+    "now": "halen",
     "jobs": {
-      "workcube": { "name": "Workcube", "role": "Yazılım geliştirici" },
+      "workcube": {
+        "name": "Workcube",
+        "role": "Yazılım geliştirici"
+      },
       "ytu": {
         "name": "Yıldız Teknik Üniversitesi",
         "role": "Elektrik Mühendisliği"
       },
       "ieee": {
         "name": "IEEE YTÜ",
-        "role": "Computer Society, Unity ile mobil oyunlar"
+        "role": "Computer Society, Unity ile mobil oyun geliştirme"
       },
       "saintBenoit": {
         "name": "Saint Benoît Fransız Lisesi",
-        "role": "Lise diploması"
+        "role": "Lise"
       }
     },
     "skillGroups": {
       "web": "Web",
       "mobile": "Mobil",
-      "server": "Arka uç",
+      "server": "Backend",
       "tools": "Araçlar"
     },
     "languages": {
@@ -86,7 +90,10 @@
   },
   "contact": {
     "title": "İletişim",
-    "text": "Bana ulaşmanın en iyi yolu LinkedIn."
+    "text": "Bana ulaşmak için en iyi yer LinkedIn."
   },
-  "notFound": { "text": "Bu sayfa yok.", "home": "Başa dön" }
+  "notFound": {
+    "text": "Aradığınız sayfa bulunamadı.",
+    "home": "Ana sayfaya dön"
+  }
 }

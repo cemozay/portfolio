@@ -1,10 +1,14 @@
 {
-  "nav": { "work": "Work", "about": "About", "language": "Language" },
+  "nav": {
+    "work": "Work",
+    "about": "About",
+    "language": "Language"
+  },
   "meta": {
-    "description": "Full-stack developer. I build mobile and web apps."
+    "description": "Yunus Cem Özay is a full-stack developer who builds mobile and web apps, from the database to the app store."
   },
   "hero": {
-    "text": "Full-stack developer. I build mobile and web apps.",
+    "text": "I’m a full-stack developer. I build mobile and web apps, from the database to the app store.",
     "pick": "Open on the computer"
   },
   "windows": {
@@ -16,10 +20,13 @@
   "screen": {
     "color": "Color",
     "me": ["Full-stack", "developer"],
-    "frames": ["Rate, review and track films", "and TV with your friends."],
-    "wappi": ["Workcube on your phone, from", "the warehouse to HR."],
+    "frames": [
+      "Track what you watch, and see",
+      "what your friends think of it."
+    ],
+    "wappi": ["Workcube on your phone, for", "the warehouse and for HR."],
     "stores": "App Store and Google Play",
-    "ytu": "Yıldız Technical Uni",
+    "ytu": "Yıldız Technical",
     "roles": {
       "workcube": "Software developer",
       "ytu": "Electrical Engineering",
@@ -27,41 +34,44 @@
     }
   },
   "projects": {
-    "soon": "Launching soon",
-    "see": "See the project",
+    "soon": "Coming soon",
+    "see": "View project",
     "next": "Next: {name}",
-    "role": "What I did",
+    "role": "My role",
     "links": {
       "appStore": "App Store",
       "googlePlay": "Google Play",
       "web": "Website"
     },
     "frames": {
-      "short": "A social app for rating, reviewing and tracking films and TV. On iOS, Android and the web.",
-      "long": "You rate and review what you watch, keep a diary, make lists and see what your friends are watching.",
+      "short": "A social app for film and TV lovers. Rate, review and keep track of what you watch, on iOS, Android and the web.",
+      "long": "Keep a diary of everything you watch, make lists, and see what your friends are watching.",
       "role": ""
     },
     "wappi": {
-      "short": "Workcube’s mobile app, with warehouse and HR tools that stay in sync with the main system.",
-      "long": "Warehouse staff pick shipments with it, and employees check in with a QR code.",
+      "short": "The mobile app for Workcube, an ERP system. It brings warehouse and HR tasks to your phone, in sync with the main system.",
+      "long": "Warehouse teams use it to pick shipments, and employees check in by scanning a QR code.",
       "role": ""
     }
   },
   "about": {
-    "text": "I’m a full-stack developer at Workcube, where I started as an intern in 2022. I began programming by making mobile games in Unity. Outside work I play video games and watch a lot of films and TV.",
+    "text": "I’m a full-stack developer at Workcube. I joined as an intern in 2022 and never left. I got into programming by making mobile games in Unity, and I still spend most of my free time on video games, films and TV.",
     "experience": "Experience",
     "skills": "Skills",
     "spoken": "Languages",
-    "now": "now",
+    "now": "present",
     "jobs": {
-      "workcube": { "name": "Workcube", "role": "Software developer" },
+      "workcube": {
+        "name": "Workcube",
+        "role": "Software developer"
+      },
       "ytu": {
         "name": "Yıldız Technical University",
-        "role": "Electrical Engineering"
+        "role": "BSc in Electrical Engineering"
       },
       "ieee": {
         "name": "IEEE YTU",
-        "role": "Computer Society, mobile games in Unity"
+        "role": "Computer Society, making mobile games in Unity"
       },
       "saintBenoit": {
         "name": "Saint Benoît French High School",
@@ -71,7 +81,7 @@
     "skillGroups": {
       "web": "Web",
       "mobile": "Mobile",
-      "server": "Back end",
+      "server": "Backend",
       "tools": "Tools"
     },
     "languages": {
@@ -83,10 +93,10 @@
   },
   "contact": {
     "title": "Contact",
-    "text": "The best way to reach me is LinkedIn."
+    "text": "The best way to reach me is on LinkedIn."
   },
   "notFound": {
     "text": "This page doesn’t exist.",
-    "home": "Back to the start"
+    "home": "Go to the home page"
   }
 }

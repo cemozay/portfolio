@@ -6,8 +6,8 @@ test.describe("without JavaScript", () => {
   test("everything can be read", async ({ page }) => {
     await page.goto("/en");
     const work = page.locator("#work");
-    await expect(work.getByText("A social app for rating")).toBeVisible();
-    await expect(work.getByText("Workcube’s mobile app")).toBeVisible();
+    await expect(work.getByText("A social app for film")).toBeVisible();
+    await expect(work.getByText("The mobile app for Workcube")).toBeVisible();
 
     const about = page.locator("#about");
     for (const text of [
@@ -16,7 +16,7 @@ test.describe("without JavaScript", () => {
       "Yıldız Technical University",
       "IEEE YTU",
       "Saint Benoît French High School",
-      "2022 – now",
+      "2022 – present",
       "2016 – 2021",
       "PostgreSQL",
       "Docker",
@@ -41,11 +41,11 @@ test("Frames says it is coming, Wappi links to its stores", async ({
 }) => {
   await page.goto("/en");
   const frames = page.locator("#w-frames");
-  await expect(frames.getByText("Launching soon")).toBeVisible();
+  await expect(frames.getByText("Coming soon")).toBeVisible();
   await expect(frames.getByRole("link")).toHaveCount(1);
 
   const wappi = page.locator("#w-wappi");
-  await expect(wappi.getByText("Launching soon")).toHaveCount(0);
+  await expect(wappi.getByText("Coming soon")).toHaveCount(0);
   for (const name of ["App Store", "Google Play"])
     await expect(wappi.getByRole("link", { name })).toBeVisible();
 });

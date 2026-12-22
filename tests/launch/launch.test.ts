@@ -9,7 +9,7 @@ for (const id of appIds)
   });
 
 test.skipIf(process.env.ALLOW_SOON === "1")(
-  "Frames is out (set ALLOW_SOON=1 to go live with 'Launching soon')",
+  "Frames is out (set ALLOW_SOON=1 to go live with 'Coming soon')",
   () => {
     expect(projects.frames.live).toBe(true);
   },

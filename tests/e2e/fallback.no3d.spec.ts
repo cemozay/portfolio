@@ -28,8 +28,8 @@ test("each button shows its window's words under the buttons", async ({
 }) => {
   const panel = page.getByRole("status");
   for (const [button, words] of [
-    ["Frames", "Rate, review and track films and TV with your friends."],
-    ["Wappi", "Workcube on your phone, from the warehouse to HR."],
+    ["Frames", "Track what you watch, and see what your friends think of it."],
+    ["Wappi", "Workcube on your phone, for the warehouse and for HR."],
     ["Resume", "Electrical Engineering"],
     ["Me", "Full-stack developer"],
   ]) {
