@@ -1,8 +1,7 @@
 .hero {
   background: radial-gradient(
     60% 60% at 72% 55%,
-    #38200f 0,
-    #1d140d 45%,
+    var(--glow) 0,
     var(--page) 75%
   );
   height: var(--screen);
@@ -15,33 +14,41 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: min(37vw, 560px);
+  width: min(37vw, 35rem);
   z-index: 2;
 }
 
 .text h1 {
-  color: var(--amber);
-  font-size: clamp(40px, 5.7vw, 92px);
+  color: var(--heading);
+  font-size: clamp(2.5rem, 5.7vw, 5.75rem);
   letter-spacing: -0.045em;
   line-height: 1.12;
+  /* Cut in layers, like the logo. */
+  text-shadow:
+    0.022em 0.022em var(--red),
+    0.044em 0.044em var(--red),
+    0.066em 0.066em var(--orange),
+    0.088em 0.088em var(--orange),
+    0.11em 0.11em var(--accent),
+    0.132em 0.132em var(--accent);
 }
 
 .text p {
-  font-size: clamp(17px, 1.5vw, 21px);
-  margin: 20px 0 26px;
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  margin: 1.25rem 0 1.625rem;
   max-width: 28ch;
 }
 
 @media (max-width: 759px) {
   .text {
     right: var(--pad);
-    top: 76px;
+    top: 4.75rem;
     transform: none;
     width: auto;
   }
 
   .text p {
-    margin: 12px 0 16px;
+    margin: 0.75rem 0 1rem;
     max-width: 34ch;
   }
 }
@@ -97,6 +104,6 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(0.625rem);
   }
 }

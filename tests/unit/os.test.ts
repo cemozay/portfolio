@@ -27,6 +27,7 @@ const text: ScreenText = {
 let opened: string[];
 const start = (reduced = true) => {
   const os = createOS({
+    desk: { fill: "#000", dot: "#000" },
     art: { photo: [], frames: [], wappi: [] } as unknown as Art,
     text,
     reduced,

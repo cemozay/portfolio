@@ -22,11 +22,11 @@ export default function About() {
           <Window title={windows("me")}>
             <div className={styles.me}>
               <Image
-                src="/images/portrait.jpg"
+                src="/images/portrait-large.jpg"
                 alt={site.name}
-                width={400}
-                height={400}
-                sizes="(max-width: 520px) 90vw, 340px"
+                width={1200}
+                height={1200}
+                sizes="(max-width: 520px) 90vw, (min-width: 1600px) 27vw, 340px"
               />
               <p>{t("text")}</p>
             </div>

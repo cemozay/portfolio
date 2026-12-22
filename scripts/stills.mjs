@@ -12,7 +12,7 @@ const SITE = `http://localhost:${PORT}`;
 // `unit` is the size in pixels of one unit of the scene, `at` the object's
 // center, both as in src/components/Still.module.css. `size` is in units.
 const shots = [
-  ...["en", "tr", "fr"].flatMap((locale) => [
+  ...["en", "tr"].flatMap((locale) => [
     {
       name: `computer-wide-${locale}`,
       path: `/${locale}`,

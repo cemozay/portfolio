@@ -62,7 +62,7 @@ test("the name is the page's only main heading", async ({ page }) => {
   await expect(h1).toHaveAccessibleName("Yunus Cem Özay");
 });
 
-for (const locale of ["en", "tr", "fr"]) {
+for (const locale of ["en", "tr"]) {
   test(`nothing sticks out sideways on a small phone in ${locale}`, async ({
     page,
   }) => {
@@ -81,7 +81,7 @@ for (const locale of ["en", "tr", "fr"]) {
   });
 }
 
-for (const locale of ["en", "tr", "fr"]) {
+for (const locale of ["en", "tr"]) {
   test(`the header doesn't cover the name on a small phone in ${locale}`, async ({
     page,
   }) => {

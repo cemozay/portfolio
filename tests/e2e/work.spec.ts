@@ -73,7 +73,7 @@ test("on small phones the window fits, and the phone doesn't cover it", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  for (const locale of ["en", "tr", "fr"]) {
+  for (const locale of ["en", "tr"]) {
     await page.goto(`/${locale}`);
     await ready(page);
     for (const [progress, id] of [

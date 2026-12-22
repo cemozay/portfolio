@@ -1,7 +1,7 @@
 /* The computer's own desktop: same blue, same pattern, same menu bar. */
 .about {
-  background: repeating-conic-gradient(#7083ba 0 25%, #7c8fc4 0 50%) 0 0 / 4px
-    4px;
+  background: repeating-conic-gradient(var(--desk-dot) 0 25%, var(--desk) 0 50%)
+    0 0 / 4px 0.25rem;
   color: var(--ink);
   position: relative;
   z-index: 3;
@@ -15,20 +15,19 @@
   background: var(--paper);
   border-bottom: 3px solid var(--ink);
   border-top: 3px solid var(--ink);
-  padding: 8px var(--pad);
+  padding: 0.5rem var(--pad);
 }
 
 .menu h2 {
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1.2;
 }
 
 .desktop {
   display: grid;
-  gap: clamp(26px, 3vw, 44px);
+  gap: clamp(1.625rem, 3vw, 2.75rem);
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  max-width: 1600px;
-  padding: clamp(32px, 5vw, 76px) var(--pad) clamp(70px, 8vw, 120px);
+  padding: clamp(2rem, 5vw, 4.75rem) var(--pad) clamp(4.375rem, 8vw, 7.5rem);
 }
 
 .column {
@@ -38,13 +37,13 @@
 }
 
 .column + .column {
-  margin-top: clamp(0px, 4vw, 64px);
+  margin-top: clamp(0px, 4vw, 4rem);
 }
 
 .me {
   align-items: start;
   display: grid;
-  gap: clamp(18px, 2.4vw, 34px);
+  gap: clamp(1.125rem, 2.4vw, 2.125rem);
   grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
 }
 
@@ -56,14 +55,14 @@
 }
 
 .me p {
-  font-size: clamp(17px, 1.4vw, 20px);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
 }
 
 .jobs li {
   display: grid;
-  gap: 0 20px;
+  gap: 0 1.25rem;
   grid-template-columns: minmax(0, 1fr) auto;
-  padding: 14px 0;
+  padding: 0.875rem 0;
 }
 
 .jobs li + li {
@@ -81,7 +80,7 @@
 }
 
 .jobs b {
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 500;
 }
 
@@ -91,16 +90,16 @@
 }
 
 .jobs span {
-  color: #57534a;
+  color: var(--muted);
   grid-column: 1 / -1;
 }
 
 .facts > div {
-  padding: 8px 0;
+  padding: 0.5rem 0;
 }
 
 .facts dt {
-  color: #57534a;
+  color: var(--muted);
 }
 
 .facts dd {
@@ -108,8 +107,8 @@
 }
 
 .contact p {
-  font-size: 19px;
-  margin-bottom: 18px;
+  font-size: 1.1875rem;
+  margin-bottom: 1.125rem;
 }
 
 .contact div {
@@ -117,28 +116,78 @@
   display: flex;
   flex-wrap: wrap;
   font-family: var(--pixel);
-  gap: 10px 18px;
+  gap: 0.625rem 1.125rem;
 }
 
 .contact a {
-  padding: 8px 0;
+  padding: 0.5rem 0;
 }
 
 .contact .main {
   background: var(--ink);
   color: var(--paper);
-  padding: 11px 15px;
+  padding: 0.6875rem 0.9375rem;
   text-decoration: none;
 }
 
 .contact .main:hover {
-  background: #b34700;
+  background: var(--hover);
+}
+
+/* Enough room to lay every window out side by side. */
+@media (min-width: 1600px) {
+  .desktop {
+    grid-template-areas: "me jobs skills" "me contact skills";
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 0.9fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .column {
+    display: contents;
+  }
+
+  .column:first-child > :first-child {
+    grid-area: me;
+  }
+
+  .column:first-child > :last-child {
+    grid-area: jobs;
+  }
+
+  .column:last-child > :first-child {
+    grid-area: skills;
+  }
+
+  .column:last-child > :last-child {
+    grid-area: contact;
+  }
+
+  .me {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* As tall as its neighbours, with the groups spread over that height. */
+  .facts {
+    display: flex;
+    flex-direction: column;
+    font-size: 1.1875rem;
+    height: 100%;
+  }
+
+  .facts > div {
+    flex: 1 0 auto;
+    padding: 0.875rem 0;
+  }
+
+  .facts > div + div {
+    border-top: 2px dotted var(--ink);
+  }
 }
 
 @media (max-width: 900px) {
   .desktop {
     grid-template-columns: minmax(0, 1fr);
-    padding-right: calc(var(--pad) + 8px);
+    padding-right: calc(var(--pad) + 0.5rem);
   }
 
   .column + .column {

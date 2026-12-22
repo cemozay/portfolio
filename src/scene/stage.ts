@@ -40,6 +40,8 @@ export async function createStage(options: StageOptions) {
   const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
   if (!context) return null;
 
+  const styles = getComputedStyle(document.documentElement);
+  const css = (name: string) => styles.getPropertyValue(name).trim();
   const home = page.kind === "home";
   const [portrait, logo, framesShot] = await Promise.all([
     home ? loadImage("/images/portrait.jpg") : null,
@@ -105,7 +107,13 @@ export async function createStage(options: StageOptions) {
 
   const os =
     portrait && logo
-      ? createOS({ art: makeArt(portrait, logo), text, reduced, onOpen })
+      ? createOS({
+          art: makeArt(portrait, logo),
+          text,
+          desk: { fill: css("--desk"), dot: css("--desk-dot") },
+          reduced,
+          onOpen,
+        })
       : null;
   os?.first();
   await pause();

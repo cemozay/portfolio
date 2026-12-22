@@ -13,7 +13,7 @@ function watch(page: Page) {
   return problems;
 }
 
-for (const path of ["/en", "/tr", "/fr", "/en/work/frames", "/tr/work/wappi"]) {
+for (const path of ["/en", "/tr", "/en/work/frames", "/tr/work/wappi"]) {
   test(`the 3D loads on ${path}`, async ({ page }) => {
     const problems = watch(page);
     await page.goto(path);

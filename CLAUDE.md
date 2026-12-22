@@ -23,15 +23,15 @@ Playwright uses the installed Chrome (`channel: "chrome"`). Project `main` draws
 
 ## Content: `src/data/site.ts` plus `locales/*.json`
 
-Facts that don't translate (dates, links, technologies, which project is live) are in `src/data/site.ts`. Every displayed word is in `locales/{en,tr,fr}.json`, matched by id (`projects.<id>`, `about.jobs.<id>`, `screen.roles.<id>`). `tests/unit/content.test.ts` checks that the three files have the same keys and that nothing is empty except the roles still being written.
+Facts that don't translate (dates, links, technologies, which project is live) are in `src/data/site.ts`. Every displayed word is in `locales/{en,tr}.json`, matched by id (`projects.<id>`, `about.jobs.<id>`, `screen.roles.<id>`). `tests/unit/content.test.ts` checks that both files have the same keys and that nothing is empty except the roles still being written.
 
 - A project's `standIns` lists the parts that are placeholders (`screen`, `role`, `tech`). `npm run check:launch` fails until all are empty both projects have `shots`, and Frames is `live` (or `ALLOW_SOON=1`). The Wappi phone screen is drawn by `src/scene/standin.ts` until a real screenshot replaces it.
 - The site must never show an email address or a mail form. `tests/unit/private.test.ts` searches the build for `mailto:`, `gmail.com` and `emailjs`. Contact is LinkedIn only.
-- Text drawn on the 3D computer's screen comes from `useScreenText()` (`src/components/useScreenText.ts`); long words there must fit the screen (French "Univ. de Yıldız").
+- Text drawn on the 3D computer's screen comes from `useScreenText()` (`src/components/useScreenText.ts`); long words there must fit the screen.
 
 ## Locales
 
-`src/i18n/routing.ts` holds the locale list; `src/proxy.ts`, links (`Link` from `@/i18n/navigation`, which adds the locale), the sitemap and the `hreflang` alternates all read it. Adding a locale also needs `locales/<code>.json`, `names` in `LanguageSwitcher.tsx`, the `(en|tr|fr)` pattern in `next.config.ts` (old `/about` and `/contact` redirects), the locale list in `scripts/stills.mjs`, then `npm run build && npm run stills`. A new page goes into `paths` in `src/lib/addresses.ts`; give it metadata with `pageMetadata()`.
+`src/i18n/routing.ts` holds the locale list; `src/proxy.ts`, links (`Link` from `@/i18n/navigation`, which adds the locale), the sitemap and the `hreflang` alternates all read it. Adding a locale also needs `locales/<code>.json`, `names` in `LanguageSwitcher.tsx`, the `(en|tr)` pattern in `next.config.ts` (old `/about` and `/contact` redirects), the locale list in `scripts/stills.mjs`, then `npm run build && npm run stills`. A new page goes into `paths` in `src/lib/addresses.ts`; give it metadata with `pageMetadata()`. French was removed on purpose; `next.config.ts` sends old `/fr` addresses to `/en`.
 
 ## How the page and the 3D fit together
 
@@ -51,4 +51,6 @@ Flat interface parts move in hard steps (`steps()` in `src/lib/steps.ts`, a CSS 
 
 ## Colours and type
 
-Tokens are CSS variables in `globals.css` (`--page`, `--text`, `--amber`, `--ink`, `--paper`, `--pixel`, `--reading`, `--pad`, `--screen`). Fonts come from `@fontsource` (Departure Mono, IBM Plex Sans), imported in `[locale]/layout.tsx`, not `next/font`: the canvas needs the real family names.
+Tokens are CSS variables in `globals.css` (`--page`, `--glow`, `--text`, `--heading`, `--accent`, `--ink`, `--paper`, `--desk`, `--pixel`, `--reading`, `--pad`, `--screen`). `--desk` and `--desk-dot` also colour the 3D computer's screen, so changing them means `npm run stills`; the page colour is repeated in `manifest.json` and the layout's `themeColor`.
+
+Sizes are in `rem`, and the root font size grows with the window, so on a big monitor the whole page scales together (`tests/e2e/wide.spec.ts` checks up to 3440px). Use `px` only for borders and pixel patterns. Fonts come from `@fontsource` (Departure Mono, IBM Plex Sans), imported in `[locale]/layout.tsx`, not `next/font`: the canvas needs the real family names.

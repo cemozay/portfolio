@@ -52,10 +52,12 @@ export type OS = ReturnType<typeof createOS>;
 export function createOS(options: {
   art: Art;
   text: ScreenText;
+  /** The desktop's two colours, from --desk and --desk-dot in globals.css. */
+  desk: { fill: string; dot: string };
   reduced: boolean;
   onOpen(id: WindowId): void;
 }) {
-  const { art, text, reduced, onOpen } = options;
+  const { art, text, desk, reduced, onOpen } = options;
   const canvas = makeCanvas(SCREEN_W, SCREEN_H);
   const x = canvas.getContext("2d")!;
 
@@ -269,8 +271,8 @@ export function createOS(options: {
     if (!dirty) return false;
     dirty = false;
 
-    rect(color ? "#7c8fc4" : "#f0f3f6", 0, 0, SCREEN_W, SCREEN_H);
-    const dot = color ? "#7083ba" : INK;
+    rect(color ? desk.fill : "#f0f3f6", 0, 0, SCREEN_W, SCREEN_H);
+    const dot = color ? desk.dot : INK;
     for (let b = 0; b < SCREEN_H; b += 4)
       for (let a = (b / 4) % 2 ? 2 : 0; a < SCREEN_W; a += 4)
         rect(dot, a, b, 2, 2);

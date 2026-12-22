@@ -2,12 +2,12 @@
 
 The portfolio of Yunus Cem Özay, full-stack developer. One main page (an early colour Macintosh whose screen shows who I am and my work, then the projects on an old phone, then About and contact) and a page for each project: Frames and Wappi.
 
-In English, Turkish and French: `/en`, `/tr`, `/fr`.
+In English and Turkish: `/en`, `/tr`.
 
 ## Built with
 
 - Next.js 16 (App Router), React 19, TypeScript
-- next-intl for the three languages
+- next-intl for the two languages
 - Three.js for the computer and the phone, drawn on one canvas
 - Motion (motion.dev) for the page's own movement
 - Plain CSS modules

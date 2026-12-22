@@ -1,11 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { jobs, projects, skills, spoken, visibleLinks } from "@/data/site";
 import en from "../../locales/en.json";
-import fr from "../../locales/fr.json";
 import tr from "../../locales/tr.json";
 
 type Messages = typeof en;
-const files = { en, tr: tr as Messages, fr: fr as Messages };
+const files = { en, tr: tr as Messages };
 
 function flatten(value: unknown, path = ""): [string, unknown][] {
   if (typeof value !== "object" || value === null || Array.isArray(value))

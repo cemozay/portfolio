@@ -38,8 +38,8 @@
 .loose {
   aspect-ratio: 3.2 / 5.6;
   flex: none;
-  height: min(76svh, 600px);
-  min-height: 320px;
+  height: min(76svh, 37.5rem);
+  min-height: 20rem;
 }
 
 :global([data-scene="ready"]) .still[data-placed] {
@@ -66,6 +66,6 @@
   }
 
   .loose {
-    height: 340px;
+    height: 21.25rem;
   }
 }

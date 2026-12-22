@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import styles from "./Header.module.css";
 
-const names = { en: "English", tr: "Türkçe", fr: "Français" };
+const names = { en: "English", tr: "Türkçe" };
 
 export default function LanguageSwitcher() {
   const current = useLocale();

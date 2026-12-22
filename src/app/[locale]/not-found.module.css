@@ -1,19 +1,19 @@
 .page {
   align-content: center;
   display: grid;
-  gap: 18px;
+  gap: 1.125rem;
   justify-items: start;
   min-height: var(--screen);
-  padding: 80px var(--pad);
+  padding: 5rem var(--pad);
 }
 
 .page h1 {
-  color: var(--amber);
-  font-size: clamp(90px, 20vw, 260px);
+  color: var(--heading);
+  font-size: clamp(5.625rem, 20vw, 16.25rem);
   letter-spacing: -0.045em;
   line-height: 1;
 }
 
 .page p {
-  font-size: 21px;
+  font-size: 1.3125rem;
 }

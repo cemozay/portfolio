@@ -31,7 +31,7 @@ test("the name and the opening text come with the page itself", async ({
   expect(html).toContain("Full-stack developer.");
 });
 
-for (const locale of ["en", "tr", "fr"])
+for (const locale of ["en", "tr"])
   for (const width of [375, 768, 1440])
     test(`/${locale} at ${width} wide: no sideways scrolling, no errors`, async ({
       page,

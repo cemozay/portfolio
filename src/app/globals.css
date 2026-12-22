@@ -1,12 +1,23 @@
 :root {
-  --page: #110e0b;
-  --text: #f3e8d2;
-  --amber: #ffa629;
-  --ink: #14151a;
-  --paper: #fbfaf6;
+  /* The logo's cream, red, orange and amber on petrol, its opposite. */
+  --page: #08282b;
+  --glow: #11474a;
+  --text: #fdf0d5;
+  --heading: #fdf0d5;
+  --accent: #ff9507;
+  --line: #3f7a7a;
+  --ink: #1c1210;
+  --paper: #fdf6e6;
+  --muted: #645a4c;
+  --hover: #c8320a;
+  --red: #ff2a04;
+  --orange: #ff6207;
+  /* The computer's desktop, on its screen and behind About. */
+  --desk: #2d8f88;
+  --desk-dot: #27837c;
   --pixel: "Departure Mono", monospace;
   --reading: "IBM Plex Sans", sans-serif;
-  --pad: clamp(20px, 4.5vw, 72px);
+  --pad: max(clamp(20px, 4.5vw, 4.5rem), (100vw - 112rem) / 2);
   /* Height of the first screen; the 3D scene and its still pictures use it too. */
   --screen: max(100svh, 600px);
 }
@@ -18,13 +29,15 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Every size is in rem, so on a big monitor the whole page grows together. */
+  font-size: max(100%, min(0.9vw, 1.8vh));
   scroll-behavior: smooth;
 }
 
 body {
   background: var(--page);
   color: var(--text);
-  font: 17px/1.55 var(--reading);
+  font: 1.0625rem/1.55 var(--reading);
   overflow-x: clip;
 }
 
@@ -58,7 +71,7 @@ dd {
 }
 
 :focus-visible {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

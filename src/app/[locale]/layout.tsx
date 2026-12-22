@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   authors: [{ name: site.name }],
 };
 
-export const viewport: Viewport = { themeColor: "#110e0b" };
+export const viewport: Viewport = { themeColor: "#08282b" };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

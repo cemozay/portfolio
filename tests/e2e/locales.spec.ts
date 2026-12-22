@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const locale of ["en", "tr", "fr"]) {
+for (const locale of ["en", "tr"]) {
   test(`html lang is ${locale} in the server's HTML`, async ({ request }) => {
     const html = await (await request.get(`/${locale}`)).text();
     expect(html.match(/<html[^>]*>/)?.[0]).toContain(`lang="${locale}"`);

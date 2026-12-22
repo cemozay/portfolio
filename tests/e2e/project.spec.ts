@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 const text = {
   en: { frames: "A social app for rating", wappi: "Workcube’s mobile app" },
   tr: { frames: "Film ve dizileri puanlamak", wappi: "Workcube’ün mobil" },
-  fr: { frames: "Une application sociale", wappi: "mobile de Workcube" },
 };
 
 for (const [locale, projects] of Object.entries(text))
@@ -42,6 +41,6 @@ test("a role that isn't written yet leaves no empty heading", async ({
 
 test("switching language stays on the project", async ({ page }) => {
   await page.goto("/en/work/wappi");
-  await page.getByRole("link", { name: "Français" }).click();
-  await expect(page).toHaveURL(/\/fr\/work\/wappi$/);
+  await page.getByRole("link", { name: "Türkçe" }).click();
+  await expect(page).toHaveURL(/\/tr\/work\/wappi$/);
 });
