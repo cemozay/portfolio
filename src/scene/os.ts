@@ -7,6 +7,13 @@ export type { Art };
 
 export const SCREEN_W = 640;
 export const SCREEN_H = 480;
+/** Drawn at twice its size, so that it stays sharp when the camera is close. */
+const SHARP = 2;
+
+const NAME = ["Yunus Cem", "Özay"];
+/** Seconds of starting up, and letters typed in a second. */
+const START_UP = 1.5;
+const TYPING = 16;
 
 const FONT = '22px "Departure Mono"';
 const INK = "#14151a";
@@ -56,10 +63,13 @@ export function createOS(options: {
   desk: { fill: string; dot: string };
   reduced: boolean;
   onOpen(id: WindowId): void;
+  /** Called for each letter the computer types. */
+  onType?(letter: string): void;
 }) {
-  const { art, text, desk, reduced, onOpen } = options;
-  const canvas = makeCanvas(SCREEN_W, SCREEN_H);
+  const { art, text, desk, reduced, onOpen, onType } = options;
+  const canvas = makeCanvas(SCREEN_W * SHARP, SCREEN_H * SHARP);
   const x = canvas.getContext("2d")!;
+  x.scale(SHARP, SHARP);
 
   let color: Tone = 1;
   let dirty = true;
@@ -72,6 +82,10 @@ export function createOS(options: {
   // The pointer shows each window once, until the visitor takes over.
   let demoSteps = reduced ? 0 : ids.length;
   let demoTime = 0;
+  /** Seconds since the computer was switched on, until it has started. */
+  let starting: number | null = null;
+  /** How much of the name has been typed; it can't be typed twice. */
+  let typed = Infinity;
 
   const paper = () => (color ? "#fbfaf6" : "#f0f3f6");
   const rect = (fill: string, a: number, b: number, w: number, h: number) => {
@@ -138,11 +152,22 @@ export function createOS(options: {
 
   const drawBody: Record<WindowId, (a: number, b: number) => void> = {
     me(a, b) {
-      x.drawImage(art.photo[color], a + 12, b + 12);
+      x.drawImage(art.photo[color], a + 12, b + 12, 264, 264);
       x.strokeStyle = INK;
       x.lineWidth = 2;
       x.strokeRect(a + 11, b + 11, 266, 266);
-      lines(["Yunus Cem", "Özay"], a + 294, b + 36);
+      const count = Math.floor(typed);
+      const [first, last] = NAME;
+      const words = [
+        first.slice(0, count),
+        last.slice(0, Math.max(0, count - first.length - 1)),
+      ];
+      lines(words, a + 294, b + 36);
+      if (count < NAME.join(" ").length) {
+        const line = count > first.length ? 1 : 0;
+        rect(INK, a + 296 + widthOf(words[line]), b + 18 + line * 28, 11, 20);
+        return;
+      }
       rect(INK, a + 294, b + 82, 184, 2);
       lines(text.me, a + 294, b + 114);
     },
@@ -223,11 +248,61 @@ export function createOS(options: {
     x.stroke();
   }
 
+  /** The desktop's pattern, drawn once for each tone. */
+  const backdrops: Partial<Record<Tone, HTMLCanvasElement>> = {};
+  function backdrop() {
+    const made = backdrops[color];
+    if (made) return made;
+    const picture = makeCanvas(SCREEN_W, SCREEN_H);
+    const p = picture.getContext("2d")!;
+    p.fillStyle = color ? desk.fill : "#f0f3f6";
+    p.fillRect(0, 0, SCREEN_W, SCREEN_H);
+    p.fillStyle = color ? desk.dot : INK;
+    for (let b = 0; b < SCREEN_H; b += 4)
+      for (let a = (b / 4) % 2 ? 2 : 0; a < SCREEN_W; a += 4)
+        p.fillRect(a, b, 2, 2);
+    return (backdrops[color] = picture);
+  }
+
+  /** The logo over a bar that fills in steps. */
+  function drawStart(seconds: number) {
+    rect("#1f0f0a", 0, 0, SCREEN_W, SCREEN_H);
+    x.drawImage(art.badge, SCREEN_W / 2 - 134, 120, 268, 120);
+    const [left, width] = [SCREEN_W / 2 - 100, 200];
+    rect("#fdf0d5", left - 4, 296, width + 8, 22);
+    rect("#1f0f0a", left - 2, 298, width + 4, 18);
+    const blocks = Math.floor(clamp(seconds / (START_UP - 0.2), 0, 1) * 10);
+    for (let i = 0; i < blocks; i++)
+      rect("#ff9507", left + i * 20 + 1, 301, 18, 12);
+  }
+
+  /** Ends the start-up, with the first window opening or already open. */
+  function started(atOnce: boolean) {
+    if (starting === null) return;
+    starting = null;
+    const to = { id: "me" as const, ...places.me };
+    if (atOnce) {
+      typed = Infinity;
+      show(to);
+    } else zoom = { to, icon: icons[0], k: 0 };
+    dirty = true;
+  }
+
+  function type(seconds: number) {
+    const name = NAME.join(" ");
+    if (typed >= name.length || zoom || starting !== null) return;
+    const before = Math.floor(typed);
+    typed += Math.min(seconds * TYPING, 1);
+    dirty = true;
+    if (Math.floor(typed) > before) onType?.(name[before]);
+  }
+
   function show(w: OpenWindow) {
     windows = [...windows, w].slice(-2);
   }
 
   function openWindow(id: WindowId, animate = true) {
+    started(true);
     const existing = windows.find((w) => w.id === id);
     if (existing) {
       windows = [...windows.filter((w) => w !== existing), existing];
@@ -259,7 +334,16 @@ export function createOS(options: {
 
   /** Redraws if anything changed, and says whether it did. */
   function draw(seconds: number) {
+    if (starting !== null) {
+      starting += seconds;
+      if (starting < START_UP) {
+        drawStart(starting);
+        return true;
+      }
+      started(false);
+    }
     runDemo(seconds);
+    type(seconds);
     if (zoom) {
       zoom.k += seconds * 4.5;
       dirty = true;
@@ -271,11 +355,9 @@ export function createOS(options: {
     if (!dirty) return false;
     dirty = false;
 
-    rect(color ? desk.fill : "#f0f3f6", 0, 0, SCREEN_W, SCREEN_H);
-    const dot = color ? desk.dot : INK;
-    for (let b = 0; b < SCREEN_H; b += 4)
-      for (let a = (b / 4) % 2 ? 2 : 0; a < SCREEN_W; a += 4)
-        rect(dot, a, b, 2, 2);
+    x.imageSmoothingEnabled = false;
+    x.drawImage(backdrop(), 0, 0);
+    x.imageSmoothingEnabled = true;
 
     for (const icon of icons) {
       x.save();
@@ -315,6 +397,7 @@ export function createOS(options: {
   }
 
   function down(a: number, b: number) {
+    started(true);
     move(a, b);
     if (b < MENU_BAR + 4) {
       if (a > LABEL_X - 10 && a < LABEL_X + widthOf(colorLabel()) + 10)
@@ -357,9 +440,16 @@ export function createOS(options: {
       demoSteps = 0;
       openWindow(id);
     },
-    /** Shows the first window at once, without an animation. */
+    /** Stops the pointer from opening windows by itself. */
+    settle() {
+      demoSteps = 0;
+    },
+    /** Starts the computer. Without motion, its first window is simply there. */
     first() {
-      openWindow("me", false);
+      if (reduced) return openWindow("me", false);
+      starting = 0;
+      typed = 0;
+      onOpen("me");
     },
     get color() {
       return color;

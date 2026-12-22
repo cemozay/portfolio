@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /** Black and white, or color. Also the index of the matching picture. */
 export type Tone = 0 | 1;
@@ -40,29 +42,107 @@ export const plastic = (
 ) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
 
 export const colors = {
-  shell: "#d3c6ab",
-  shade: "#a89a7e",
-  orange: "#f28c18",
+  shell: "#dccaa6",
+  shade: "#c4b08a",
+  dark: "#17130f",
+  orange: "#f0800f",
 };
 
 export const light = () =>
-  plastic(colors.orange, 0.4, { emissive: "#ff7a00", emissiveIntensity: 1.6 });
+  plastic("#ffa629", 0.4, { emissive: "#ff7a00", emissiveIntensity: 1.6 });
 
-/** Returns a helper that adds shapes to the group at a position. */
-export const adder =
-  (group: THREE.Group) =>
-  (
-    geometry: THREE.BufferGeometry,
-    material: THREE.Material,
-    x: number,
-    y: number,
-    z: number,
-  ) => {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    group.add(mesh);
-    return mesh;
+export const box = (
+  w: number,
+  h: number,
+  d: number,
+  radius: number,
+  detail = 3,
+) => new RoundedBoxGeometry(w, h, d, detail, radius);
+
+/** A flat shape made thick, with soft edges. It grows towards the viewer. */
+export const slab = (shape: THREE.Shape, depth: number, bevel: number) =>
+  new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 4,
+    curveSegments: 14,
+  });
+
+type Size = [w: number, h: number, radius: number];
+
+/** A sloping wall between two rounded outlines, like a screen's frame. */
+export function funnel(outer: Size, front: number, inner: Size, back: number) {
+  const a = roundedShape(...outer).getSpacedPoints(120);
+  const b = roundedShape(...inner).getSpacedPoints(120);
+  const points = a.flatMap((p, i) => [p.x, p.y, front, b[i].x, b[i].y, back]);
+  const index = [];
+  for (let i = 0; i < a.length - 1; i++) {
+    const k = i * 2;
+    index.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(points, 3),
+  );
+  const uv = new Array((points.length / 3) * 2).fill(0);
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/**
+ * Collects shapes and joins those of one material into one mesh, so an object
+ * of a hundred parts is drawn in a few steps.
+ */
+export function parts(group: THREE.Object3D) {
+  const byMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  return {
+    add(
+      geometry: THREE.BufferGeometry,
+      material: THREE.Material,
+      x = 0,
+      y = 0,
+      z = 0,
+    ) {
+      const loose = geometry.index ? geometry.toNonIndexed() : geometry;
+      loose.translate(x, y, z);
+      byMaterial.set(material, [...(byMaterial.get(material) ?? []), loose]);
+    },
+    join() {
+      for (const [material, shapes] of byMaterial) {
+        const mesh = new THREE.Mesh(mergeGeometries(shapes), material);
+        mesh.castShadow = mesh.receiveShadow = true;
+        group.add(mesh);
+        shapes.forEach((shape) => shape.dispose());
+      }
+      byMaterial.clear();
+    },
   };
+}
+
+/** A picture printed on something. */
+export function print(
+  w: number,
+  h: number,
+  size: [number, number],
+  paint: (x: CanvasRenderingContext2D) => void,
+) {
+  const canvas = makeCanvas(...size);
+  paint(canvas.getContext("2d")!);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshStandardMaterial({ map, transparent: true, roughness: 0.7 }),
+  );
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
 export function roundedShape(w: number, h: number, r: number) {
   const shape = new THREE.Shape();

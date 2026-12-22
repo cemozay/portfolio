@@ -1,16 +1,20 @@
-// Puts the computer and the phone on the page's one canvas. It reads where the
-// page's parts are, but never changes them.
+// The desk with the computer and the phone, on the page's one canvas. It reads
+// where the page's parts are, but never changes them.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { animate } from "motion";
 import type { AppId, WindowId } from "@/data/site";
-import { appAt, shotScroll } from "@/lib/work";
+import { appAt, diskIn, lift, shotScroll, travel } from "@/lib/work";
 import { makeArt } from "./art";
 import { makeComputer } from "./computer";
 import { lerp, loadImage } from "./core";
+import { makeDesk, makeMouse } from "./desk";
+import { makeDisks } from "./disks";
+import { makeKeyboard } from "./keyboard";
 import { createOS, SCREEN_H, SCREEN_W, type ScreenText } from "./os";
-import { makePhone, phonePicture } from "./phone";
+import { makePhone, makeStand, phonePicture } from "./phone";
 import { wappiStandIn } from "./standin";
+import { aim, between, viewOf, type Frame, type View } from "./views";
 
 export interface StageOptions {
   canvas: HTMLCanvasElement;
@@ -23,10 +27,16 @@ export interface StageOptions {
   onLost(): void;
 }
 
-const DISTANCE = 13;
-const VIEW = 28;
-/** Below this width the objects sit above and below the text, not beside it. */
-const NARROW = 760;
+/** How many units of the scene each still picture is high. */
+const COMPUTER_UNITS = 7;
+const PHONE_UNITS = 4.4;
+const PHONE_X = 13;
+/** Everything of the computer is turned a little towards the text. */
+const TURNED = -0.24;
+
+/** Slower than this many seconds a frame, movement stops looking smooth. */
+const SLOW_FRAME = 0.04;
+const LEAST_SHARP = 0.6;
 
 /** Lets the browser answer the visitor between the slow steps of building. */
 const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -43,9 +53,10 @@ export async function createStage(options: StageOptions) {
   const styles = getComputedStyle(document.documentElement);
   const css = (name: string) => styles.getPropertyValue(name).trim();
   const home = page.kind === "home";
-  const [portrait, logo, framesShot] = await Promise.all([
+  const [portrait, logo, badge, framesShot] = await Promise.all([
     home ? loadImage("/images/portrait.jpg") : null,
     home ? loadImage("/images/frames-logo.png") : null,
+    home ? loadImage("/images/logo.webp") : null,
     loadImage("/images/frames-home.jpg"),
     document.fonts.load('22px "Departure Mono"', "aÖ"),
   ]);
@@ -57,23 +68,43 @@ export async function createStage(options: StageOptions) {
   const gone = () => live.signal.aborted;
 
   const renderer = new THREE.WebGLRenderer({ canvas, context });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let sharpness = Math.min(devicePixelRatio, 2);
+  renderer.setPixelRatio(sharpness);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  const camera = new THREE.PerspectiveCamera(VIEW, 1, 0.1, 60);
-  camera.position.z = DISTANCE;
+  // Shadows are only drawn again when something has moved.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.5, 60);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = pmrem.fromScene(new RoomEnvironment(), 0.04);
   pmrem.dispose();
   scene.environment = room.texture;
-  scene.environmentIntensity = 0.22;
-  const key = new THREE.DirectionalLight("#ffe9cc", 1.9);
-  key.position.set(-5, 6, 5);
-  const rim = new THREE.DirectionalLight("#ff7a2a", 3);
-  rim.position.set(5, 3, -5);
-  scene.add(key, rim);
+  scene.environmentIntensity = 0.38;
+  const sun = new THREE.DirectionalLight("#ffe4bd", 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 5;
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.bias = -0.0002;
+  const reach = { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, far: 26 };
+  Object.assign(sun.shadow.camera, reach);
+  const rim = new THREE.DirectionalLight("#ff7a3a", 1.8);
+  scene.add(sun, sun.target, rim, rim.target);
+  /** The light, and with it the shadows, are where the camera looks. */
+  function lightAt(x: number) {
+    if (sun.target.position.x === x) return;
+    sun.target.position.set(x, 0, 1);
+    sun.position.set(x - 5.5, 6.5, 9.5);
+    rim.target.position.set(x, 1, 0);
+    rim.position.set(x + 6, 4, -6);
+    renderer.shadowMap.needsUpdate = true;
+  }
+  lightAt(home ? 0 : PHONE_X);
   let turning: { stop(): void } | null = null;
   let sizes: ResizeObserver | null = null;
 
@@ -88,8 +119,13 @@ export async function createStage(options: StageOptions) {
       const material = object.material as THREE.Material;
       if (material instanceof THREE.ShaderMaterial)
         material.uniforms.t.value.dispose();
+      if (material instanceof THREE.MeshStandardMaterial) {
+        material.map?.dispose();
+        material.alphaMap?.dispose();
+      }
       material.dispose();
     });
+    sun.dispose();
     room.dispose();
     renderer.dispose();
   }
@@ -105,63 +141,102 @@ export async function createStage(options: StageOptions) {
   await pause();
   if (gone()) return null;
 
+  const desk = makeDesk();
+  scene.add(desk);
+  await pause();
+  if (gone()) return null;
+
+  /** The app whose disk the visitor has asked for. */
+  let wanted: AppId | null = null;
+  /** The app to open once its disk is in. */
+  let waiting: AppId | null = null;
+  const typing = { key: null as string | null, left: 0 };
+  function hold(letter: string | null, seconds = 0) {
+    // The key says O: the dots of Ö are typed with the same finger.
+    const key = letter && letter.normalize("NFD")[0].toUpperCase();
+    typing.left = seconds;
+    if (typing.key === key) return;
+    typing.key = key;
+    keyboard?.press(key);
+  }
+  const isApp = (id: WindowId): id is AppId =>
+    id === "frames" || id === "wappi";
   const os =
-    portrait && logo
+    portrait && logo && badge
       ? createOS({
-          art: makeArt(portrait, logo),
+          art: makeArt(portrait, logo, badge),
           text,
           desk: { fill: css("--desk"), dot: css("--desk-dot") },
           reduced,
-          onOpen,
+          onOpen(id) {
+            wanted = isApp(id) ? id : null;
+            onOpen(id);
+          },
+          onType: (letter) => hold(letter, 0.05),
         })
       : null;
-  os?.first();
   await pause();
   if (gone()) return null;
-  const computer = os && makeComputer(os.canvas);
-  if (computer) scene.add(computer.group);
+  const computer = os && makeComputer(os.canvas, badge!);
+  await pause();
+  if (gone()) return null;
+  const keyboard = computer && makeKeyboard();
+  await pause();
+  if (gone()) return null;
+  if (computer && keyboard) {
+    keyboard.group.position.set(0, 0, 2.38);
+    const set = new THREE.Group();
+    set.add(computer.group, keyboard.group);
+    set.rotation.y = TURNED;
+    scene.add(set, makeMouse());
+  }
+  const disks = computer && makeDisks(computer.group, text.titles);
+  if (disks) scene.add(disks.group);
   await pause();
   if (gone()) return null;
   const phone = makePhone(
     { frames: phonePicture(framesShot), wappi: wappiStandIn() },
     text.titles,
   );
-  scene.add(phone.group);
+  phone.group.rotation.order = "YXZ";
+  const stand = makeStand();
+  stand.position.set(PHONE_X, 0, 1.2);
+  stand.rotation.y = -0.3;
+  scene.add(phone.group, stand);
   await pause();
   if (gone()) return null;
+  os?.first();
   // Shaders are the slowest part; where the browser can, it prepares them aside.
   await renderer.compileAsync(scene, camera);
   if (gone()) return null;
 
-  // Where things are. The page decides: each object is drawn exactly where its
-  // still picture is (see Still.tsx), so the two can't disagree.
-  const worldH = 2 * DISTANCE * Math.tan((VIEW * Math.PI) / 360);
+  // The page decides where things are: each view is framed by the place of its
+  // still picture (see Still.tsx), so the two can't disagree.
   let width = 1;
   let height = 1;
-  let narrow = false;
-  let phoneAt = { x: 0, y: 0 };
-  let computerAt = { x: 0, y: 0 };
+  const nowhere: Frame = { x: 0, y: 0, unit: 100 };
+  let views = {
+    computer: viewOf("computer", nowhere),
+    drive: viewOf("drive", nowhere),
+    phone: viewOf("phone", nowhere),
+  };
   /** The pinned Work section: where it starts and ends, or null if not pinned. */
   let work: { start: number; end: number } | null = null;
 
   const stillOf = (name: string) =>
     document.querySelector<HTMLElement>(`[data-still^="${name}"]`);
 
-  /** Moves an object onto its picture, which is `units` of the scene high. */
-  function place(
-    object: THREE.Group,
-    still: HTMLElement | null,
-    units: number,
-  ) {
+  /** The frame a still picture gives, being `units` of the scene high. */
+  function frameOf(name: string, units: number): Frame {
+    const still = stillOf(name);
     const backdrop = still?.closest("[data-backdrop]");
-    if (!still || !backdrop) return { x: 0, y: 0 };
+    if (!still || !backdrop) return nowhere;
     const at = still.getBoundingClientRect();
     const top = at.top - backdrop.getBoundingClientRect().top;
-    const unit = height / worldH;
-    object.scale.setScalar(at.height / units / unit);
     return {
-      x: (at.left + at.width / 2 - width / 2) / unit,
-      y: (height / 2 - top - at.height / 2) / unit,
+      x: at.left + at.width / 2,
+      y: top + at.height / 2,
+      unit: at.height / units,
     };
   }
 
@@ -169,11 +244,12 @@ export async function createStage(options: StageOptions) {
     width = canvas.clientWidth || 1;
     height = canvas.clientHeight || 1;
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    narrow = width < NARROW;
-    if (computer) computerAt = place(computer.group, stillOf("computer"), 6);
-    phoneAt = place(phone.group, stillOf("phone"), 5.6);
+    const atPhone = frameOf("phone", PHONE_UNITS);
+    views = {
+      computer: viewOf("computer", frameOf("computer", COMPUTER_UNITS)),
+      drive: viewOf("drive", { ...atPhone, unit: atPhone.unit * 1.15 }),
+      phone: viewOf("phone", atPhone),
+    };
     const section = document.querySelector<HTMLElement>("#work[data-pinned]");
     if (section) {
       const start = section.getBoundingClientRect().top + scrollY;
@@ -248,6 +324,11 @@ export async function createStage(options: StageOptions) {
     os?.up();
   });
 
+  // Whatever the visitor types, the computer's keyboard types too.
+  listen("keydown", (e) => {
+    if (!reduced && e.key.length === 1 && scrollY < height) hold(e.key, 0.12);
+  });
+
   // The phone turns once around for each change of app. The picture changes
   // while its back is showing.
   let app: AppId = home ? "frames" : page.app;
@@ -291,79 +372,155 @@ export async function createStage(options: StageOptions) {
   let speed = 0;
   let lastScroll = scrollY;
   let blank = false;
+  /** Where the camera is: 0 at the computer, 1 at the drive, 2 at the phone. */
+  let place: number | null = null;
+  let held: number | null = null;
+  let phonePose = "";
+
+  /** What the camera sees now, or null if the desk is out of sight. */
+  function viewAt(scroll: number, seconds: number): View | null {
+    const moved = (view: View, by: number) => ({ ...view, y: view.y + by });
+    if (!home)
+      return scroll < height * 1.1 ? moved(views.phone, -scroll) : null;
+    if (!work) {
+      place = 0;
+      return scroll < height * 1.1 ? moved(views.computer, -scroll) : null;
+    }
+    const past = Math.max(0, scroll - work.end);
+    if (past > height * 1.1) return null;
+    if (reduced) {
+      // No travelling: each view scrolls with its own part of the page.
+      place = scroll < work.start / 2 ? 0 : 2;
+      return place
+        ? moved(views.phone, Math.max(0, work.start - scroll) - past)
+        : moved(views.computer, -scroll);
+    }
+    const approach = clamp(scroll / Math.max(1, work.start), 0, 1);
+    const progress = (scroll - work.start) / Math.max(1, work.end - work.start);
+    const goal = approach * approach * (3 - 2 * approach) + travel(progress);
+    place = lerp(place ?? goal, goal, 1 - Math.exp(-seconds * 8));
+    if (Math.abs(place - goal) < 0.0005) place = goal;
+    const view =
+      place < 1
+        ? between(views.computer, views.drive, place)
+        : between(views.drive, views.phone, place - 1);
+    return moved(view, -past);
+  }
+
+  function moveDisks(scroll: number, seconds: number) {
+    if (!disks || !os) return;
+    const amounts = { frames: 0, wappi: 0 };
+    if (work && !reduced) {
+      const approach = clamp(scroll / Math.max(1, work.start), 0, 1);
+      const progress =
+        (scroll - work.start) / Math.max(1, work.end - work.start);
+      if (approach > 0.05 && wanted === "wappi") wanted = waiting = null;
+      if (progress > 0.05) wanted = waiting = null;
+      amounts.frames = diskIn(approach, progress);
+    }
+    if (wanted) amounts[wanted] = 1;
+    if (disks.move(amounts, seconds, reduced))
+      renderer.shadowMap.needsUpdate = true;
+    if (disks.inside) canvas.dataset.disk = disks.inside;
+    else delete canvas.dataset.disk;
+    if (waiting && disks.inside === waiting) {
+      os.open(waiting);
+      waiting = null;
+    }
+  }
+
+  function movePhone(scroll: number, seconds: number) {
+    let read = clamp(scroll / (height * 0.6), 0, 1);
+    let up = 1;
+    if (work) {
+      const progress =
+        (scroll - work.start) / Math.max(1, work.end - work.start);
+      setApp(appAt(progress));
+      read = shotScroll(shown, progress);
+      if (!reduced) up = lift(progress);
+    }
+    held = reduced ? up : lerp(held ?? up, up, 1 - Math.exp(-seconds * 7));
+    phone.draw(shown, read, os?.color ?? 1);
+    phone.uniforms.on.value = clamp(held * 1.6 - 0.3, 0, 1);
+    phone.uniforms.sheen.value = pointer.smoothX * 0.35 + Math.sin(turn) * 0.6;
+    const float = reduced ? 0 : Math.sin(time * 1.1) * 0.03 * held;
+    const { position, rotation } = phone.group;
+    position.set(
+      PHONE_X,
+      lerp(1.72, 2.12, held) + float,
+      lerp(1.13, 1.65, held),
+    );
+    rotation.set(
+      lerp(-0.26, 0.02 + pointer.smoothY * 0.1 - speed * 0.12, held),
+      lerp(-0.3, -0.34 + pointer.smoothX * 0.2, held) + turn,
+      (0.05 + speed * 0.05) * held,
+    );
+    // Its shadow follows, but not for movements too small to see.
+    const pose = [position.y * 40, rotation.x * 25, rotation.y * 25]
+      .map(Math.round)
+      .join();
+    if (pose !== phonePose) renderer.shadowMap.needsUpdate = true;
+    phonePose = pose;
+  }
+
+  /** Seconds spent on slow frames. */
+  let late = 0;
+  /** Draws fewer pixels if this computer can't keep up. */
+  function keepUp(seconds: number) {
+    late = seconds > SLOW_FRAME ? late + seconds : Math.max(0, late - seconds);
+    if (late < 2 || sharpness <= LEAST_SHARP) return;
+    late = 0;
+    sharpness = Math.max(LEAST_SHARP, sharpness * 0.75);
+    renderer.setPixelRatio(sharpness);
+  }
 
   function frame(now: number) {
     const seconds = Math.min((now - last) / 1000 || 0, 0.25);
     last = now;
     time += seconds;
+    keepUp(seconds);
     const scroll = scrollY;
-    const unit = worldH / height;
     const pace = reduced ? 0 : clamp((scroll - lastScroll) / 60, -1, 1);
     speed = lerp(speed, pace, 0.12);
     lastScroll = scroll;
     pointer.smoothX = lerp(pointer.smoothX, reduced ? 0 : pointer.x, 0.05);
     pointer.smoothY = lerp(pointer.smoothY, reduced ? 0 : pointer.y, 0.05);
 
-    const seesComputer = !!computer && scroll < height * 1.1;
-    const seesPhone = home
-      ? !!work &&
-        scroll > work.start - height * 1.1 &&
-        scroll < work.end + height * 1.1
-      : scroll < height * 1.1;
-    if (computer) computer.group.visible = seesComputer;
-    phone.group.visible = seesPhone;
-    if (!seesComputer && !seesPhone) {
+    const view = viewAt(scroll, seconds);
+    if (!view) {
       if (!blank) renderer.clear();
       blank = true;
       return;
     }
     blank = false;
+    const atPhone = !home || (place ?? 0) > 1.35;
+    lightAt(atPhone ? PHONE_X : 0);
+    moveDisks(scroll, seconds);
+    movePhone(scroll, seconds);
 
-    if (os && computer && seesComputer) {
+    if (os && computer && (place ?? 0) < 1.9) {
+      if (typing.key && (typing.left -= seconds) <= 0) hold(null);
       if (os.draw(seconds)) computer.map.needsUpdate = true;
       computer.uniforms.time.value = reduced ? 0 : time;
       computer.uniforms.on.value = switchedOn;
-      const gone = reduced ? 0 : scroll / height;
-      computer.group.position.set(
-        computerAt.x,
-        computerAt.y + scroll * unit,
-        0,
-      );
-      computer.group.rotation.set(
-        0.14 + pointer.smoothY * 0.05 + gone * 0.25,
-        (narrow ? -0.06 : -0.26) + pointer.smoothX * 0.1 + gone * 0.9,
-        0,
-      );
-      if (!reduced) computer.press(Math.floor(time * 6) * 17);
     }
 
-    if (seesPhone) {
-      let offset = 0;
-      let arrival = 0;
-      let read = clamp(scroll / (height * 0.6), 0, 1);
-      if (work) {
-        const progress =
-          (scroll - work.start) / Math.max(1, work.end - work.start);
-        setApp(appAt(progress));
-        read = shotScroll(shown, progress);
-        if (scroll < work.start) offset = scroll - work.start;
-        if (scroll > work.end) offset = scroll - work.end;
-        if (!reduced) arrival = clamp((work.start - scroll) / height, 0, 1);
-      } else if (!home) offset = scroll;
-      phone.draw(shown, read, os?.color ?? 1);
-      phone.uniforms.sheen.value =
-        pointer.smoothX * 0.35 + Math.sin(turn) * 0.6;
-      const float = reduced ? 0 : Math.sin(time * 1.1) * 0.045;
-      phone.group.position.set(phoneAt.x, phoneAt.y + offset * unit + float, 0);
-      phone.group.rotation.set(
-        0.05 + pointer.smoothY * 0.1 - speed * 0.18 + arrival * 0.5,
-        (narrow ? -0.2 : -0.36) + pointer.smoothX * 0.22 + turn - arrival * 2.2,
-        (narrow ? 0.03 : 0.06) + speed * 0.05,
-      );
-    }
+    // The visitor's head moves a little with the pointer.
+    view.away.x += pointer.smoothX * 0.7;
+    view.away.y -= pointer.smoothY * 0.4;
+    aim(camera, view, width, height);
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(frame);
 
-  return { open: (id: WindowId) => os?.open(id) };
+  return {
+    open(id: WindowId) {
+      wanted = isApp(id) ? id : null;
+      waiting = null;
+      os?.settle();
+      // An app's window opens once its disk is in.
+      if (isApp(id) && !reduced && scrollY < height) waiting = id;
+      else os?.open(id);
+    },
+  };
 }

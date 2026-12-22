@@ -14,6 +14,18 @@
   opacity: 1;
 }
 
+/*
+ * While Work is pinned the desk runs on from one section to the next, so the
+ * canvas brings its own background and covers the sections'.
+ */
+.scene:has([data-pinned]) .canvas[data-ready] {
+  background: radial-gradient(
+    60% 65% at 71% 46%,
+    var(--glow) 0,
+    var(--page) 78%
+  );
+}
+
 /* Only marks how the 3D is doing, for the parts of the page inside it. */
 .scene {
   display: contents;

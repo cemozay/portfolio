@@ -1,23 +1,24 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { AppId } from "@/data/site";
 import { vertexShader } from "./computer";
 import {
-  adder,
+  box,
   colors,
   dither,
   draw2d,
   light,
   makeCanvas,
+  parts,
   plastic,
   roundedShape,
   screenTexture,
+  slab,
   type Picture,
   type Tone,
 } from "./core";
 
 const W = 640;
-const H = 960;
+const H = 1000;
 const STATUS_BAR = 58;
 
 // An early phone's coarse pixels, and light sliding over the glass.
@@ -25,117 +26,86 @@ const fragmentShader = /* glsl */ `
   varying vec2 u;
   uniform sampler2D t;
   uniform float sheen;
+  uniform float on;
 
   void main() {
     vec3 color = texture2D(t, u).rgb;
-    vec2 p = u * vec2(320., 480.);
+    vec2 p = u * vec2(320., 500.);
     vec2 f = fwidth(p);
     vec2 g = smoothstep(.42, .5, abs(fract(p) - .5));
     color *= 1. - .14 * max(g.x, g.y) * (1. - smoothstep(.3, .6, max(f.x, f.y)));
     float d = u.x * .7 + u.y - .95 - sheen;
     color += vec3(.9, .95, 1.) * .10 * smoothstep(.16, .0, abs(d));
     color += vec3(.9, .95, 1.) * .05 * smoothstep(.05, .0, abs(d - .3));
-    gl_FragColor = vec4(color, 1.);
+    // Asleep in its stand, the screen is dark but not quite black.
+    gl_FragColor = vec4(mix(vec3(.045, .04, .04), color, on), 1.);
   }
 `;
 
 export type Phone = ReturnType<typeof makePhone>;
 
+/** The phone, 3 units high around its own middle. */
 export function makePhone(
   screens: Partial<Record<AppId, Picture>>,
   titles: Record<AppId, string>,
 ) {
   const group = new THREE.Group();
-  const add = adder(group);
+  const { add, join } = parts(group);
   const shell = plastic(colors.shell, 0.55);
   const shade = plastic(colors.shade, 0.65);
-  const dark = plastic("#17171a", 0.3);
+  const metal = plastic("#cfc6b4", 0.28, { metalness: 0.95 });
+  const dark = plastic("#120e0c", 0.42, { envMapIntensity: 0.25 });
 
-  const slab = (
-    [w, h, r]: [number, number, number],
-    depth: number,
-    bevel: number,
-    material: THREE.Material,
-    z: number,
-  ) =>
-    add(
-      new THREE.ExtrudeGeometry(roundedShape(w, h, r), {
-        depth,
-        bevelEnabled: true,
-        bevelSize: bevel,
-        bevelThickness: bevel,
-        bevelSegments: 6,
-        curveSegments: 18,
-      }),
-      material,
-      0,
-      0,
-      z,
-    );
-  const box = (w: number, h: number, d: number, detail: number, r: number) =>
-    new RoundedBoxGeometry(w, h, d, detail, r);
-  const disc = (radius: number, depth: number) =>
-    new THREE.CylinderGeometry(radius, radius, depth, 40).rotateX(Math.PI / 2);
-
-  slab([2.42, 4.72, 0.36], 0.3, 0.1, shell, -0.2);
-  slab([2.5, 4.8, 0.38], 0.05, 0.05, shade, -0.05);
-  slab([2.2, 4.44, 0.24], 0.04, 0.02, dark, 0.17);
+  add(slab(roundedShape(1.5, 2.94, 0.24), 0.14, 0.06), shell, 0, 0, -0.12);
+  add(slab(roundedShape(1.61, 3.05, 0.29), 0.035, 0.012), metal, 0, 0, -0.04);
+  add(slab(roundedShape(1.45, 2.89, 0.21), 0.012, 0.014), dark, 0, 0, 0.076);
 
   // Back: battery cover, camera, and vents like the computer's
-  add(new THREE.BoxGeometry(2.3, 0.025, 0.02), dark, 0, 0.9, -0.3);
-  add(disc(0.22, 0.08), shade, -0.72, 1.75, -0.31);
-  add(disc(0.13, 0.1), dark, -0.72, 1.75, -0.32);
+  const back = -0.182;
+  add(box(1.44, 0.016, 0.01, 0.004, 1), dark, 0, 0.62, back);
+  const disc = (radius: number, depth: number) =>
+    new THREE.CylinderGeometry(radius, radius, depth, 32).rotateX(Math.PI / 2);
+  add(disc(0.17, 0.05), metal, -0.42, 1.1, back - 0.01);
+  add(disc(0.12, 0.06), dark, -0.42, 1.1, back - 0.012);
   for (let i = 0; i < 6; i++)
-    add(
-      new THREE.BoxGeometry(0.04, 0.3, 0.02),
-      dark,
-      0.45 + i * 0.09,
-      -1.85,
-      -0.305,
-    );
+    add(box(0.025, 0.2, 0.01, 0.004, 1), dark, 0.25 + i * 0.06, -1.15, back);
 
-  // Front: earpiece, light and real buttons
-  add(box(0.52, 0.05, 0.03, 2, 0.015), shade, 0, 2.06, 0.235);
-  add(box(0.09, 0.05, 0.03, 2, 0.015), light(), 0.72, 2.06, 0.235);
-  add(
-    box(0.56, 0.4, 0.12, 4, 0.05),
-    plastic(colors.orange, 0.45),
-    0,
-    -1.86,
-    0.25,
-  );
-  add(box(0.2, 0.2, 0.02, 2, 0.01), plastic("#fff1d8", 0.5), 0, -1.86, 0.31);
-  for (const [x, mark] of [
-    [-0.7, "#2f8f4e"],
-    [0.7, "#c93a2b"],
-  ] as const) {
-    add(box(0.54, 0.24, 0.12, 4, 0.05), shell, x, -1.86, 0.25);
-    add(
-      new THREE.BoxGeometry(0.2, 0.05, 0.02),
-      plastic(mark, 0.5),
-      x,
-      -1.86,
-      0.312,
-    );
-  }
-  add(box(0.08, 0.7, 0.16, 3, 0.03), shade, -1.33, 1.05, -0.03);
-  add(box(0.08, 0.3, 0.16, 3, 0.03), shade, 1.33, 1.3, -0.03);
+  // Front: earpiece, light, and one hollow button
+  for (let i = 0; i < 9; i++)
+    add(disc(0.013, 0.012), metal, (i - 4) * 0.042, 1.32, 0.104);
+  add(box(0.05, 0.03, 0.012, 0.005, 1), light(), 0.52, 1.32, 0.104);
+  add(new THREE.TorusGeometry(0.165, 0.016, 10, 40), metal, 0, -1.2, 0.104);
+  const hollow = new THREE.SphereGeometry(0.42, 28, 8, 0, 7, 0, 0.385);
+  add(hollow.rotateX(-Math.PI / 2), dark, 0, -1.2, 0.49);
+  for (const [w, h, x, y] of [
+    [0.11, 0.014, 0, 0.048],
+    [0.11, 0.014, 0, -0.048],
+    [0.014, 0.11, 0.048, 0],
+    [0.014, 0.11, -0.048, 0],
+  ])
+    add(box(w, h, 0.01, 0.004, 1), shell, x, -1.2 + y, 0.1);
+
+  // Sides: volume and power
+  add(box(0.05, 0.22, 0.08, 0.018), metal, -0.815, 0.86, -0.03);
+  add(box(0.05, 0.22, 0.08, 0.018), metal, -0.815, 0.58, -0.03);
+  add(box(0.05, 0.3, 0.08, 0.018), shade, 0.815, 0.8, -0.03);
+  join();
 
   // Screen
   const canvas = makeCanvas(W, H);
   const x = draw2d(canvas);
   const map = screenTexture(canvas);
-  const uniforms = { t: { value: map }, sheen: { value: 0 } };
-  add(
-    new THREE.PlaneGeometry(2.04, 3.06),
+  const uniforms = {
+    t: { value: map },
+    sheen: { value: 0 },
+    on: { value: 1 },
+  };
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.33, (1.33 * H) / W),
     new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader }),
-    0,
-    0.29,
-    0.236,
   );
-  const glow = new THREE.PointLight("#e6eeff", 3, 5, 1.8);
-  glow.position.set(0, 0.3, 1.8);
-  group.add(glow);
+  screen.position.set(0, 0.16, 0.104);
+  group.add(screen);
 
   const inBlackAndWhite: Partial<Record<AppId, Picture>> = {};
   let shown = "";
@@ -177,4 +147,18 @@ export function phonePicture(image: HTMLImageElement) {
   const canvas = makeCanvas(W, Math.round((image.height * W) / image.width));
   draw2d(canvas).drawImage(image, 0, 0, W, canvas.height);
   return canvas;
+}
+
+/** The phone's charging stand, at height 0. */
+export function makeStand() {
+  const group = new THREE.Group();
+  const { add, join } = parts(group);
+  const shell = plastic(colors.shell, 0.6);
+  const dark = plastic(colors.dark, 0.6);
+  add(box(1.5, 0.28, 1.2, 0.1, 5), shell, 0, 0.14, 0);
+  add(box(1.24, 0.05, 0.3, 0.02), dark, 0, 0.265, 0.12);
+  add(box(1.1, 0.8, 0.14, 0.05).rotateX(-0.26), shell, 0, 0.58, -0.28);
+  add(box(0.08, 0.05, 0.03, 0.01, 1), light(), 0.52, 0.15, 0.598);
+  join();
+  return group;
 }

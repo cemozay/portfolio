@@ -1,6 +1,16 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { adder, colors, light, plastic, screenTexture } from "./core";
+import {
+  box,
+  colors,
+  funnel,
+  light,
+  parts,
+  plastic,
+  print,
+  roundedShape,
+  screenTexture,
+  slab,
+} from "./core";
 
 // The tube's curve, scan lines, glow and glass. `on` runs from 0 to 1 as the
 // screen switches on: a bright line that opens into a picture.
@@ -50,109 +60,89 @@ export const vertexShader = /* glsl */ `
   }
 `;
 
-const box = (w: number, h: number, d: number, detail: number, r: number) =>
-  new RoundedBoxGeometry(w, h, d, detail, r);
+/** The middle of the disk drive's slot, on the computer. */
+export const SLOT = new THREE.Vector3(0.95, 0.6, 1.53);
 
 export type Computer = ReturnType<typeof makeComputer>;
 
-export function makeComputer(picture: HTMLCanvasElement) {
+/** A monitor on a flat case, standing at height 0. */
+export function makeComputer(
+  picture: HTMLCanvasElement,
+  logo: HTMLImageElement,
+) {
   const group = new THREE.Group();
-  const add = adder(group);
   const shell = plastic(colors.shell, 0.6);
-  const shade = plastic(colors.shade, 0.7);
-  const dark = plastic("#1b1a1a", 0.5);
+  const shade = plastic(colors.shade, 0.68, { side: THREE.DoubleSide });
+  const dark = plastic(colors.dark, 0.5, { side: THREE.DoubleSide });
+  const { add, join } = parts(group);
 
-  // Monitor
-  add(box(3.6, 3.1, 1, 5, 0.14), shell, 0, 0.38, 0.5);
-  add(box(3, 2.5, 1.7, 5, 0.22), shade, 0, 0.35, -0.75);
-  add(box(3.08, 2.36, 0.2, 5, 0.09), shade, 0, 0.62, 0.95);
-  add(box(2.92, 2.2, 0.2, 5, 0.09), dark, 0, 0.62, 0.985);
+  // Case: feet, a seam around the middle, vents, and the drive
+  for (const x of [-1.6, 1.6])
+    for (const z of [-1.1, 1.1])
+      add(box(0.4, 0.1, 0.4, 0.03), dark, x, 0.05, z);
+  add(box(3.9, 0.7, 3, 0.1, 4), shell, 0, 0.43, 0);
+  add(box(3.915, 0.022, 3.015, 0.008, 1), dark, 0, 0.26, 0);
+  add(box(1.42, 0.3, 0.05, 0.02), shade, SLOT.x, SLOT.y, 1.49);
+  add(box(1.2, 0.06, 0.06, 0.02), dark, SLOT.x, SLOT.y, 1.495);
+  add(box(0.34, 0.14, 0.055, 0.03), dark, SLOT.x, SLOT.y, 1.493);
+  add(box(0.13, 0.05, 0.05, 0.015), light(), 1.52, 0.36, 1.485);
   for (let i = 0; i < 9; i++)
-    add(
-      new THREE.BoxGeometry(0.05, 0.18, 0.05),
-      dark,
-      -1.45 + i * 0.1,
-      -0.88,
-      0.99,
-    );
-  add(box(1.15, 0.12, 0.05, 3, 0.02), dark, 0.75, -0.88, 0.99);
-  add(box(0.18, 0.09, 0.05, 3, 0.02), light(), 1.52, -0.88, 1);
+    for (const side of [-1, 1])
+      add(
+        box(0.03, 0.28, 0.07, 0.01, 1),
+        dark,
+        side * 1.945,
+        0.5,
+        -1.1 + i * 0.16,
+      );
 
-  // Case with its disk drive
-  add(box(3.9, 0.55, 3, 5, 0.1), shell, 0, -1.5, 0);
-  add(box(2.4, 0.16, 2, 4, 0.05), dark, 0, -1.17, 0);
-  add(new THREE.BoxGeometry(1.3, 0.05, 0.05), dark, 0.9, -1.46, 1.49);
-  add(new THREE.BoxGeometry(0.36, 0.12, 0.06), shade, 0.9, -1.46, 1.49);
-
-  // Keyboard
-  const keyboard = new THREE.Group();
-  const addKey = adder(keyboard);
-  addKey(box(3.7, 0.2, 1.35, 4, 0.07), shell, 0, 0, 0);
-  const places: { at: [number, number, number]; edge: boolean }[] = [];
-  [15, 15, 14, 13].forEach((count, row) => {
-    for (let i = 0; i < count; i++)
-      places.push({
-        at: [-((count - 1) * 0.23) / 2 + i * 0.23, 0.15, -0.44 + row * 0.23],
-        edge: i === 0 || i === count - 1,
-      });
-  });
-  const keys = new THREE.InstancedMesh(
-    box(0.2, 0.13, 0.2, 2, 0.035),
-    plastic("#ffffff", 0.55),
-    places.length,
+  // Neck, then the monitor: a front frame around the tube, and its back
+  add(box(2.5, 0.2, 2, 0.05), dark, 0, 0.84, -0.05);
+  const frame = roundedShape(3.5, 3, 0.16);
+  const opening = roundedShape(2.94, 2.26, 0.16).getPoints(12).reverse();
+  frame.holes.push(
+    new THREE.Path(opening.map(({ x, y }) => new THREE.Vector2(x, y + 0.2))),
   );
-  const matrix = new THREE.Matrix4();
-  const color = new THREE.Color();
-  places.forEach(({ edge }, i) => {
-    const plain = edge ? "#a39579" : "#ebe2cd";
-    keys.setColorAt(i, color.set(i === 0 ? colors.orange : plain));
-  });
-  keyboard.add(keys);
-  addKey(
-    box(1.5, 0.13, 0.2, 2, 0.035),
-    plastic("#ebe2cd", 0.55),
-    0,
-    0.15,
-    0.48,
-  );
-  keyboard.position.set(0, -1.62, 2.55);
-  keyboard.rotation.x = 0.1;
-  group.add(keyboard);
+  const middle = 2.47;
+  add(slab(frame, 0.5, 0.06), shell, 0, middle, 0.44);
+  add(box(3.5, 3, 0.08, 0.03, 2), dark, 0, middle, 0.36);
+  add(box(3.56, 3.06, 0.7, 0.16, 4), shell, 0, middle, 0);
+  add(box(2.9, 2.45, 1.2, 0.25, 4), shell, 0, middle - 0.03, -0.8);
+  for (let i = 0; i < 12; i++)
+    add(box(2.1, 0.03, 0.05, 0.01, 1), dark, 0, middle + 1.19, -1.2 + i * 0.09);
+  const tube = middle + 0.2;
+  add(funnel([3, 2.32, 0.18], 0.995, [2.74, 2.06, 0.12], 0.76), shade, 0, tube);
+  add(funnel([2.75, 2.07, 0.12], 0.765, [2.66, 1.98, 0.1], 0.7), dark, 0, tube);
+  // Chin: speaker, name plate, light
+  for (let i = 0; i < 8; i++)
+    add(box(0.045, 0.16, 0.04, 0.012, 1), dark, 0.66 + i * 0.09, 1.21, 0.99);
+  add(box(0.1, 0.1, 0.05, 0.02), light(), 1.52, 1.21, 0.985);
+  add(box(0.6, 0.29, 0.03, 0.02), dark, -1.3, 1.21, 0.995);
+  join();
+  const plate = print(0.5, 0.225, [445, 200], (x) => x.drawImage(logo, 0, 0));
+  plate.position.set(-1.3, 1.21, 1.013);
+  group.add(plate);
 
   // Picture tube
   const map = screenTexture(picture);
-  const glass = new THREE.PlaneGeometry(2.76, 2.07, 28, 21);
+  const glass = new THREE.PlaneGeometry(2.72, 2.04, 28, 21);
   const points = glass.attributes.position;
   for (let i = 0; i < points.count; i++) {
-    const a = points.getX(i) / 1.38;
-    const b = points.getY(i) / 1.035;
-    points.setZ(i, 0.1 * (1 - (a * a + b * b) / 2));
+    const a = points.getX(i) / 1.36;
+    const b = points.getY(i) / 1.02;
+    points.setZ(i, 0.12 * (1 - (a * a + b * b) / 2));
   }
   const uniforms = {
     t: { value: map },
     time: { value: 0 },
     on: { value: 1 },
   };
-  const screen = add(
+  const screen = new THREE.Mesh(
     glass,
     new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader }),
-    0,
-    0.62,
-    1.092,
   );
-  const glow = new THREE.PointLight("#e6eeff", 9, 8, 1.8);
-  glow.position.set(0, 0.2, 2.9);
-  group.add(glow);
+  screen.position.set(0, tube, 0.7);
+  group.add(screen);
 
-  /** Holds one key down, or none with null. */
-  function press(key: number | null) {
-    places.forEach(({ at: [x, y, z] }, i) => {
-      const down = key !== null && i === key % places.length;
-      keys.setMatrixAt(i, matrix.makeTranslation(x, down ? y - 0.045 : y, z));
-    });
-    keys.instanceMatrix.needsUpdate = true;
-  }
-  press(null);
-
-  return { group, screen, map, uniforms, press };
+  return { group, screen, map, uniforms };
 }

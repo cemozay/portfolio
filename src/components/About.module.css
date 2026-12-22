@@ -1,7 +1,7 @@
-/* The computer's own desktop: same blue, same pattern, same menu bar. */
+/* The computer's own desktop: same colour, same pattern, same menu bar. */
 .about {
   background: repeating-conic-gradient(var(--desk-dot) 0 25%, var(--desk) 0 50%)
-    0 0 / 4px 0.25rem;
+    0 0 / 4px 4px;
   color: var(--ink);
   position: relative;
   z-index: 3;

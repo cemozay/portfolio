@@ -25,6 +25,7 @@ const text: ScreenText = {
 };
 
 let opened: string[];
+let typed: string;
 const start = (reduced = true) => {
   const os = createOS({
     desk: { fill: "#000", dot: "#000" },
@@ -32,6 +33,7 @@ const start = (reduced = true) => {
     text,
     reduced,
     onOpen: (id) => opened.push(id),
+    onType: (letter) => (typed += letter),
   });
   os.first();
   opened = [];
@@ -45,6 +47,7 @@ const click = (os: ReturnType<typeof createOS>, x: number, y: number) => {
 
 beforeEach(() => {
   opened = [];
+  typed = "";
   vi.stubGlobal("document", { createElement: fakeCanvas });
 });
 
@@ -98,4 +101,27 @@ test("there is no demo with reduced motion", () => {
   const os = start(true);
   for (let i = 0; i < 400; i++) os.draw(0.25);
   expect(opened).toEqual([]);
+});
+
+test("the computer starts up, then types the name", () => {
+  const os = start(false);
+  expect(os.windows()).toEqual([]);
+  for (let i = 0; i < 40; i++) os.draw(0.1);
+  expect(os.windows().map((w) => w.id)).toEqual(["me"]);
+  expect(typed).toBe("Yunus Cem Özay");
+});
+
+test("a window opened while the computer starts up doesn't wait for it", () => {
+  const os = start(false);
+  os.draw(0.1);
+  os.open("frames");
+  for (let i = 0; i < 5; i++) os.draw(0.1);
+  expect(os.windows().map((w) => w.id)).toEqual(["me", "frames"]);
+});
+
+test("with reduced motion the name is there at once", () => {
+  const os = start(true);
+  os.draw(0.1);
+  expect(os.windows().map((w) => w.id)).toEqual(["me"]);
+  expect(typed).toBe("");
 });

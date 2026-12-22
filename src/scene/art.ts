@@ -6,6 +6,8 @@ export interface Art {
   frames: [Picture, Picture];
   wappi: [Picture, Picture];
   logo: CanvasImageSource;
+  /** The site's own logo, for starting up. */
+  badge: CanvasImageSource;
 }
 
 const W = 480;
@@ -14,16 +16,22 @@ const H = 200;
 export function makeArt(
   portrait: CanvasImageSource,
   logo: CanvasImageSource,
+  badge: CanvasImageSource,
 ): Art {
-  const photo = makeCanvas(264, 264);
-  draw2d(photo).drawImage(portrait, 62, 36, 276, 276, 0, 0, 264, 264);
+  // Twice the size it is shown at, except in dots, which must match the screen's.
+  const face = (size: number) => {
+    const canvas = makeCanvas(size, size);
+    draw2d(canvas).drawImage(portrait, 124, 72, 552, 552, 0, 0, size, size);
+    return canvas;
+  };
   const wappi = drawWappi();
   return {
-    photo: [dither(photo, 1.25, 0.06), photo],
+    photo: [dither(face(264), 1.25, 0.06), face(528)],
     // The orange logo turns to mud in black and white, so it goes white first.
     frames: [dither(drawFrames(logo, true), 1.3), drawFrames(logo, false)],
     wappi: [dither(wappi, 1.2), wappi],
     logo,
+    badge,
   };
 }
 

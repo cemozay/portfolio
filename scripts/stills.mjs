@@ -7,36 +7,23 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
 const PORT = 3300;
+const HEIGHT = 700;
 const SITE = `http://localhost:${PORT}`;
 
-// `unit` is the size in pixels of one unit of the scene, `at` the object's
-// center, both as in src/components/Still.module.css. `size` is in units.
+// Each view is photographed alone, filling a window of its own shape: `size` is
+// what the picture shows, in units of the scene (see Still.module.css).
+const COMPUTER = { still: "computer", size: [15, 7], tall: 1000 };
+const PHONE = { still: "phone", size: [5.4, 4.4], tall: 1000 };
 const shots = [
-  ...["en", "tr"].flatMap((locale) => [
-    {
-      name: `computer-wide-${locale}`,
-      path: `/${locale}`,
-      view: [1000, 860],
-      unit: (w) => w * 0.1299,
-      at: [0.7, 0.5],
-      size: [6, 6],
-    },
-    {
-      name: `computer-narrow-${locale}`,
-      path: `/${locale}`,
-      view: [410, 844],
-      unit: (w) => w * 0.2128,
-      at: [0.5, 0.65],
-      size: [6, 6],
-    },
-  ]),
+  ...["en", "tr"].map((locale) => ({
+    ...COMPUTER,
+    path: `/${locale}`,
+    names: [`computer-wide-${locale}`, `computer-narrow-${locale}`],
+  })),
   ...["frames", "wappi"].map((id) => ({
-    name: `phone-${id}`,
+    ...PHONE,
     path: `/en/work/${id}`,
-    view: [1440, 860],
-    unit: (_, h) => h * 0.15426,
-    at: [0.72, 0.5463],
-    size: [3.2, 5.6],
+    names: [`phone-${id}`],
   })),
 ];
 
@@ -63,39 +50,35 @@ async function open(path, [width, height], css) {
   return page;
 }
 
-async function photograph({ name, path, view, unit, at, size }) {
+async function photograph({ path, still, size: [w, h], tall, names }) {
   const page = await open(
     path,
-    view,
+    [Math.round((HEIGHT * w) / h), HEIGHT],
     `html, body { background: none !important; overflow: hidden }
-     body * { visibility: hidden } canvas { visibility: visible !important }`,
+     body * { visibility: hidden }
+     canvas { background: none !important; visibility: visible !important }
+     [data-still^="${still}"] {
+       --unit: calc(100vh / ${h}) !important;
+       left: 50% !important;
+       top: 50% !important;
+     }`,
   );
   const picture = await page.screenshot({ omitBackground: true });
   await page.close();
-
-  // Cut `size` units around the center, adding empty room past the edges.
-  const one = unit(...view) * 2;
-  const [w, h] = size.map((n) => Math.round(n * one));
-  const left = Math.round(view[0] * 2 * at[0] - w / 2);
-  const top = Math.round(view[1] * 2 * at[1] - h / 2);
-  const room = 1200;
-  const padded = await sharp(picture)
-    .extend({
-      top: room,
-      bottom: room,
-      left: room,
-      right: room,
-      background: "#0000",
-    })
-    .toBuffer();
-  const file = `public/images/stills/${name}.webp`;
-  await sharp(padded)
-    .extract({ left: left + room, top: top + room, width: w, height: h })
-    .resize({ height: 1200, withoutEnlargement: true })
-    .webp({ quality: 80, alphaQuality: 90 })
-    .toFile(file);
-  const { size: bytes } = await stat(file);
-  console.log(name, `${Math.round(bytes / 1024)} KB`);
+  for (const name of names) {
+    // On narrow screens only the middle shows, so only that is sent.
+    const wide = name.includes("narrow")
+      ? tall * 0.8
+      : Math.round((tall * w) / h);
+    const high = name.includes("narrow") ? tall * 0.8 : tall;
+    const file = `public/images/stills/${name}.webp`;
+    await sharp(picture)
+      .resize(wide, high, { fit: "cover" })
+      .webp({ quality: 78, alphaQuality: 85 })
+      .toFile(file);
+    const { size: bytes } = await stat(file);
+    console.log(name, `${Math.round(bytes / 1024)} KB`);
+  }
 }
 
 try {
