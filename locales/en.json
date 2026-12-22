@@ -26,6 +26,7 @@
     ],
     "wappi": ["Workcube on your phone, for", "the warehouse and for HR."],
     "stores": "App Store and Google Play",
+    "copying": ["Copying Frames", "to phone"],
     "ytu": "Yıldız Technical",
     "roles": {
       "workcube": "Software developer",

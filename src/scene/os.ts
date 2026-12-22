@@ -17,6 +17,9 @@ const TYPING = 16;
 
 const FONT = '22px "Departure Mono"';
 const INK = "#14151a";
+/** Letters for the copy window, big enough to read on a phone. */
+const BIG = '33px "Departure Mono"';
+const COPY_BLOCKS = 14;
 const MENU_BAR = 34;
 const TITLE_BAR = 32;
 /** Where the color label starts in the menu bar. */
@@ -31,6 +34,8 @@ export interface ScreenText {
   /** Shown instead of the stores while Frames isn't out yet. */
   soon: string | null;
   stores: string;
+  /** Shown while Frames is copied to the phone. */
+  copying: string[];
   resume: { name: string; dates: string; role: string }[];
 }
 
@@ -84,6 +89,8 @@ export function createOS(options: {
   let demoTime = 0;
   /** Seconds since the computer was switched on, until it has started. */
   let starting: number | null = null;
+  /** How many blocks the copy window's bar has, or null if it isn't open. */
+  let copying: number | null = null;
   /** How much of the name has been typed; it can't be typed twice. */
   let typed = Infinity;
 
@@ -98,8 +105,9 @@ export function createOS(options: {
     b: number,
     fill = INK,
     align: CanvasTextAlign = "left",
+    font = FONT,
   ) => {
-    x.font = FONT;
+    x.font = font;
     x.textAlign = align;
     x.textBaseline = "alphabetic";
     x.fillStyle = fill;
@@ -228,6 +236,22 @@ export function createOS(options: {
     }
   }
 
+  function drawCopy() {
+    if (copying === null) return;
+    const [w, h] = [530, 196];
+    const a = (SCREEN_W - w) / 2;
+    const b = 152;
+    rect(INK, a + 6, b + 6, w, h);
+    framed(a, b, w, h, 3);
+    text.copying.forEach((line, i) =>
+      write(line, a + 30, b + 52 + i * 40, INK, "left", BIG),
+    );
+    framed(a + 30, b + 124, w - 60, 44, 3);
+    const step = (w - 72) / COPY_BLOCKS;
+    for (let i = 0; i < copying; i++)
+      rect(color ? "#ff6207" : INK, a + 37 + i * step, b + 131, step - 4, 30);
+  }
+
   function drawPointer() {
     const outline = [
       [0, 0],
@@ -317,7 +341,7 @@ export function createOS(options: {
   }
 
   function runDemo(seconds: number) {
-    if (!demoSteps) return;
+    if (!demoSteps || copying !== null) return;
     demoTime += seconds;
     const icon = icons[(ids.length - demoSteps + 1) % ids.length];
     if (demoTime > 3.6) {
@@ -372,6 +396,7 @@ export function createOS(options: {
     }
     windows.forEach((w, i) => drawWindow(w, i === windows.length - 1 && !zoom));
     drawZoom();
+    drawCopy();
 
     rect(paper(), 0, 0, SCREEN_W, MENU_BAR);
     rect(INK, 0, MENU_BAR, SCREEN_W, 2);
@@ -381,7 +406,7 @@ export function createOS(options: {
     const two = (n: number) => String(n).padStart(2, "0");
     const clock = `${two(now.getHours())}:${two(now.getMinutes())}`;
     write(clock, SCREEN_W - 16, 25, INK, "right");
-    if (over || demoSteps) drawPointer();
+    if (over || (demoSteps && copying === null)) drawPointer();
     return true;
   }
 
@@ -439,6 +464,15 @@ export function createOS(options: {
     open(id: WindowId) {
       demoSteps = 0;
       openWindow(id);
+    },
+    /** Shows how much of an app is copied, from 0 to 1, or null for nothing. */
+    copy(amount: number | null) {
+      const blocks =
+        amount === null ? null : Math.floor(amount * COPY_BLOCKS + 0.001);
+      if (blocks === copying) return;
+      copying = blocks;
+      started(true);
+      dirty = true;
     },
     /** Stops the pointer from opening windows by itself. */
     settle() {

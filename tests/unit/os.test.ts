@@ -21,6 +21,7 @@ const text: ScreenText = {
   wappi: ["a", "b"],
   soon: "Bientôt",
   stores: "App Store",
+  copying: ["Copie de Frames", "vers le téléphone"],
   resume: [{ name: "Workcube", dates: "2022–", role: "Dev" }],
 };
 
@@ -124,4 +125,28 @@ test("with reduced motion the name is there at once", () => {
   os.draw(0.1);
   expect(os.windows().map((w) => w.id)).toEqual(["me"]);
   expect(typed).toBe("");
+});
+
+test("copying ends the start-up and is redrawn only when its bar grows", () => {
+  const os = start(false);
+  os.copy(0);
+  expect(os.windows().map((w) => w.id)).toEqual(["me"]);
+  expect(os.draw(0)).toBe(true);
+  expect(os.draw(0)).toBe(false);
+  os.copy(0.001);
+  expect(os.draw(0)).toBe(false);
+  os.copy(0.5);
+  expect(os.draw(0)).toBe(true);
+  os.copy(null);
+  expect(os.draw(0)).toBe(true);
+});
+
+test("the demo waits while an app is being copied", () => {
+  const os = start(false);
+  os.copy(0.5);
+  for (let i = 0; i < 400; i++) os.draw(0.25);
+  expect(opened).toEqual([]);
+  os.copy(null);
+  for (let i = 0; i < 400; i++) os.draw(0.25);
+  expect(opened).toEqual(["frames", "wappi", "resume", "me"]);
 });

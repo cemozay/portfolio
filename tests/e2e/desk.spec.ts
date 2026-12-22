@@ -44,6 +44,54 @@ test("scrolling to Work puts the Frames disk in, and back out", async ({
   await expect(canvas).not.toHaveAttribute("data-disk", /./, slow);
 });
 
+test("a light runs along the cable before each app shows on the phone", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/en");
+  await ready(page);
+  const canvas = page.locator("canvas");
+  for (const [progress, lit] of [
+    [0.1, false],
+    [0.24, true],
+    [0.45, false],
+    [0.6, true],
+    [0.8, false],
+  ] as const) {
+    await scrollTo(page, progress);
+    if (lit) await expect(canvas).toHaveAttribute("data-light", "true", slow);
+    else await expect(canvas).not.toHaveAttribute("data-light", /./, slow);
+  }
+});
+
+test("the light goes out when there is no longer room to pin Work", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/en");
+  await ready(page);
+  await scrollTo(page, 0.24);
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-light", "true", slow);
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await expect(page.locator("#work")).not.toHaveAttribute("data-pinned", /./);
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(canvas).not.toHaveAttribute("data-light", /./, slow);
+});
+
+test("with reduced motion no light runs along the cable", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en");
+  await ready(page);
+  for (const progress of [0.24, 0.6]) {
+    await scrollTo(page, progress);
+    await page.waitForTimeout(1500);
+    await expect(page.locator("canvas")).not.toHaveAttribute("data-light", /./);
+  }
+});
+
 test("with reduced motion a disk is simply in the computer", async ({
   page,
 }) => {

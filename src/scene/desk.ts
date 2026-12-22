@@ -1,4 +1,4 @@
-// The desk and the small things on it: the mouse, the cables and a disk per app.
+// The desk and the small things on it: the mouse and a disk per app.
 import * as THREE from "three";
 import type { AppId } from "@/data/site";
 import {
@@ -10,6 +10,7 @@ import {
   print,
   roundedShape,
   slab,
+  tube,
 } from "./core";
 
 /** The desk's top, which fades out at its edges so that it melts into the page. */
@@ -75,7 +76,7 @@ export function makeDesk() {
   return desk;
 }
 
-/** The mouse, and the cables between it, the keyboard and the computer. */
+/** The mouse and its cable. */
 export function makeMouse() {
   const group = new THREE.Group();
   const { add, join } = parts(group);
@@ -94,23 +95,14 @@ export function makeMouse() {
     z,
   );
 
-  const cable = (points: number[][], radius: number, steps: number) => {
-    const curve = new THREE.CatmullRomCurve3(
-      points.map((point) => new THREE.Vector3(...point)),
-    );
-    add(new THREE.TubeGeometry(curve, steps, radius, 8), shade);
-  };
-  cable(
-    [
-      [2.63, 0.15, 2],
-      [2.35, 0.05, 1.6],
-      [2.62, 0.04, 1],
-      [2.25, 0.05, 0.3],
-      [1.9, 0.3, -0.5],
-    ],
-    0.03,
-    60,
-  );
+  const cable = [
+    [2.63, 0.15, 2],
+    [2.35, 0.05, 1.6],
+    [2.62, 0.04, 1],
+    [2.25, 0.05, 0.3],
+    [1.9, 0.3, -0.5],
+  ];
+  add(tube(cable, 0.03, 60).geometry, shade);
   join();
   return group;
 }

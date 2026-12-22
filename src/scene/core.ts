@@ -124,6 +124,14 @@ export function parts(group: THREE.Object3D) {
   };
 }
 
+/** A bent tube through the given points, and the line in its middle. */
+export function tube(points: number[][], radius: number, steps: number) {
+  const curve = new THREE.CatmullRomCurve3(
+    points.map((point) => new THREE.Vector3(...point)),
+  );
+  return { curve, geometry: new THREE.TubeGeometry(curve, steps, radius, 8) };
+}
+
 /** A picture printed on something. */
 export function print(
   w: number,

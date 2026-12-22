@@ -43,7 +43,7 @@
 
 /* Pinned: one project at a time, while the section scrolls past. */
 .work[data-pinned] {
-  height: 460vh;
+  height: 560vh;
 }
 
 .work[data-pinned] .inner {

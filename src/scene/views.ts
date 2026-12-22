@@ -20,7 +20,7 @@ const FIELD = 26;
 
 const poses = {
   computer: { look: [-0.35, 1.72, 1], away: [0.2, 3.1, 13.8] },
-  drive: { look: [0.5, 0.95, 1.7], away: [-1, 2.9, 8.5] },
+  drive: { look: [0.1, 1.95, 1.7], away: [-0.7, 2.3, 9.2] },
   phone: { look: [13, 1.98, 1.5], away: [-0.4, 1.5, 11.5] },
 } as const;
 

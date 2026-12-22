@@ -4,8 +4,17 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { animate } from "motion";
 import type { AppId, WindowId } from "@/data/site";
-import { appAt, diskIn, lift, shotScroll, travel } from "@/lib/work";
+import {
+  appAt,
+  copied,
+  diskIn,
+  lift,
+  lightAlong,
+  shotScroll,
+  travel,
+} from "@/lib/work";
 import { makeArt } from "./art";
+import { makeCable } from "./cable";
 import { makeComputer } from "./computer";
 import { lerp, loadImage } from "./core";
 import { makeDesk, makeMouse } from "./desk";
@@ -121,10 +130,8 @@ export async function createStage(options: StageOptions) {
       const material = object.material as THREE.Material;
       if (material instanceof THREE.ShaderMaterial)
         material.uniforms.t.value.dispose();
-      if (material instanceof THREE.MeshStandardMaterial) {
-        material.map?.dispose();
-        material.alphaMap?.dispose();
-      }
+      for (const value of Object.values(material))
+        if (value instanceof THREE.Texture) value.dispose();
       material.dispose();
     });
     sun.dispose();
@@ -204,7 +211,8 @@ export async function createStage(options: StageOptions) {
   const stand = makeStand();
   stand.position.set(PHONE_X, 0, 1.2);
   stand.rotation.y = -0.3;
-  scene.add(phone.group, stand);
+  const cable = makeCable();
+  scene.add(phone.group, stand, cable.group);
   await pause();
   if (gone()) return null;
   os?.first();
@@ -377,6 +385,8 @@ export async function createStage(options: StageOptions) {
   /** Where the camera is: 0 at the computer, 1 at the drive, 2 at the phone. */
   let place: number | null = null;
   let held: number | null = null;
+  /** How far through Work the light on the cable is; it runs, never jumps. */
+  let sent: number | null = null;
   let phonePose = "";
 
   /** What the camera sees now, or null if the desk is out of sight. */
@@ -429,6 +439,21 @@ export async function createStage(options: StageOptions) {
       os.open(waiting);
       waiting = null;
     }
+  }
+
+  /** The computer copies Frames, and a light takes each app to the phone. */
+  function send(scroll: number, seconds: number) {
+    if (!os || !disks || reduced) return;
+    const progress = work
+      ? (scroll - work.start) / Math.max(1, work.end - work.start)
+      : 0;
+    sent = lerp(sent ?? progress, progress, 1 - Math.exp(-seconds * 10));
+    const copying = disks.inside === "frames" && progress > 0.03;
+    os.copy(copying ? copied(sent) : null);
+    const at = lightAlong(sent);
+    cable.light(at);
+    if (at === null) delete canvas.dataset.light;
+    else canvas.dataset.light = "true";
   }
 
   function movePhone(scroll: number, seconds: number) {
@@ -497,9 +522,10 @@ export async function createStage(options: StageOptions) {
       return;
     }
     blank = false;
-    const atPhone = !home || (place ?? 0) > 1.35;
-    lightAt(atPhone ? PHONE_X : 0);
+    // In whole steps, so that shadows don't shimmer on the way.
+    lightAt(clamp(Math.round(view.look.x), 0, PHONE_X));
     moveDisks(scroll, seconds);
+    send(scroll, seconds);
     movePhone(scroll, seconds);
 
     if (os && computer && (place ?? 0) < 1.9) {

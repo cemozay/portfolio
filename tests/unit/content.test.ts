@@ -48,6 +48,9 @@ describe.each(Object.entries(files))("%s text", (_, text) => {
       expect(label.length, label).toBeLessThanOrEqual(7);
     for (const line of screen.me)
       expect(line.length, line).toBeLessThanOrEqual(14);
+    // The copy window's letters are half as big again.
+    for (const line of screen.copying)
+      expect(line.length, line).toBeLessThanOrEqual(22);
     const wide = [
       ...screen.frames,
       ...screen.wappi,

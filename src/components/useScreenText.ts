@@ -25,6 +25,7 @@ export function useScreenText(): ScreenText {
       wappi: t.raw("screen.wappi"),
       soon: projects.frames.live ? null : t("projects.soon"),
       stores: t("screen.stores"),
+      copying: t.raw("screen.copying"),
       resume: [
         {
           name: t("about.jobs.workcube.name"),
