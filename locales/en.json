@@ -9,29 +9,17 @@
   },
   "hero": {
     "text": "I’m a full-stack developer. I build mobile and web apps, from the database to the app store.",
-    "pick": "Open on the computer"
+    "work": "See my work",
+    "about": "About me"
   },
   "windows": {
     "me": "Me",
     "frames": "Frames",
-    "wappi": "Wappi",
-    "resume": "Resume"
+    "wappi": "Wappi"
   },
   "screen": {
     "me": ["Full-stack", "developer"],
-    "frames": [
-      "Track what you watch, and see",
-      "what your friends think of it."
-    ],
-    "wappi": ["Workcube on your phone, for", "the warehouse and for HR."],
-    "stores": "App Store and Google Play",
-    "copying": ["Copying Frames", "to phone"],
-    "ytu": "Yıldız Technical",
-    "roles": {
-      "workcube": "Software developer",
-      "ytu": "Electrical Engineering",
-      "saintBenoit": "French high school"
-    }
+    "copying": ["Copying Frames", "to phone"]
   },
   "projects": {
     "soon": "Coming soon",

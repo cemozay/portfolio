@@ -2,7 +2,6 @@
 // matched by id.
 
 export type AppId = "frames" | "wappi";
-export type WindowId = "me" | AppId | "resume";
 export type JobId = "workcube" | "ytu" | "ieee" | "saintBenoit";
 export type LinkKind = "appStore" | "googlePlay" | "web";
 

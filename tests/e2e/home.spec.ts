@@ -25,14 +25,14 @@ test.describe("without JavaScript", () => {
       await expect(about.getByText(text).first()).toBeVisible();
   });
 
-  test("links work, and buttons that need JavaScript are hidden", async ({
-    page,
-  }) => {
+  test("links work", async ({ page }) => {
     await page.goto("/en");
     await expect(
       page.locator("#contact").getByRole("link", { name: "LinkedIn" }),
     ).toHaveAttribute("href", "https://www.linkedin.com/in/yunuscemozay");
-    await expect(page.locator("[data-open]").first()).toBeHidden();
+    await page.getByRole("link", { name: "See my work" }).click();
+    await expect(page).toHaveURL(/\/en#work$/);
+    await expect(page.locator("#work h2")).toBeInViewport();
   });
 });
 

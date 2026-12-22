@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { site } from "@/data/site";
-import ComputerButtons from "./ComputerButtons";
+import { Link } from "@/i18n/navigation";
+import key from "./Key.module.css";
 import Still from "./Still";
 import styles from "./Hero.module.css";
 
@@ -23,7 +24,22 @@ export default function Hero() {
           </span>
         </h1>
         <p>{t("text")}</p>
-        <ComputerButtons />
+        <div className={styles.buttons}>
+          <Link
+            href={{ pathname: "/", hash: "work" }}
+            className={key.key}
+            data-blink
+          >
+            {t("work")}
+          </Link>
+          <Link
+            href={{ pathname: "/", hash: "about" }}
+            className={`${key.key} ${key.light}`}
+            data-blink
+          >
+            {t("about")}
+          </Link>
+        </div>
       </div>
     </section>
   );

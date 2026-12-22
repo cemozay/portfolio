@@ -24,19 +24,8 @@
   margin-top: 1.375rem;
 }
 
-.links a {
+.links a:not([class]) {
   padding: 0.5rem 0;
-}
-
-.links .main {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 0.6875rem 0.9375rem;
-  text-decoration: none;
-}
-
-.links .main:hover {
-  background: var(--hover);
 }
 
 @media (max-width: 759px) {

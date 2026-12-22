@@ -91,7 +91,7 @@ try {
     open(
       "/en",
       [1200, 630],
-      "header, [role=group] { display: none !important }",
+      "header, h1 ~ div { display: none !important }",
     ).then(async (page) => {
       await sharp(await page.screenshot())
         .resize(1200)

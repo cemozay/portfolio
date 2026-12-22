@@ -9,7 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
-import type { AppId, WindowId } from "@/data/site";
+import type { AppId } from "@/data/site";
+import { go } from "@/lib/go";
 import { reducedMotion } from "@/lib/steps";
 import styles from "./SceneCanvas.module.css";
 import { useScreenText } from "./useScreenText";
@@ -21,11 +22,6 @@ type Status = "waiting" | "ready" | "off";
 
 interface Scene {
   status: Status;
-  /** Whether the visitor has opened a window with the buttons. */
-  chosen: boolean;
-  /** The window last opened on the computer. */
-  current: WindowId;
-  open(id: WindowId): void;
   /** The screen on a project page's phone, and how to change it. */
   screen: number;
   show(screen: number): void;
@@ -33,9 +29,6 @@ interface Scene {
 
 const SceneContext = createContext<Scene>({
   status: "waiting",
-  chosen: false,
-  current: "me",
-  open() {},
   screen: 0,
   show() {},
 });
@@ -65,8 +58,6 @@ export default function SceneCanvas({
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage>(null);
   const [status, setStatus] = useState<Status>("waiting");
-  const [current, setCurrent] = useState<WindowId>("me");
-  const [chosen, setChosen] = useState(false);
   const [screen, setScreen] = useState(0);
 
   useEffect(() => {
@@ -82,7 +73,7 @@ export default function SceneCanvas({
         reduced: reducedMotion(),
         page: app ? { kind: "project", app } : { kind: "home" },
         signal,
-        onOpen: setCurrent,
+        onGo: go,
         onLost: () => setStatus("off"),
       });
     }
@@ -104,18 +95,13 @@ export default function SceneCanvas({
     };
   }, [app, text]);
 
-  const open = useCallback((id: WindowId) => {
-    setCurrent(id);
-    setChosen(true);
-    stage.current?.open(id);
-  }, []);
   const show = useCallback((next: number) => {
     setScreen(next);
     stage.current?.show(next);
   }, []);
   const scene = useMemo(
-    () => ({ status, chosen, current, open, screen, show }),
-    [status, chosen, current, open, screen, show],
+    () => ({ status, screen, show }),
+    [status, screen, show],
   );
 
   return (

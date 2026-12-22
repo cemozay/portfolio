@@ -12,6 +12,7 @@ import {
 import { appIds, type AppId } from "@/data/site";
 import { drawOutlines, OUTLINES } from "@/lib/outlines";
 import { reducedMotion, steps } from "@/lib/steps";
+import { scrollToWork } from "@/lib/go";
 import { appAt, progressFor, screenAt } from "@/lib/work";
 import ProjectWindow from "./ProjectWindow";
 import { useScene } from "./SceneCanvas";
@@ -119,8 +120,7 @@ export default function Work() {
   /** The hidden window can still be reached with the keyboard; bring it up. */
   function reveal(id: AppId) {
     if (!pinned || id === app) return;
-    const { top, length } = range();
-    scrollTo({ top: top + length * progressFor(id), behavior: "instant" });
+    scrollToWork(progressFor(id), "instant");
   }
 
   return (

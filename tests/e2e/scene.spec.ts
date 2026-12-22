@@ -26,18 +26,6 @@ for (const path of ["/en", "/tr", "/en/work/frames", "/tr/work/wappi"]) {
   });
 }
 
-test("the buttons open windows on the computer", async ({ page }) => {
-  await page.goto("/en");
-  await ready(page);
-  const resume = page.getByRole("button", { name: "Resume" });
-  await resume.click();
-  await expect(resume).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator('button[data-open="me"]')).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-});
-
 test("the 3D is only called ready once it has been drawn", async ({ page }) => {
   // On a computer that is slow to draw. The first frame also says which screen
   // the phone shows.
@@ -63,17 +51,22 @@ test("the 3D is only called ready once it has been drawn", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-drawn", "true");
 });
 
-test("clicking an icon on the computer opens it", async ({ page }) => {
-  // Reduced motion keeps the computer still, so the icon is where we expect it.
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/en");
-  await ready(page);
-  await page.mouse.click(1190, 300);
-  await expect(page.locator('button[data-open="frames"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-});
+/** Where the links are on the computer's screen, in a window of 1440 x 860. */
+const links = { frames: [942, 388], wappi: [1043, 394], about: [1148, 400] };
+
+for (const [name, [x, y]] of Object.entries(links))
+  test(`the ${name} link on the computer's screen leads down the page`, async ({
+    page,
+  }) => {
+    // Reduced motion keeps the computer still, so the link is where we expect it.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/en");
+    await ready(page);
+    await page.mouse.click(x, y);
+    const place = name === "about" ? "#about h2" : `#w-${name}`;
+    await expect(page.locator(place)).toBeInViewport();
+    await expect(page.locator(place)).toHaveCSS("opacity", "1");
+  });
 
 test("leaving before the 3D has loaded leaves nothing behind", async ({
   page,
@@ -147,26 +140,11 @@ test("once the 3D is lost, the pictured screen no longer takes the pointer", asy
     "data-scene",
     "off",
   );
-  // Where the Frames icon was on the computer's screen.
-  await page.mouse.move(1190, 300);
-  await page.mouse.move(1192, 302);
+  // Where the Frames link was on the computer's screen.
+  const [x, y] = links.frames;
+  await page.mouse.move(x, y);
+  await page.mouse.move(x + 2, y + 2);
   expect(await page.evaluate(() => document.body.style.cursor)).toBe("");
-  await page.mouse.click(1192, 302);
-  await expect(page.locator('button[data-open="frames"]')).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-});
-
-test("with the 3D on, a button's window is also given in words", async ({
-  page,
-}) => {
-  await page.goto("/en");
-  await ready(page);
-  await page.getByRole("button", { name: "Resume", exact: true }).click();
-  const words = page.getByRole("status");
-  await expect(words).toContainText("Electrical Engineering");
-  // Sighted visitors read it on the computer, so it isn't shown twice.
-  const box = await words.boundingBox();
-  expect((box?.width ?? 0) * (box?.height ?? 0)).toBeLessThanOrEqual(1);
+  await page.mouse.click(x, y);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
 });

@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { jobs, site, skills, spoken } from "@/data/site";
+import key from "./Key.module.css";
 import styles from "./About.module.css";
 import DottedPicture from "./DottedPicture";
 import PrintedRows from "./PrintedRows";
@@ -76,12 +77,7 @@ export default function About() {
             <div className={styles.contact}>
               <p>{contact("text")}</p>
               <div>
-                <a
-                  href={site.linkedin}
-                  rel="me"
-                  className={styles.main}
-                  data-blink
-                >
+                <a href={site.linkedin} rel="me" className={key.key} data-blink>
                   LinkedIn
                 </a>
                 <a href={site.github} rel="me">

@@ -9,26 +9,17 @@
   },
   "hero": {
     "text": "Full-stack geliştiriciyim. Mobil ve web uygulamalarını uçtan uca geliştiriyorum.",
-    "pick": "Bilgisayarda aç"
+    "work": "Projelerim",
+    "about": "Hakkımda"
   },
   "windows": {
     "me": "Ben",
     "frames": "Frames",
-    "wappi": "Wappi",
-    "resume": "CV"
+    "wappi": "Wappi"
   },
   "screen": {
     "me": ["Full-stack", "geliştirici"],
-    "frames": ["İzlediklerini kaydet, puanla,", "arkadaşlarınla paylaş."],
-    "wappi": ["Workcube’ün mobil uygulaması:", "depo ve insan kaynakları."],
-    "stores": "App Store ve Google Play",
-    "copying": ["Frames telefona", "kopyalanıyor"],
-    "ytu": "Yıldız Teknik Üni.",
-    "roles": {
-      "workcube": "Yazılım geliştirici",
-      "ytu": "Elektrik Mühendisliği",
-      "saintBenoit": "Fransız lisesi"
-    }
+    "copying": ["Frames telefona", "kopyalanıyor"]
   },
   "projects": {
     "soon": "Yakında",

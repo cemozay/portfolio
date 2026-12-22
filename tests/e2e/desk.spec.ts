@@ -18,29 +18,11 @@ const scrollTo = (page: Page, progress: number) =>
     window.scrollTo({ top: top + length * p, behavior: "instant" });
   }, progress);
 
-test("an app's button puts its disk in the computer, one at a time", async ({
-  page,
-}) => {
-  test.slow();
-  await page.goto("/en");
-  await ready(page);
-  const canvas = page.locator("[data-scene] > canvas");
-  const press = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
-  await press("Frames");
-  await expect(canvas).toHaveAttribute("data-disk", "frames", slow);
-  await press("Wappi");
-  await expect(canvas).toHaveAttribute("data-disk", "wappi", slow);
-  await press("Resume");
-  await expect(canvas).not.toHaveAttribute("data-disk", /./, slow);
-});
-
 test("scrolling to Work puts the Frames disk in, and back out", async ({
   page,
 }) => {
   await page.goto("/en");
   await ready(page);
-  await page.getByRole("button", { name: "Me", exact: true }).click();
   const canvas = page.locator("[data-scene] > canvas");
   await scrollTo(page, 0.1);
   await expect(canvas).toHaveAttribute("data-disk", "frames", slow);
@@ -97,19 +79,6 @@ test("with reduced motion no light runs along the cable", async ({ page }) => {
       /./,
     );
   }
-});
-
-test("with reduced motion a disk is simply in the computer", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/en");
-  await ready(page);
-  await page.getByRole("button", { name: "Wappi", exact: true }).click();
-  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
-    "data-disk",
-    "wappi",
-  );
 });
 
 test("a computer that can't keep up gets a less sharp picture", async ({

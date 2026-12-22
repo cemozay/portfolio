@@ -23,19 +23,12 @@ test("the pictures stand in for the 3D", async ({ page }) => {
   }
 });
 
-test("each button shows its window's words under the buttons", async ({
-  page,
-}) => {
-  const panel = page.getByRole("status");
-  for (const [button, words] of [
-    ["Frames", "Track what you watch, and see what your friends think of it."],
-    ["Wappi", "Workcube on your phone, for the warehouse and for HR."],
-    ["Resume", "Electrical Engineering"],
-    ["Me", "Full-stack developer"],
-  ]) {
-    await page.getByRole("button", { name: button, exact: true }).click();
-    await expect(panel).toContainText(words);
-  }
+test("the buttons lead down the page", async ({ page }) => {
+  await page.getByRole("link", { name: "See my work" }).click();
+  await expect(page.locator("#work h2")).toBeInViewport();
+  await page.goto("/en");
+  await page.getByRole("link", { name: "About me" }).click();
+  await expect(page.locator("#about h2")).toBeInViewport();
 });
 
 test("project pages show the phone's picture", async ({ page }) => {

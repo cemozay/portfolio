@@ -6,6 +6,7 @@ import {
   light,
   parts,
   plastic,
+  print,
   roundedShape,
   screenTexture,
   slab,
@@ -65,10 +66,7 @@ export const SLOT = new THREE.Vector3(0.95, 0.6, 1.53);
 export type Computer = ReturnType<typeof makeComputer>;
 
 /** A monitor on a flat case, standing at height 0. */
-export function makeComputer(
-  picture: HTMLCanvasElement,
-  logo: HTMLImageElement,
-) {
+export function makeComputer(picture: HTMLCanvasElement) {
   const group = new THREE.Group();
   const shell = plastic(colors.shell, 0.6);
   const shade = plastic(colors.shade, 0.68, { side: THREE.DoubleSide });
@@ -112,31 +110,22 @@ export function makeComputer(
   const tube = middle + 0.2;
   add(funnel([3, 2.32, 0.18], 0.995, [2.74, 2.06, 0.12], 0.76), shade, 0, tube);
   add(funnel([2.75, 2.07, 0.12], 0.765, [2.66, 1.98, 0.1], 0.7), dark, 0, tube);
-  // Chin: speaker, name plate, light
+  // Chin: speaker, light, and the maker's name
   for (let i = 0; i < 8; i++)
     add(box(0.045, 0.16, 0.04, 0.012, 1), dark, 0.66 + i * 0.09, 1.21, 0.99);
   add(box(0.1, 0.1, 0.05, 0.02), light(), 1.52, 1.21, 0.985);
-  // Name plate: dark, in a metal frame
-  const metal = plastic("#cfc6b4", 0.3, { metalness: 0.9 });
-  const [plateX, plateY] = [-1.17, 1.225];
-  add(box(0.96, 0.47, 0.05, 0.022, 4), metal, plateX, plateY, 0.99);
-  add(box(0.89, 0.4, 0.05, 0.015), dark, plateX, plateY, 0.997);
   join();
-  // The logo keeps its own colours, whatever the light.
-  const logoMap = new THREE.Texture(logo);
-  logoMap.colorSpace = THREE.SRGBColorSpace;
-  logoMap.anisotropy = 8;
-  logoMap.needsUpdate = true;
-  const plate = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.69, 0.31),
-    new THREE.MeshBasicMaterial({
-      map: logoMap,
-      transparent: true,
-      toneMapped: false,
-    }),
-  );
-  plate.position.set(plateX, plateY, 1.025);
-  group.add(plate);
+  const name = print(0.62, 0.248, [660, 264], (x) => {
+    ["#d92a08", "#ee5c0a", "#f59312"].forEach((color, i) => {
+      x.fillStyle = color;
+      x.fillRect(10, 62 + i * 50, 150, 38);
+    });
+    x.fillStyle = "#2a1d14";
+    x.font = '198px "Departure Mono"';
+    x.fillText("YCÖ", 190, 200);
+  });
+  name.position.set(-1.22, 1.215, 1.004);
+  group.add(name);
 
   // Picture tube
   const map = screenTexture(picture);

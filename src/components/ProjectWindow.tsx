@@ -3,6 +3,7 @@ import { projects, type AppId } from "@/data/site";
 import { Link } from "@/i18n/navigation";
 import { PhoneScreens } from "./PhoneScreens";
 import ProjectLinks from "./ProjectLinks";
+import key from "./Key.module.css";
 import styles from "./ProjectWindow.module.css";
 import Typed from "./Typed";
 import Window from "./Window";
@@ -34,7 +35,7 @@ export default function ProjectWindow({
       <div className={styles.links}>
         <Link
           href={`/work/${id}`}
-          className={styles.main}
+          className={key.key}
           data-blink
           aria-label={`${t("see")}: ${name}`}
         >

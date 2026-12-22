@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { animate } from "motion";
-import { projects, type AppId, type WindowId } from "@/data/site";
+import { projects, type AppId } from "@/data/site";
 import {
   appAt,
   copied,
@@ -13,14 +13,19 @@ import {
   screenAt,
   travel,
 } from "@/lib/work";
-import { makeArt } from "./art";
 import { makeCable } from "./cable";
 import { makeComputer } from "./computer";
 import { lerp, loadImage } from "./core";
 import { makeDesk, makeMouse } from "./desk";
 import { makeDisks } from "./disks";
 import { makeKeyboard } from "./keyboard";
-import { createOS, SCREEN_H, SCREEN_W, type ScreenText } from "./os";
+import {
+  createOS,
+  SCREEN_H,
+  SCREEN_W,
+  type Place,
+  type ScreenText,
+} from "./os";
 import { makePhone, makeStand, phonePicture } from "./phone";
 import { drawScreens } from "./standin";
 import { aim, between, lean, viewOf, type Frame, type View } from "./views";
@@ -32,7 +37,8 @@ export interface StageOptions {
   page: { kind: "home" } | { kind: "project"; app: AppId };
   /** Aborting takes everything down again. */
   signal: AbortSignal;
-  onOpen(id: WindowId): void;
+  /** The visitor pressed a link on the computer's screen. */
+  onGo(place: Place): void;
   onLost(): void;
 }
 
@@ -57,7 +63,7 @@ const clamp = (n: number, low: number, high: number) =>
 
 /** Resolves to null if there is no 3D, or if the visitor has already left. */
 export async function createStage(options: StageOptions) {
-  const { canvas, text, reduced, page, signal, onOpen, onLost } = options;
+  const { canvas, text, reduced, page, signal, onGo, onLost } = options;
   const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
   if (!context) return null;
 
@@ -70,10 +76,8 @@ export async function createStage(options: StageOptions) {
     if (!shots.length) return drawScreens(app);
     return (await Promise.all(shots.map(loadImage))).map(phonePicture);
   };
-  const [portrait, logo, badge, frames, wappi] = await Promise.all([
+  const [portrait, frames, wappi] = await Promise.all([
     home ? loadImage("/images/portrait.jpg") : null,
-    home ? loadImage("/images/frames-logo.png") : null,
-    home ? loadImage("/images/logo.webp") : null,
     screensOf("frames"),
     screensOf("wappi"),
     document.fonts.load('22px "Departure Mono"', "aÖ"),
@@ -162,10 +166,6 @@ export async function createStage(options: StageOptions) {
   await pause();
   if (gone()) return null;
 
-  /** The app whose disk the visitor has asked for. */
-  let wanted: AppId | null = null;
-  /** The app to open once its disk is in. */
-  let waiting: AppId | null = null;
   const typing = { key: null as string | null, left: 0 };
   function hold(letter: string | null, seconds = 0) {
     // The key says O: the dots of Ö are typed with the same finger.
@@ -175,25 +175,19 @@ export async function createStage(options: StageOptions) {
     typing.key = key;
     keyboard?.press(key);
   }
-  const isApp = (id: WindowId): id is AppId =>
-    id === "frames" || id === "wappi";
   const os =
-    portrait && logo && badge
-      ? createOS({
-          art: makeArt(portrait, logo, badge),
-          text,
-          desk: { fill: css("--desk"), dot: css("--desk-dot") },
-          reduced,
-          onOpen(id) {
-            wanted = isApp(id) ? id : null;
-            onOpen(id);
-          },
-          onType: (letter) => hold(letter, 0.05),
-        })
-      : null;
+    portrait &&
+    createOS({
+      portrait,
+      text,
+      desk: { fill: css("--desk"), dot: css("--desk-dot") },
+      reduced,
+      onGo,
+      onType: (letter) => hold(letter, 0.05),
+    });
   await pause();
   if (gone()) return null;
-  const computer = os && makeComputer(os.canvas, badge!);
+  const computer = os && makeComputer(os.canvas);
   await pause();
   if (gone()) return null;
   const keyboard = computer && makeKeyboard();
@@ -325,7 +319,8 @@ export async function createStage(options: StageOptions) {
     return [(x * bend + 0.5) * SCREEN_W, (0.5 - y * bend) * SCREEN_H];
   }
 
-  let touch: { x: number; y: number } | null = null;
+  /** Where the visitor pressed the screen, until they let go. */
+  let pressed: { x: number; y: number } | null = null;
   const listen = <K extends keyof WindowEventMap>(
     type: K,
     act: (e: WindowEventMap[K]) => void,
@@ -340,28 +335,22 @@ export async function createStage(options: StageOptions) {
     else os.leave();
   });
   listen("pointerdown", (e) => {
-    const spot = screenSpot(e);
-    if (!os || !spot) return;
-    // A finger may be starting to scroll, so it only counts once it lets go.
-    if (e.pointerType === "mouse") os.down(...spot);
-    else touch = { x: e.clientX, y: e.clientY };
+    const press = os && e.button === 0 && screenSpot(e);
+    pressed = press ? { x: e.clientX, y: e.clientY } : null;
   });
   listen("mousedown", (e) => {
     if (screenSpot(e)) e.preventDefault();
   });
+  // Like any link, it acts on letting go: a finger may be starting to scroll.
   listen("pointerup", (e) => {
-    if (os && touch) {
-      const moved = Math.hypot(e.clientX - touch.x, e.clientY - touch.y);
-      const spot = moved < 10 ? screenSpot(e) : null;
-      if (spot) os.down(...spot);
-      os.leave();
-    }
-    touch = null;
-    os?.up();
+    if (!pressed) return;
+    const moved = Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y);
+    const spot = moved < 10 ? screenSpot(e) : null;
+    pressed = null;
+    if (spot) os?.press(...spot);
   });
   listen("pointercancel", () => {
-    touch = null;
-    os?.up();
+    pressed = null;
   });
 
   // Whatever the visitor types, the computer's keyboard types too.
@@ -454,26 +443,18 @@ export async function createStage(options: StageOptions) {
     return moved(view, -past);
   }
 
-  function moveDisks(scroll: number, seconds: number) {
-    if (!disks || !os) return;
-    const amounts = { frames: 0, wappi: 0 };
+  function moveDisk(scroll: number, seconds: number) {
+    if (!disks) return;
+    let goal = 0;
     if (work && !reduced) {
       const approach = clamp(scroll / Math.max(1, work.start), 0, 1);
       const progress =
         (scroll - work.start) / Math.max(1, work.end - work.start);
-      if (approach > 0.05 && wanted === "wappi") wanted = waiting = null;
-      if (progress > 0.05) wanted = waiting = null;
-      amounts.frames = diskIn(approach, progress);
+      goal = diskIn(approach, progress);
     }
-    if (wanted) amounts[wanted] = 1;
-    if (disks.move(amounts, seconds, reduced))
-      renderer.shadowMap.needsUpdate = true;
-    if (disks.inside) canvas.dataset.disk = disks.inside;
+    if (disks.move(goal, seconds)) renderer.shadowMap.needsUpdate = true;
+    if (disks.inside) canvas.dataset.disk = "frames";
     else delete canvas.dataset.disk;
-    if (waiting && disks.inside === waiting) {
-      os.open(waiting);
-      waiting = null;
-    }
   }
 
   /** The computer copies Frames, and a light takes each app to the phone. */
@@ -483,7 +464,7 @@ export async function createStage(options: StageOptions) {
       ? (scroll - work.start) / Math.max(1, work.end - work.start)
       : 0;
     sent = lerp(sent ?? progress, progress, 1 - Math.exp(-seconds * 10));
-    const copying = disks.inside === "frames" && progress > 0.03;
+    const copying = disks.inside && progress > 0.03;
     os.copy(copying ? copied(sent) : null);
     const at = lightAlong(sent);
     cable.light(at);
@@ -563,7 +544,7 @@ export async function createStage(options: StageOptions) {
     blank = false;
     // In whole steps, so that shadows don't shimmer on the way.
     lightAt(clamp(Math.round(view.look.x), 0, PHONE_X));
-    moveDisks(scroll, seconds);
+    moveDisk(scroll, seconds);
     send(scroll, seconds);
     movePhone(scroll, seconds);
 
@@ -587,14 +568,6 @@ export async function createStage(options: StageOptions) {
   );
 
   return {
-    open(id: WindowId) {
-      wanted = isApp(id) ? id : null;
-      waiting = null;
-      os?.settle();
-      // An app's window opens once its disk is in.
-      if (isApp(id) && !reduced && scrollY < height) waiting = id;
-      else os?.open(id);
-    },
     /** Swipes a project page's phone to another of the app's screens. */
     show(screen: number) {
       asked = screen;

@@ -44,32 +44,15 @@ describe.each(Object.entries(files))("%s text", (_, text) => {
 
   // One letter is 14 px wide on the computer's 640 px screen.
   test("fits on the computer's screen", () => {
-    const { windows, screen } = text;
-    for (const label of Object.values(windows))
-      expect(label.length, label).toBeLessThanOrEqual(7);
+    const { windows, screen, nav } = text;
+    // The links at the bottom of its page, each with an arrow after the word.
+    for (const label of [windows.frames, windows.wappi, nav.about])
+      expect(label.length, label).toBeLessThanOrEqual(9);
+    // These letters are half as big again.
     for (const line of screen.me)
-      expect(line.length, line).toBeLessThanOrEqual(14);
-    // The copy window's letters are half as big again.
+      expect(line.length, line).toBeLessThanOrEqual(13);
     for (const line of screen.copying)
       expect(line.length, line).toBeLessThanOrEqual(22);
-    const wide = [
-      ...screen.frames,
-      ...screen.wappi,
-      screen.stores,
-      ...Object.values(screen.roles),
-      text.projects.soon,
-    ];
-    for (const line of wide) expect(line.length, line).toBeLessThanOrEqual(33);
-    const names = {
-      workcube: text.about.jobs.workcube.name,
-      ytu: screen.ytu,
-      saintBenoit: "Saint Benoît",
-    };
-    for (const { id, from, to } of jobs) {
-      if (id === "ieee") continue;
-      const row = `${names[id]} ${from}–${to ?? text.about.now}`;
-      expect(row.length, row).toBeLessThanOrEqual(32);
-    }
   });
 });
 

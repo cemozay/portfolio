@@ -119,19 +119,8 @@
   gap: 0.625rem 1.125rem;
 }
 
-.contact a {
+.contact a:not([class]) {
   padding: 0.5rem 0;
-}
-
-.contact .main {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 0.6875rem 0.9375rem;
-  text-decoration: none;
-}
-
-.contact .main:hover {
-  background: var(--hover);
 }
 
 /* Enough room to lay every window out side by side. */
