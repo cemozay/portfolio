@@ -45,8 +45,10 @@
     "wappi": {
       "short": "The mobile app for Workcube, an ERP system. It brings warehouse and HR tasks to your phone, in sync with the main system.",
       "screens": [
-        "Picking a shipment in the warehouse.",
-        "Checking in at work with a QR code."
+        "Receiving, moving and shipping stock.",
+        "Asking for leave, an advance or expenses.",
+        "The day’s events on the calendar.",
+        "Finding a colleague by name or position."
       ],
       "long": "Warehouse teams use it to pick shipments, and employees check in by scanning a QR code.",
       "role": ""

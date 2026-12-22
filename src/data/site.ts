@@ -43,13 +43,18 @@ export const projects: Record<AppId, Project> = {
     id: "wappi",
     live: true,
     tech: ["React Native"],
-    shots: [],
+    shots: [
+      "/images/wappi/warehouse.webp",
+      "/images/wappi/requests.webp",
+      "/images/wappi/calendar.webp",
+      "/images/wappi/directory.webp",
+    ],
     links: {
       appStore: "https://apps.apple.com/tr/app/workcube-wappi/id6757203317",
       googlePlay:
         "https://play.google.com/store/apps/details?id=com.ugilo.workcubewappi",
     },
-    standIns: ["screen", "role"],
+    standIns: ["role"],
   },
 };
 

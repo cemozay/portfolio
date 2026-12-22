@@ -60,7 +60,7 @@ test("every screen on the phone has its line in both languages", () => {
   for (const { id, shots } of Object.values(projects))
     for (const text of Object.values(files)) {
       const { screens } = text.projects[id];
-      expect(screens).toHaveLength(shots.length || drawnScreens[id].length);
+      expect(screens).toHaveLength(shots.length || drawnScreens.length);
       // Two lines at most in the project's window.
       for (const line of screens)
         expect(line.length, line).toBeLessThanOrEqual(60);

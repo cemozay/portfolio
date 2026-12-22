@@ -55,11 +55,15 @@
   padding: 0.5rem 0;
 }
 
+/* Over the desk, which stays behind the first screen. */
 .shots {
+  background: var(--page);
   display: flex;
   gap: 1.5rem;
   overflow-x: auto;
   padding: 2.5rem var(--pad);
+  position: relative;
+  z-index: 3;
 }
 
 .shots p {

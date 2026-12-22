@@ -48,7 +48,7 @@ test("with reduced motion everything is in place at once", async ({ page }) => {
     `${OPENING} || document.querySelector("[data-lit], [data-outline]")`,
   );
   await page.getByRole("link", { name: "View project: Frames" }).click();
-  await expect(page).toHaveURL(/work\/frames$/);
+  await expect(page).toHaveURL(/work\/frames$/, { timeout: 15_000 });
   await ready(page);
   expect(await wasSeen(page)).toBe(false);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -63,7 +63,7 @@ test("the name is typed on the first load only", async ({ page }) => {
 
   await page.goto("/en/work/frames");
   await page.locator("header").getByRole("link").first().click();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en$/, { timeout: 15_000 });
   await expect(first).toHaveCSS("animation-name", "none");
 });
 

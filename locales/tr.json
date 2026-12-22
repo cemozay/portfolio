@@ -44,7 +44,12 @@
     },
     "wappi": {
       "short": "Workcube ERP’nin mobil uygulaması. Depo ve insan kaynakları işlemlerini telefona taşıyor, ana sistemle eşzamanlı çalışıyor.",
-      "screens": ["Depoda sevkiyat hazırlama.", "İşe girişte QR kod okutma."],
+      "screens": [
+        "Depoda mal kabul, stok ve sevkiyat işlemleri.",
+        "İzin, avans ve harcama talepleri.",
+        "Günün etkinlikleri takvimde.",
+        "İsme veya göreve göre çalışan arama."
+      ],
       "long": "Depo ekipleri sevkiyatları uygulama üzerinden hazırlıyor, çalışanlar işe girişte QR kod okutuyor.",
       "role": ""
     }

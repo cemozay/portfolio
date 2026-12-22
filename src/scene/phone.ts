@@ -36,8 +36,10 @@ const fragmentShader = /* glsl */ `
     vec2 g = smoothstep(.42, .5, abs(fract(p) - .5));
     color *= 1. - .14 * max(g.x, g.y) * (1. - smoothstep(.3, .6, max(f.x, f.y)));
     float d = u.x * .7 + u.y - .95 - sheen;
-    color += vec3(.9, .95, 1.) * .10 * smoothstep(.16, .0, abs(d));
-    color += vec3(.9, .95, 1.) * .05 * smoothstep(.05, .0, abs(d - .3));
+    float shine = .10 * smoothstep(.16, .0, abs(d));
+    shine += .05 * smoothstep(.05, .0, abs(d - .3));
+    // Glass lightens what is dark, but hardly shows on a white screen.
+    color += vec3(.9, .95, 1.) * shine * (1. - color);
     // Asleep in its stand, the screen is dark but not quite black.
     gl_FragColor = vec4(mix(vec3(.045, .04, .04), color, on), 1.);
   }

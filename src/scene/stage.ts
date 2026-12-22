@@ -73,7 +73,7 @@ export async function createStage(options: StageOptions) {
   const screensOf = async (app: AppId) => {
     if (!home && page.app !== app) return [];
     const { shots } = projects[app];
-    if (!shots.length) return drawScreens(app);
+    if (!shots.length) return drawScreens();
     return (await Promise.all(shots.map(loadImage))).map(phonePicture);
   };
   const [portrait, frames, wappi] = await Promise.all([

@@ -1,10 +1,9 @@
-import type { AppId } from "@/data/site";
 import { draw2d, makeCanvas } from "./core";
 import { SHOT } from "./phone";
 
-// Drawings in place of the apps' screens, NOT the real apps. They show until an
-// app has `shots` in site.ts. Drawn on 360 by 530, the shape of the phone's
-// screen, and in the order of the lines in locales/*.json (projects.*.screens).
+// Drawings in place of Frames' screens, NOT the real app. They show until it has
+// `shots` in site.ts. Drawn on 360 by 530, the shape of the phone's screen, and
+// in the order of the lines in locales/*.json (projects.frames.screens).
 
 type Draw = ReturnType<typeof tools>;
 
@@ -142,70 +141,10 @@ const framesLists = (draw: Draw) => {
   finish();
 };
 
-const PALE = "#eef4f3";
-const GREEN = "#0e6e6a";
-const INK = "#12211f";
+export const drawnScreens = [framesHome, framesRate, framesDiary, framesLists];
 
-const wappiShipment = ({ box }: Draw) => {
-  box(PALE, 0, 0, 360, 530);
-  box(GREEN, 0, 0, 360, 62);
-  box("#ffffff", 20, 24, 120, 14, 7);
-  box(INK, 18, 80, 324, 168, 14);
-  box("#ffffff", 84, 114, 192, 92);
-  let bar = 96;
-  for (const w of [
-    3, 2, 5, 2, 3, 7, 2, 3, 5, 2, 2, 5, 3, 2, 7, 2, 3, 2, 5, 2,
-  ]) {
-    box("#111111", bar, 124, w, 72);
-    bar += w + 5.2;
-  }
-  box("#ff4d3d", 54, 158, 252, 4);
-  [1, 0.6, 0].forEach((done, i) => {
-    const y = 264 + i * 86;
-    box("#ffffff", 18, y, 324, 74, 12);
-    box(INK, 34, y + 20, 120 - i * 14, 11, 5);
-    box("#9aaba7", 284, y + 20, 42, 11, 5);
-    box("#d6e4e1", 34, y + 48, 292, 9, 4);
-    if (done) box("#0e8f86", 34, y + 48, 292 * done, 9, 4);
-  });
-};
-
-const wappiCheckIn = ({ box }: Draw) => {
-  box(PALE, 0, 0, 360, 530);
-  box(GREEN, 0, 0, 360, 62);
-  box("#ffffff", 20, 24, 90, 14, 7);
-  box("#ffffff", 40, 88, 280, 280, 18);
-  // Not a working code: the corners are real, the rest is made up.
-  const size = 11;
-  const cell = (color: string, a: number, b: number, n = 1) =>
-    box(color, 64 + a * size, 112 + b * size, n * size, n * size);
-  for (let i = 0; i < 21 * 21; i++) {
-    const [a, b] = [i % 21, Math.floor(i / 21)];
-    const corner = (a < 8 || a > 12) && b < 8;
-    if (!corner && !(a < 8 && b > 12) && (a * 7 + b * 13 + a * b) % 5 < 2)
-      cell(INK, a, b);
-  }
-  for (const [a, b] of [
-    [0, 0],
-    [14, 0],
-    [0, 14],
-  ]) {
-    cell(INK, a, b, 7);
-    cell("#ffffff", a + 1, b + 1, 5);
-    cell(INK, a + 2, b + 2, 3);
-  }
-  box("#9aaba7", 100, 392, 160, 11, 5);
-  box("#0e8f86", 40, 434, 280, 58, 14);
-  box("#ffffff", 128, 457, 104, 13, 6);
-};
-
-export const drawnScreens: Record<AppId, ((draw: Draw) => void)[]> = {
-  frames: [framesHome, framesRate, framesDiary, framesLists],
-  wappi: [wappiShipment, wappiCheckIn],
-};
-
-export const drawScreens = (app: AppId) =>
-  drawnScreens[app].map((draw) => {
+export const drawScreens = () =>
+  drawnScreens.map((draw) => {
     const canvas = makeCanvas(SHOT.width, SHOT.height);
     const x = draw2d(canvas);
     x.scale(SHOT.width / 360, SHOT.width / 360);

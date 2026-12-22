@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 
 const text = {
   en: { frames: "A social app for film", wappi: "The mobile app for Workcube" },
@@ -56,4 +57,63 @@ test("switching language stays on the project", async ({ page }) => {
   await page.goto("/en/work/wappi");
   await page.getByRole("link", { name: "Türkçe" }).click();
   await expect(page).toHaveURL(/\/tr\/work\/wappi$/);
+});
+
+test("the 3D desk doesn't cover the row of screenshots", async ({ page }) => {
+  await page.goto("/en/work/wappi");
+  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-ready",
+    "true",
+    { timeout: 15_000 },
+  );
+  const shot = page.locator("main ul img").first();
+  await shot.evaluate((image) =>
+    image.scrollIntoView({ behavior: "instant", block: "center" }),
+  );
+  // A picture's top left corner is white, and the desk is dark.
+  await expect
+    .poll(
+      async () => {
+        const { x, y } = (await shot.boundingBox())!;
+        const clip = { x: x + 8, y: y + 8, width: 12, height: 12 };
+        const { channels } = await sharp(
+          await page.screenshot({ clip }),
+        ).stats();
+        return Math.min(...channels.slice(0, 3).map(({ mean }) => mean));
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(245);
+});
+
+test("a new page opens at its top, and Back returns to the same place", async ({
+  page,
+}) => {
+  test.slow();
+  const slow = { timeout: 15_000 };
+  const canvas = page.locator("[data-scene] > canvas");
+  const scrolled = () => page.evaluate(() => Math.round(scrollY));
+  await page.goto("/en");
+  await expect(canvas).toHaveAttribute("data-ready", "true", slow);
+  await page.evaluate(() => {
+    const work = document.querySelector<HTMLElement>("#work")!;
+    const length = work.offsetHeight - innerHeight;
+    scrollTo({ top: work.offsetTop + length * 0.75, behavior: "instant" });
+  });
+  await expect(page.locator("#w-wappi")).toHaveCSS("opacity", "1", slow);
+  const before = await scrolled();
+  await page.getByRole("link", { name: "View project: Wappi" }).click();
+  await expect(page).toHaveURL(/wappi$/, slow);
+  await expect.poll(scrolled, slow).toBe(0);
+
+  const next = page.getByRole("link", { name: "Next: Frames" });
+  await next.scrollIntoViewIfNeeded();
+  await next.click();
+  await expect(page).toHaveURL(/frames$/, slow);
+  await expect.poll(scrolled, slow).toBe(0);
+
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en$/, slow);
+  await expect.poll(scrolled, slow).toBeGreaterThan(before - 50);
 });

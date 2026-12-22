@@ -50,8 +50,8 @@ export default function ProjectPage({ id }: { id: AppId }) {
               <Image
                 src={src}
                 alt=""
-                width={540}
-                height={1170}
+                width={640}
+                height={942}
                 sizes="(max-width: 760px) 60vw, 300px"
               />
               <p>{lines[i]}</p>
