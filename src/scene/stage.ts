@@ -36,6 +36,8 @@ const TURNED = -0.24;
 
 /** Slower than this many seconds a frame, movement stops looking smooth. */
 const SLOW_FRAME = 0.04;
+/** Longer than this, the browser is holding back a page that isn't in view. */
+const HELD_BACK = 0.7;
 const LEAST_SHARP = 0.6;
 
 /** Lets the browser answer the visitor between the slow steps of building. */
@@ -467,6 +469,7 @@ export async function createStage(options: StageOptions) {
   let late = 0;
   /** Draws fewer pixels if this computer can't keep up. */
   function keepUp(seconds: number) {
+    if (seconds > HELD_BACK) return;
     late = seconds > SLOW_FRAME ? late + seconds : Math.max(0, late - seconds);
     if (late < 2 || sharpness <= LEAST_SHARP) return;
     late = 0;
@@ -475,10 +478,11 @@ export async function createStage(options: StageOptions) {
   }
 
   function frame(now: number) {
-    const seconds = Math.min((now - last) / 1000 || 0, 0.25);
+    const since = (now - last) / 1000 || 0;
+    const seconds = Math.min(since, 0.25);
     last = now;
     time += seconds;
-    keepUp(seconds);
+    keepUp(since);
     const scroll = scrollY;
     const pace = reduced ? 0 : clamp((scroll - lastScroll) / 60, -1, 1);
     speed = lerp(speed, pace, 0.12);

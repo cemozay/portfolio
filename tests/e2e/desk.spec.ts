@@ -68,3 +68,19 @@ test("a computer that can't keep up gets a less sharp picture", async ({
   await expect.poll(sharpness, { timeout: 40_000 }).toBeLessThan(0.8);
   expect(await sharpness()).toBeGreaterThan(0.5);
 });
+
+test("a page the browser holds back stays sharp", async ({ page }) => {
+  test.slow();
+  // A window behind others is only drawn about once a second.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (act) =>
+      window.setTimeout(() => act(performance.now()), 1000);
+  });
+  await page.goto("/en");
+  await ready(page);
+  await page.waitForTimeout(12_000);
+  const sharpness = await page
+    .locator("canvas")
+    .evaluate((c: HTMLCanvasElement) => c.width / c.clientWidth);
+  expect(sharpness).toBe(1);
+});
