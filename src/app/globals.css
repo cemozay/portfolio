@@ -1,11 +1,11 @@
 :root {
-  /* The logo's cream, red, orange and amber on petrol, its opposite. */
-  --page: #08282b;
-  --glow: #11474a;
+  /* The logo's cream, red, orange and amber on dark brown. */
+  --page: #1f0f0a;
+  --glow: #4a1c0c;
   --text: #fdf0d5;
   --heading: #fdf0d5;
   --accent: #ff9507;
-  --line: #3f7a7a;
+  --line: #985228;
   --ink: #1c1210;
   --paper: #fdf6e6;
   --muted: #645a4c;
@@ -13,8 +13,8 @@
   --red: #ff2a04;
   --orange: #ff6207;
   /* The computer's desktop, on its screen and behind About. */
-  --desk: #2d8f88;
-  --desk-dot: #27837c;
+  --desk: #e4551b;
+  --desk-dot: #d84b13;
   --pixel: "Departure Mono", monospace;
   --reading: "IBM Plex Sans", sans-serif;
   --pad: max(clamp(20px, 4.5vw, 4.5rem), (100vw - 112rem) / 2);
