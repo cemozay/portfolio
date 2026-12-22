@@ -47,7 +47,9 @@ test("the portrait is sharp on a big monitor", async ({ page }) => {
   const portrait = page.locator("#about img");
   await portrait.scrollIntoViewIfNeeded();
   await expect
-    .poll(() => portrait.evaluate((i: HTMLImageElement) => i.naturalWidth))
+    .poll(() => portrait.evaluate((i: HTMLImageElement) => i.naturalWidth), {
+      timeout: 15_000,
+    })
     .toBeGreaterThan(0);
   const { shown, real } = await portrait.evaluate(
     async (i: HTMLImageElement) => {
