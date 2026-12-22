@@ -12,8 +12,8 @@ import {
 import { appIds, type AppId } from "@/data/site";
 import { drawOutlines, OUTLINES } from "@/lib/outlines";
 import { reducedMotion, steps } from "@/lib/steps";
-import { scrollToWork } from "@/lib/go";
-import { appAt, progressFor, screenAt } from "@/lib/work";
+import { appNow, scrollToWork } from "@/lib/go";
+import { progressFor, screenAt } from "@/lib/work";
 import ProjectWindow from "./ProjectWindow";
 import { useScene } from "./SceneCanvas";
 import Still from "./Still";
@@ -36,7 +36,7 @@ const useTall = () =>
 
 /**
  * The two projects. Pinned, the section stays in view while the visitor scrolls
- * and the phone turns from one app to the other. Without JavaScript, 3D or room,
+ * and the computer copies one app after the other to the phone. Without JavaScript, 3D or room,
  * it is a plain list.
  */
 export default function Work() {
@@ -70,7 +70,7 @@ export default function Work() {
       if (!section.current) return;
       const { top, length } = range();
       const progress = (scrollY - top) / length;
-      const next = appAt(progress);
+      const next = appNow(progress);
       const { length: count } = projects.raw(`${next}.screens`);
       setApp(next);
       setScreen(screenAt(next, progress, count));
@@ -120,7 +120,7 @@ export default function Work() {
   /** The hidden window can still be reached with the keyboard; bring it up. */
   function reveal(id: AppId) {
     if (!pinned || id === app) return;
-    scrollToWork(progressFor(id), "instant");
+    scrollToWork(progressFor(id));
   }
 
   return (
@@ -129,6 +129,7 @@ export default function Work() {
       ref={section}
       className={styles.work}
       data-pinned={pinned || undefined}
+      tabIndex={-1}
     >
       <div ref={inner} className={styles.inner} data-backdrop>
         <h2>

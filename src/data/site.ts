@@ -30,14 +30,19 @@ export const projects: Record<AppId, Project> = {
     id: "frames",
     live: false,
     tech: ["React Native", "Expo", "Next.js", "TypeScript", "Firebase"],
-    shots: [],
+    shots: [
+      "/images/frames/friends.webp",
+      "/images/frames/review.webp",
+      "/images/frames/diary.webp",
+      "/images/frames/lists.webp",
+    ],
     links: {
       appStore: "https://apps.apple.com/app/id6793526147",
       googlePlay:
         "https://play.google.com/store/apps/details?id=com.frames.social",
       web: "https://frames.is",
     },
-    standIns: ["screen", "role"],
+    standIns: ["role"],
   },
   wappi: {
     id: "wappi",

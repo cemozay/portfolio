@@ -3,6 +3,7 @@ import { site } from "@/data/site";
 import { Link } from "@/i18n/navigation";
 import key from "./Key.module.css";
 import Still from "./Still";
+import WorkLink from "./WorkLink";
 import styles from "./Hero.module.css";
 
 export default function Hero() {
@@ -25,13 +26,7 @@ export default function Hero() {
         </h1>
         <p>{t("text")}</p>
         <div className={styles.buttons}>
-          <Link
-            href={{ pathname: "/", hash: "work" }}
-            className={key.key}
-            data-blink
-          >
-            {t("work")}
-          </Link>
+          <WorkLink className={key.key}>{t("work")}</WorkLink>
           <Link
             href={{ pathname: "/", hash: "about" }}
             className={`${key.key} ${key.light}`}

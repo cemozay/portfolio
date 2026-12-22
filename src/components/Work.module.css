@@ -1,3 +1,8 @@
+/* Gets focus only when "See my work" is pressed; that needs no outline. */
+.work:focus {
+  outline: none;
+}
+
 /* A plain list, unless pinned (below). */
 .inner {
   background: radial-gradient(
@@ -43,7 +48,8 @@
 
 /* Pinned: one project at a time, while the section scrolls past. */
 .work[data-pinned] {
-  height: 600vh;
+  /* One screen more than LENGTH in work.ts. */
+  height: 850vh;
 }
 
 .work[data-pinned] .inner {

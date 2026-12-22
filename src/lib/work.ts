@@ -4,54 +4,88 @@ import type { AppId } from "@/data/site";
 // app shows and where the camera is. The page and the 3D scene both use these,
 // so they always agree.
 //
-// The story: the Frames disk goes in, the computer copies the app, a light takes
-// it along the cable with the camera beside it, and the phone wakes up. Later a
-// second light brings Wappi.
+// Each app has a chapter with the same story: its disk goes in, the computer
+// copies the app, a light takes it along the cable with the camera beside it,
+// and the phone wakes up and shows its screens. In between, the phone goes back
+// to its stand, the camera to the computer, and the first disk comes out.
 
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
-const smooth = (n: number) => {
+export const smooth = (n: number) => {
   const k = clamp(n);
   return k * k * (3 - 2 * k);
 };
 
-/** Where the light with Wappi arrives. */
-const WAPPI = 0.64;
+// Times are in screens scrolled. Work.module.css makes the section one longer.
+const LENGTH = 7.5;
+/** When each chapter begins. */
+const BEGINS: Record<AppId, number> = { frames: 0, wappi: 3.97 };
+/** The way back from Frames, before Wappi's chapter begins. */
+const BACK = 0.77;
+/** From when to when a chapter shows the app's screens. */
+const [SCREENS, END] = [1.7, 3.2];
 
+/** The app whose chapter it is, with the way back to it. */
 export const appAt = (progress: number): AppId =>
-  progress < WAPPI ? "frames" : "wappi";
+  progress * LENGTH < BEGINS.wappi - BACK ? "frames" : "wappi";
+
+/** Screens scrolled since that chapter began; less than 0 on the way back. */
+const since = (progress: number) => progress * LENGTH - BEGINS[appAt(progress)];
 
 /** Which of an app's screens the phone shows. Each has an equal part of the
- * scroll, from the phone waking up until the next app or the end. */
+ * scroll, from the phone waking up until its chapter ends. */
 export function screenAt(app: AppId, progress: number, count: number) {
-  const [from, to] = app === "frames" ? [0.34, WAPPI] : [WAPPI, 0.93];
-  const part = clamp((progress - from) / (to - from));
+  const at = progress * LENGTH - BEGINS[app];
+  const part = clamp((at - SCREENS) / (END - SCREENS));
   return Math.min(count - 1, Math.floor(part * count));
 }
 
-export const progressFor = (app: AppId) => (app === "frames" ? 0.37 : 0.7);
+/** Where the phone shows an app's first screen. */
+export const progressFor = (app: AppId) =>
+  (BEGINS[app] + SCREENS + 0.15) / LENGTH;
 
-/** The camera's way from the disk drive (0) to the phone (1). */
-export const travel = (progress: number) => smooth((progress - 0.145) / 0.13);
+/** Where an app's disk starts to go in, with the camera at the computer. */
+export const storyStart = (app: AppId) =>
+  app === "frames" ? 0 : (BEGINS[app] - 0.27) / LENGTH;
 
-/** The Frames disk: 0 on the desk, 1 in the drive. `approach` is how far the
+/** Between the disk drive (0) and the phone (1), where the camera is. */
+export function travel(progress: number) {
+  const at = since(progress);
+  return progress > 0 && at < 0
+    ? 1 - smooth((at + 0.72) / 0.45)
+    : smooth((at - 0.73) / 0.65);
+}
+
+/** An app's disk: 0 on the desk, 1 in the drive. `approach` is how far the
  * visitor has scrolled towards the section. */
-export const diskIn = (approach: number, progress: number) =>
-  0.7 * clamp(approach) + 0.3 * clamp(progress / 0.035);
+export function diskIn(app: AppId, approach: number, progress: number) {
+  const at = since(progress);
+  const now = appAt(progress);
+  if (app !== now) return app === "frames" ? 1 - clamp((at + 0.6) / 0.3) : 0;
+  return app === "frames"
+    ? 0.7 * clamp(approach) + 0.3 * clamp(at / 0.18)
+    : clamp((at + 0.27) / 0.45);
+}
 
-/** How much of Frames the computer has copied. */
-export const copied = (progress: number) => clamp((progress - 0.035) / 0.11);
+/** How much of the chapter's app the computer has copied. */
+export const copied = (progress: number) =>
+  clamp((since(progress) - 0.18) / 0.55);
 
 /** Where the light is on the cable, from the computer (0) to the phone (1), or
  * null while there is none. */
 export function lightAlong(progress: number) {
-  const k =
-    progress < 0.4
-      ? (progress - 0.145) / 0.13
-      : (progress - (WAPPI - 0.09)) / 0.09;
+  const k = (since(progress) - 0.73) / 0.65;
   return k > 0 && k < 1 ? k : null;
 }
 
-/** The phone: 0 in its stand, 1 held up. It goes back at the end. */
-export const lift = (progress: number) =>
-  smooth((progress - 0.27) / 0.07) - smooth((progress - 0.93) / 0.07);
+/** The app on the phone. It changes with the light, while the phone sleeps. */
+export const onPhone = (progress: number): AppId =>
+  appAt(progress) === "wappi" && since(progress) > 1 ? "wappi" : "frames";
+
+/** The phone: 0 in its stand, 1 held up. It goes back after each app. */
+export function lift(progress: number) {
+  const at = since(progress);
+  if (progress > 0 && at < 0) return 1 - smooth((at + BACK) / 0.2);
+  const last = appAt(progress) === "wappi" ? smooth((at - END) / 0.33) : 0;
+  return smooth((at - 1.35) / 0.35) - last;
+}

@@ -51,10 +51,10 @@ test("the phone shows one whole screen at a time, each with its line", async ({
   const canvas = page.locator("[data-scene] > canvas");
   const lines = page.locator("#w-frames li");
   for (const [progress, at] of [
-    [0.36, 0],
-    [0.45, 1],
-    [0.52, 2],
-    [0.6, 3],
+    [0.25, 0],
+    [0.3, 1],
+    [0.35, 2],
+    [0.4, 3],
   ]) {
     await scrollTo(page, progress);
     await expect(canvas).toHaveAttribute("data-screen", String(at));

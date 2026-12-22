@@ -36,8 +36,8 @@ export interface ScreenText {
   titles: Record<AppId, string>;
   about: string;
   me: string[];
-  /** Shown while Frames is copied to the phone. */
-  copying: string[];
+  /** Shown while an app is copied to the phone. */
+  copying(app: AppId): string[];
 }
 
 const links = (["frames", "wappi", "about"] as const).map((place, i) => ({
@@ -79,6 +79,7 @@ export function createOS(options: {
   let starting: number | null = null;
   /** How many blocks the copy window's bar has, or null if it isn't open. */
   let copying: number | null = null;
+  let copied: AppId = "frames";
   /** How much of the name has been typed; it can't be typed twice. */
   let typed = Infinity;
 
@@ -171,9 +172,9 @@ export function createOS(options: {
     rect(INK, a + 6, b + 6, w, h);
     framed(a, b, w, h, 3);
     // Big enough to read on a phone.
-    text.copying.forEach((line, i) =>
-      write(line, a + 30, b + 52 + i * 40, { size: 33 }),
-    );
+    text
+      .copying(copied)
+      .forEach((line, i) => write(line, a + 30, b + 52 + i * 40, { size: 33 }));
     framed(a + 30, b + 124, w - 60, 44, 3);
     const step = (w - 72) / COPY_BLOCKS;
     for (let i = 0; i < copying; i++)
@@ -285,11 +286,12 @@ export function createOS(options: {
       if (link) onGo(link.place);
     },
     /** Shows how much of an app is copied, from 0 to 1, or null for nothing. */
-    copy(amount: number | null) {
+    copy(app: AppId, amount: number | null) {
       const blocks =
         amount === null ? null : Math.floor(amount * COPY_BLOCKS + 0.001);
-      if (blocks === copying) return;
+      if (blocks === copying && app === copied) return;
       copying = blocks;
+      copied = app;
       // The visitor is past the start-up.
       starting = null;
       typed = Infinity;

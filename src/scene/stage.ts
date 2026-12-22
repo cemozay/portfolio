@@ -3,14 +3,17 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { animate } from "motion";
-import { projects, type AppId } from "@/data/site";
+import { appIds, projects, type AppId } from "@/data/site";
+import { appNow } from "@/lib/go";
 import {
   appAt,
   copied,
   diskIn,
   lift,
   lightAlong,
+  onPhone,
   screenAt,
+  storyStart,
   travel,
 } from "@/lib/work";
 import { makeCable } from "./cable";
@@ -27,7 +30,6 @@ import {
   type ScreenText,
 } from "./os";
 import { makePhone, makeStand, phonePicture } from "./phone";
-import { drawScreens } from "./standin";
 import { aim, between, lean, viewOf, type Frame, type View } from "./views";
 
 export interface StageOptions {
@@ -73,7 +75,6 @@ export async function createStage(options: StageOptions) {
   const screensOf = async (app: AppId) => {
     if (!home && page.app !== app) return [];
     const { shots } = projects[app];
-    if (!shots.length) return drawScreens();
     return (await Promise.all(shots.map(loadImage))).map(phonePicture);
   };
   const [portrait, frames, wappi] = await Promise.all([
@@ -127,12 +128,10 @@ export async function createStage(options: StageOptions) {
     renderer.shadowMap.needsUpdate = true;
   }
   lightAt(home ? 0 : PHONE_X);
-  let turning: { stop(): void } | null = null;
   let sizes: ResizeObserver | null = null;
 
   function dispose() {
     renderer.setAnimationLoop(null);
-    turning?.stop();
     sizes?.disconnect();
     document.body.style.cursor = "";
     scene.traverse((object) => {
@@ -358,36 +357,8 @@ export async function createStage(options: StageOptions) {
     if (!reduced && e.key.length === 1 && scrollY < height) hold(e.key, 0.12);
   });
 
-  // The phone turns once around for each change of app. The picture changes
-  // while its back is showing.
   let app: AppId = home ? "frames" : page.app;
-  let shown = app;
-  let turn = 0;
-  let goal = 0;
-  canvas.dataset.app = shown;
-  function show(next: AppId) {
-    shown = next;
-    at = -1;
-    canvas.dataset.app = next;
-  }
-  function setApp(next: AppId) {
-    if (next === app) return;
-    app = next;
-    if (reduced) return show(next);
-    const from = turn;
-    goal += (next === "wappi" ? 1 : -1) * Math.PI * 2;
-    const to = goal;
-    turning?.stop();
-    turning = animate(0, 1, {
-      type: "spring",
-      duration: 1.25,
-      bounce: 0.22,
-      onUpdate(k) {
-        turn = from + (to - from) * k;
-        if (k > 0.3 && shown !== app) show(app);
-      },
-    });
-  }
+  canvas.dataset.app = app;
 
   let switchedOn = reduced ? 1 : 0;
   if (!reduced && computer)
@@ -445,27 +416,32 @@ export async function createStage(options: StageOptions) {
 
   function moveDisk(scroll: number, seconds: number) {
     if (!disks) return;
-    let goal = 0;
+    let approach = 0;
+    let progress = 0;
     if (work && !reduced) {
-      const approach = clamp(scroll / Math.max(1, work.start), 0, 1);
-      const progress =
-        (scroll - work.start) / Math.max(1, work.end - work.start);
-      goal = diskIn(approach, progress);
+      progress = (scroll - work.start) / Math.max(1, work.end - work.start);
+      // On the way to Wappi's story, the Frames disk stays where it is.
+      if (appNow(progress) === appAt(progress))
+        approach = clamp(scroll / Math.max(1, work.start), 0, 1);
     }
-    if (disks.move(goal, seconds)) renderer.shadowMap.needsUpdate = true;
-    if (disks.inside) canvas.dataset.disk = "frames";
+    for (const id of appIds)
+      if (disks.move(id, diskIn(id, approach, progress), seconds))
+        renderer.shadowMap.needsUpdate = true;
+    if (disks.inside) canvas.dataset.disk = disks.inside;
     else delete canvas.dataset.disk;
   }
 
-  /** The computer copies Frames, and a light takes each app to the phone. */
+  /** The computer copies an app, and a light takes it to the phone. */
   function send(scroll: number, seconds: number) {
     if (!os || !disks || reduced) return;
     const progress = work
       ? (scroll - work.start) / Math.max(1, work.end - work.start)
       : 0;
     sent = lerp(sent ?? progress, progress, 1 - Math.exp(-seconds * 10));
-    const copying = disks.inside && progress > 0.03;
-    os.copy(copying ? copied(sent) : null);
+    // The window opens once the right disk is in, and not on the way back.
+    const chapter = appAt(progress);
+    const copying = disks.inside === chapter && progress > storyStart(chapter);
+    os.copy(chapter, copying && progress > 0.02 ? copied(sent) : null);
     const at = lightAlong(sent);
     cable.light(at);
     if (at === null) delete canvas.dataset.light;
@@ -478,18 +454,23 @@ export async function createStage(options: StageOptions) {
     if (work) {
       const progress =
         (scroll - work.start) / Math.max(1, work.end - work.start);
-      setApp(appAt(progress));
-      screen = screenAt(shown, progress, screens[shown].length);
+      const next = reduced ? appAt(progress) : onPhone(progress);
+      if (next !== app) {
+        app = next;
+        canvas.dataset.app = app;
+        at = -1;
+      }
+      screen = screenAt(app, progress, screens[app].length);
       if (!reduced) up = lift(progress);
     }
     held = reduced ? up : lerp(held ?? up, up, 1 - Math.exp(-seconds * 7));
     // It swipes to another screen, but another app's is simply there.
     if (at < 0 || reduced || Math.abs(screen - at) < 0.003) at = screen;
     else at = lerp(at, screen, 1 - Math.exp(-seconds * 13));
-    phone.draw(shown, at);
+    phone.draw(app, at);
     canvas.dataset.screen = String(screen);
     phone.uniforms.on.value = clamp(held * 1.6 - 0.3, 0, 1);
-    phone.uniforms.sheen.value = pointer.smoothX * 0.35 + Math.sin(turn) * 0.6;
+    phone.uniforms.sheen.value = pointer.smoothX * 0.35;
     const float = reduced ? 0 : Math.sin(time * 1.1) * 0.03 * held;
     const { position, rotation } = phone.group;
     position.set(
@@ -499,7 +480,7 @@ export async function createStage(options: StageOptions) {
     );
     rotation.set(
       lerp(-0.26, 0.02 + pointer.smoothY * 0.1 - speed * 0.12, held),
-      lerp(-0.3, -0.34 + pointer.smoothX * 0.2, held) + turn,
+      lerp(-0.3, -0.34 + pointer.smoothX * 0.2, held),
       (0.05 + speed * 0.05) * held,
     );
     // Its shadow follows, but not for movements too small to see.

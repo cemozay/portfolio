@@ -22,7 +22,7 @@ const text: ScreenText = {
   titles: { frames: "Frames", wappi: "Wappi" },
   about: "À propos",
   me: ["a", "b", "c"],
-  copying: ["Copie de Frames", "vers le téléphone"],
+  copying: (app) => [`Copie de ${app}`, "vers le téléphone"],
 };
 
 let gone: string[];
@@ -111,14 +111,17 @@ test("with reduced motion the name is there at once", () => {
 
 test("copying ends the start-up and is redrawn only when its bar grows", () => {
   const os = start(false);
-  os.copy(0);
+  os.copy("frames", 0);
   expect(os.draw(0)).toBe(true);
-  expect(words).toContain("Copie de Frames");
+  expect(words).toContain("Copie de frames");
   expect(os.draw(0)).toBe(false);
-  os.copy(0.001);
+  os.copy("frames", 0.001);
   expect(os.draw(0)).toBe(false);
-  os.copy(0.5);
+  os.copy("frames", 0.5);
   expect(os.draw(0)).toBe(true);
-  os.copy(null);
+  os.copy("wappi", 0.5);
+  expect(os.draw(0)).toBe(true);
+  expect(words).toContain("Copie de wappi");
+  os.copy("wappi", null);
   expect(os.draw(0)).toBe(true);
 });

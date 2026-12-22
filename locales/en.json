@@ -19,7 +19,7 @@
   },
   "screen": {
     "me": ["Full-stack", "developer"],
-    "copying": ["Copying Frames", "to phone"]
+    "copying": ["Copying {app}", "to phone"]
   },
   "projects": {
     "soon": "Coming soon",

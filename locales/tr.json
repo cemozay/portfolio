@@ -19,7 +19,7 @@
   },
   "screen": {
     "me": ["Full-stack", "geliştirici"],
-    "copying": ["Frames telefona", "kopyalanıyor"]
+    "copying": ["{app} telefona", "kopyalanıyor"]
   },
   "projects": {
     "soon": "Yakında",

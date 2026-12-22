@@ -52,22 +52,24 @@ export function makeDisks(
   }
   disks.forEach(put);
 
-  // Only Frames is copied while the visitor watches, so only its disk moves.
-  const frames = disks.find(({ app }) => app === "frames")!;
-
   return {
     group,
-    /** Whether the Frames disk is all the way in. */
+    /** The app whose disk is all the way in, if any. */
     get inside() {
-      return frames.way > 0.97;
+      return disks.find(({ way }) => way > 0.97)?.app ?? null;
     },
-    /** Moves the Frames disk towards how far in it should be, from 0 to 1.
-     * Says whether it moved. */
-    move(goal: number, seconds: number) {
-      if (Math.abs(goal - frames.way) < 0.0005) return false;
-      const step = Math.min(1, (SPEED * seconds) / Math.abs(goal - frames.way));
-      frames.way = lerp(frames.way, goal, step);
-      put(frames);
+    /**
+     * Moves an app's disk towards how far in it should be, from 0 to 1. There
+     * is one slot, so it waits on the desk until the other disk is out. Says
+     * whether it moved.
+     */
+    move(app: AppId, wanted: number, seconds: number) {
+      const disk = disks.find((d) => d.app === app)!;
+      const goal = disks.some((d) => d !== disk && d.way > 0.3) ? 0 : wanted;
+      const left = Math.abs(goal - disk.way);
+      if (left < 0.0005) return false;
+      disk.way = lerp(disk.way, goal, Math.min(1, (SPEED * seconds) / left));
+      put(disk);
       return true;
     },
   };

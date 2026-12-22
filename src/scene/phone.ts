@@ -22,17 +22,41 @@ const STATUS_BAR = 58;
 const ROOM = H - STATUS_BAR;
 export const SHOT = { width: W, height: ROOM };
 
-// An early phone's coarse pixels, and light sliding over the glass.
+// An early phone's coarse pixels in six tones of a sunset, whatever the app's
+// own colours are, and light sliding over the glass.
 const fragmentShader = /* glsl */ `
   varying vec2 u;
   uniform sampler2D t;
   uniform float sheen;
   uniform float on;
+  uniform vec3 tones[6];
+
+  float bayer(vec2 p) {
+    p = floor(mod(p, 4.));
+    vec2 a = mod(p, 2.);
+    vec2 b = floor(p / 2.);
+    float low = mod(a.x * 2. + a.y * 3. - a.x * a.y * 4., 4.);
+    float high = mod(b.x * 2. + b.y * 3. - b.x * b.y * 4., 4.);
+    return (low * 4. + high + .5) / 16. - .5;
+  }
+
+  vec3 toned(float l) {
+    vec3 color = tones[0];
+    for (int i = 1; i < 6; i++)
+      color = mix(color, tones[i], clamp(l - float(i - 1), 0., 1.));
+    return color;
+  }
 
   void main() {
-    vec3 color = texture2D(t, u).rgb;
     vec2 p = u * vec2(320., 500.);
     vec2 f = fwidth(p);
+    // Single pixels show only where they are big enough not to flicker.
+    float coarse = 1. - smoothstep(.55, .95, max(f.x, f.y));
+    vec3 seen = mix(texture2D(t, u).rgb,
+      texture2D(t, (floor(p) + .5) / vec2(320., 500.)).rgb, coarse);
+    float l = clamp((dot(seen, vec3(.3, .59, .11)) - .05) / .88, 0., 1.) * 5.;
+    float dotted = clamp(floor(l + bayer(p) * .7 + .5), 0., 5.);
+    vec3 color = toned(mix(l, dotted, coarse));
     vec2 g = smoothstep(.42, .5, abs(fract(p) - .5));
     color *= 1. - .14 * max(g.x, g.y) * (1. - smoothstep(.3, .6, max(f.x, f.y)));
     float d = u.x * .7 + u.y - .95 - sheen;
@@ -44,6 +68,20 @@ const fragmentShader = /* glsl */ `
     gl_FragColor = vec4(mix(vec3(.045, .04, .04), color, on), 1.);
   }
 `;
+
+const TONES = [
+  "#1c0f0b",
+  "#52230f",
+  "#a03f12",
+  "#ea6f1c",
+  "#fbb765",
+  "#fdf0d5",
+];
+/** A colour as the page has it; the shader writes to the screen as it is. */
+const rgb = (hex: string) =>
+  new THREE.Vector3(
+    ...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
+  );
 
 export type Phone = ReturnType<typeof makePhone>;
 
@@ -102,6 +140,7 @@ export function makePhone(
     t: { value: map },
     sheen: { value: 0 },
     on: { value: 1 },
+    tones: { value: TONES.map(rgb) },
   };
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(1.33, (1.33 * H) / W),
