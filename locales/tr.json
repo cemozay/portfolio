@@ -18,7 +18,6 @@
     "resume": "CV"
   },
   "screen": {
-    "color": "Renkli",
     "me": ["Full-stack", "geliştirici"],
     "frames": ["İzlediklerini kaydet, puanla,", "arkadaşlarınla paylaş."],
     "wappi": ["Workcube’ün mobil uygulaması:", "depo ve insan kaynakları."],
@@ -43,11 +42,18 @@
     },
     "frames": {
       "short": "Film ve dizi severler için sosyal bir uygulama. İzlediklerini puanla, yorumla, takip et. iOS, Android ve web’de.",
+      "screens": [
+        "Arkadaşların neler izliyor?",
+        "İzlediklerini puanla, yorumla.",
+        "İzlediğin her şey günlüğünde.",
+        "Kendi listelerini oluştur."
+      ],
       "long": "İzlediğin her şeyi günlüğüne ekle, kendi listelerini oluştur, arkadaşlarının neler izlediğini gör.",
       "role": ""
     },
     "wappi": {
       "short": "Workcube ERP’nin mobil uygulaması. Depo ve insan kaynakları işlemlerini telefona taşıyor, ana sistemle eşzamanlı çalışıyor.",
+      "screens": ["Depoda sevkiyat hazırlama.", "İşe girişte QR kod okutma."],
       "long": "Depo ekipleri sevkiyatları uygulama üzerinden hazırlıyor, çalışanlar işe girişte QR kod okutuyor.",
       "role": ""
     }

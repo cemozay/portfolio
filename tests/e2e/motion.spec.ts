@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const ready = (page: Page) =>
-  expect(page.locator("canvas")).toHaveAttribute("data-ready", "true", {
-    timeout: 12_000,
-  });
+  expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-ready",
+    "true",
+    {
+      timeout: 12_000,
+    },
+  );
 
 /** Runs `check` in the page on every frame and remembers if it was ever true. */
 const watchFor = (page: Page, check: string) =>
@@ -21,6 +25,8 @@ const wasSeen = (page: Page) =>
   page.evaluate(() => (window as unknown as { seen: boolean }).seen);
 
 const OPENING = `document.querySelector("[data-opening]")?.checkVisibility()`;
+/** What a clip that hides nothing looks like. */
+const WHOLE = /^(none|inset\((-[\d.]+px|0px|0%| )+\))$/;
 const letters = "h1 [aria-hidden] span";
 
 test("with reduced motion everything is in place at once", async ({ page }) => {
@@ -33,7 +39,14 @@ test("with reduced motion everything is in place at once", async ({ page }) => {
   for (const row of await page.locator("[data-jobs] > li").all())
     await expect(row).toHaveCSS("clip-path", "none");
 
-  await watchFor(page, OPENING);
+  for (const words of await page.locator("[data-typed] > span").all())
+    await expect(words).toHaveCSS("clip-path", "none");
+  await expect(page.locator("[data-dots]")).toBeHidden();
+
+  await watchFor(
+    page,
+    `${OPENING} || document.querySelector("[data-lit], [data-outline]")`,
+  );
   await page.getByRole("link", { name: "View project: Frames" }).click();
   await expect(page).toHaveURL(/work\/frames$/);
   await ready(page);
@@ -111,17 +124,23 @@ test("a link works while a page is still opening", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${pressed}$`));
 });
 
-test("a project's window zooms open when the phone turns to it", async ({
+test("a project's window opens with outlines when the phone turns to it", async ({
   page,
 }) => {
+  test.slow();
   await page.goto("/en");
   await ready(page);
   const wappi = page.locator("#w-wappi");
-  const { width } = (await wappi.boundingBox())!;
-  await watchFor(
-    page,
-    `document.querySelector("#w-wappi").getBoundingClientRect().width < ${width * 0.9}`,
-  );
+  // Counted as they are added: on a slow frame they can come and go unseen.
+  await page.evaluate(() => {
+    const counted = window as unknown as { outlines: number };
+    counted.outlines = 0;
+    new MutationObserver((changes) => {
+      for (const { addedNodes } of changes)
+        for (const node of addedNodes)
+          if ((node as HTMLElement).dataset?.outline === "") counted.outlines++;
+    }).observe(document.body, { subtree: true, childList: true });
+  });
   const go = (progress: number) =>
     page.evaluate((p) => {
       const work = document.querySelector<HTMLElement>("#work")!;
@@ -130,21 +149,63 @@ test("a project's window zooms open when the phone turns to it", async ({
       window.scrollTo({ top: top + length * p, behavior: "instant" });
     }, progress);
   await go(0.75);
-  await expect.poll(() => wasSeen(page)).toBe(true);
   await expect
-    .poll(async () => (await wappi.boundingBox())!.width)
-    .toBeCloseTo(width, 0);
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { outlines: number }).outlines),
+    )
+    .toBe(12);
+  await expect(page.locator("[data-outline]")).toHaveCount(0);
+  await expect(wappi).toHaveCSS("opacity", "1");
   await expect(wappi.getByRole("link").last()).toHaveCSS("opacity", "1");
+  await expect(wappi.locator("[data-typed] > span")).toHaveCSS(
+    "clip-path",
+    WHOLE,
+  );
 
   // Turning back and forth quickly leaves nothing half open or half hidden.
   for (const progress of [0.25, 0.75, 0.25]) await go(progress);
   await expect(wappi).toHaveCSS("opacity", "0");
   const frames = page.locator("#w-frames");
-  await expect
-    .poll(async () => (await frames.boundingBox())!.width)
-    .toBeCloseTo(width, 0);
+  await expect(frames).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-outline]")).toHaveCount(0);
   for (const line of await frames.locator("h3, p").all())
     await expect(line).toHaveCSS("opacity", "1");
+});
+
+test("a heading is typed and the photo fills in, once they are reached", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/en");
+  await ready(page);
+  const heading = page.locator("#about h2 [data-typed] > span");
+  const dots = page.locator("[data-dots]");
+  await expect(heading).toHaveCSS("clip-path", / 100% /);
+  await expect(dots).toBeVisible();
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toHaveCSS("clip-path", WHOLE);
+  await page.locator("#about img").scrollIntoViewIfNeeded();
+  await expect(dots).toBeHidden();
+  await expect(page.locator("[data-typed] > i:visible")).toHaveCount(0);
+});
+
+test("a pressed button blinks, then acts", async ({ page }) => {
+  await page.goto("/en/work/frames");
+  await ready(page);
+  // Counted as they happen: a blink can be shorter than a slow frame.
+  await page.evaluate(() => {
+    const counted = window as unknown as { blinks: number };
+    counted.blinks = 0;
+    new MutationObserver((changes) => {
+      for (const { target } of changes)
+        if ((target as HTMLElement).dataset.lit === "") counted.blinks++;
+    }).observe(document.body, { subtree: true, attributeFilter: ["data-lit"] });
+  });
+  await page.getByRole("link", { name: "Next: Wappi" }).click();
+  await expect(page).toHaveURL(/work\/wappi$/);
+  expect(
+    await page.evaluate(() => (window as unknown as { blinks: number }).blinks),
+  ).toBe(2);
 });
 
 test("the jobs are printed when they come into view", async ({ page }) => {

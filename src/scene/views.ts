@@ -42,6 +42,12 @@ export function between(a: View, b: View, k: number): View {
   };
 }
 
+/** The same view with the visitor's head moved a little, as their pointer is. */
+export const lean = (view: View, x: number, y: number): View => ({
+  ...view,
+  away: view.away.clone().add(new THREE.Vector3(x * 0.7, y * -0.4, 0)),
+});
+
 /** Points the camera, on a canvas of this size. */
 export function aim(
   camera: THREE.PerspectiveCamera,

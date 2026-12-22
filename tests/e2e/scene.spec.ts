@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const ready = (page: Page) =>
-  expect(page.locator("canvas")).toHaveAttribute("data-ready", "true", {
-    timeout: 12_000,
-  });
+  expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-ready",
+    "true",
+    {
+      timeout: 12_000,
+    },
+  );
 
 /** Collects everything that goes wrong on the page. */
 function watch(page: Page) {
@@ -32,6 +36,31 @@ test("the buttons open windows on the computer", async ({ page }) => {
     "aria-pressed",
     "false",
   );
+});
+
+test("the 3D is only called ready once it has been drawn", async ({ page }) => {
+  // On a computer that is slow to draw. The first frame also says which screen
+  // the phone shows.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (draw) =>
+      window.setTimeout(() => draw(performance.now()), 400);
+    const watcher = new MutationObserver(() => {
+      const canvas = document.querySelector<HTMLElement>("canvas[data-ready]");
+      if (!canvas) return;
+      watcher.disconnect();
+      document.documentElement.dataset.drawn = String(
+        "screen" in canvas.dataset,
+      );
+    });
+    watcher.observe(document, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["data-ready"],
+    });
+  });
+  await page.goto("/en");
+  await ready(page);
+  await expect(page.locator("html")).toHaveAttribute("data-drawn", "true");
 });
 
 test("clicking an icon on the computer opens it", async ({ page }) => {
@@ -64,8 +93,11 @@ test("leaving before the 3D has loaded leaves nothing behind", async ({
   await expect(page).toHaveURL(/work\/frames$/);
   await ready(page);
   await page.waitForTimeout(1500);
-  await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator("canvas")).toHaveAttribute("data-app", "frames");
+  await expect(page.locator("[data-scene] > canvas")).toHaveCount(1);
+  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-app",
+    "frames",
+  );
   expect(problems).toEqual([]);
 });
 
@@ -81,14 +113,20 @@ test("the picture makes way for the 3D, and returns if the 3D is lost", async ({
   await ready(page);
   await expect(still).toHaveCSS("opacity", "0", slow);
 
-  await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
-    canvas
-      .getContext("webgl2")!
-      .getExtension("WEBGL_lose_context")!
-      .loseContext();
-  });
+  await page
+    .locator("[data-scene] > canvas")
+    .evaluate((canvas: HTMLCanvasElement) => {
+      canvas
+        .getContext("webgl2")!
+        .getExtension("WEBGL_lose_context")!
+        .loseContext();
+    });
   await expect(still).toHaveCSS("opacity", "1", slow);
-  await expect(page.locator("canvas")).toHaveCSS("opacity", "0", slow);
+  await expect(page.locator("[data-scene] > canvas")).toHaveCSS(
+    "opacity",
+    "0",
+    slow,
+  );
 });
 
 test("once the 3D is lost, the pictured screen no longer takes the pointer", async ({
@@ -97,12 +135,14 @@ test("once the 3D is lost, the pictured screen no longer takes the pointer", asy
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   await ready(page);
-  await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
-    canvas
-      .getContext("webgl2")!
-      .getExtension("WEBGL_lose_context")!
-      .loseContext();
-  });
+  await page
+    .locator("[data-scene] > canvas")
+    .evaluate((canvas: HTMLCanvasElement) => {
+      canvas
+        .getContext("webgl2")!
+        .getExtension("WEBGL_lose_context")!
+        .loseContext();
+    });
   await expect(page.locator("[data-scene]")).toHaveAttribute(
     "data-scene",
     "off",

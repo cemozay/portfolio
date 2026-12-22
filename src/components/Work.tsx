@@ -10,11 +10,13 @@ import {
   useSyncExternalStore,
 } from "react";
 import { appIds, type AppId } from "@/data/site";
+import { drawOutlines, OUTLINES } from "@/lib/outlines";
 import { reducedMotion, steps } from "@/lib/steps";
-import { appAt, progressFor } from "@/lib/work";
+import { appAt, progressFor, screenAt } from "@/lib/work";
 import ProjectWindow from "./ProjectWindow";
 import { useScene } from "./SceneCanvas";
 import Still from "./Still";
+import Typed, { typeOut } from "./Typed";
 import styles from "./Work.module.css";
 
 // Pinning needs room for a window and the phone. A phone held sideways hasn't.
@@ -38,9 +40,12 @@ const useTall = () =>
  */
 export default function Work() {
   const t = useTranslations("nav");
+  const projects = useTranslations("projects");
   const section = useRef<HTMLElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [app, setApp] = useState<AppId>("frames");
+  /** Which of that app's screens the phone shows. */
+  const [screen, setScreen] = useState(0);
   const { status } = useScene();
   const tall = useTall();
   const pinned = tall && status !== "off";
@@ -63,38 +68,52 @@ export default function Work() {
       // removes this listener, and a scroll can come in between.
       if (!section.current) return;
       const { top, length } = range();
-      setApp(appAt((scrollY - top) / length));
+      const progress = (scrollY - top) / length;
+      const next = appAt(progress);
+      const { length: count } = projects.raw(`${next}.screens`);
+      setApp(next);
+      setScreen(screenAt(next, progress, count));
     };
     update();
     addEventListener("scroll", update, { passive: true });
     return () => removeEventListener("scroll", update);
-  }, [pinned]);
+  }, [pinned, projects]);
 
-  // The window zooms open, then its lines appear one by one.
+  // Outlines grow from the phone to the window, then its lines appear one by
+  // one. The first time, the app's name is typed.
   const opened = useRef(app);
+  const typed = useRef<AppId[]>([app]);
   useLayoutEffect(() => {
     if (opened.current === app) return;
     opened.current = app;
     const element = document.getElementById(`w-${app}`);
     if (!pinned || !element || reducedMotion()) return;
-    const lines = [...element.lastElementChild!.children];
-    const movements = [
-      animate(
-        element,
-        { scale: [0.3, 1], x: ["46%", "0%"] },
-        { duration: 0.36, ease: steps(6) },
-      ),
-      animate(
-        lines,
-        { opacity: [0, 1], y: [14, 0] },
-        {
-          delay: stagger(0.07, { startDelay: 0.32 }),
-          duration: 0.24,
-          ease: steps(3),
-        },
-      ),
-    ];
-    return () => movements.forEach((movement) => movement.complete());
+    const phone = element.parentElement!.querySelector("[data-still]")!;
+    const clear = drawOutlines(inner.current!, phone, element);
+    const hidden = element.animate([{ opacity: 0 }, { opacity: 0 }], {
+      duration: OUTLINES * 1000,
+    });
+    const [name, ...lines] = element.lastElementChild!.children;
+    const first = !typed.current.includes(app);
+    if (first) typed.current.push(app);
+    const typing = first
+      ? typeOut(name.querySelector("[data-typed]")!, OUTLINES)
+      : null;
+    const rising = animate(
+      lines,
+      { opacity: [0, 1], y: [14, 0] },
+      {
+        delay: stagger(0.06, { startDelay: OUTLINES }),
+        duration: 0.2,
+        ease: steps(3),
+      },
+    );
+    return () => {
+      clear();
+      hidden.cancel();
+      typing?.stop();
+      rising.complete();
+    };
   }, [app, pinned]);
 
   /** The hidden window can still be reached with the keyboard; bring it up. */
@@ -112,7 +131,9 @@ export default function Work() {
       data-pinned={pinned || undefined}
     >
       <div ref={inner} className={styles.inner} data-backdrop>
-        <h2>{t("work")}</h2>
+        <h2>
+          <Typed>{t("work")}</Typed>
+        </h2>
         {appIds.map((id) => (
           <div
             key={id}
@@ -120,7 +141,11 @@ export default function Work() {
             data-shown={!pinned || id === app || undefined}
             onFocus={() => reveal(id)}
           >
-            <ProjectWindow id={id} className={styles.window} />
+            <ProjectWindow
+              id={id}
+              screen={pinned ? screen : undefined}
+              className={styles.window}
+            />
             <Still name={`phone-${id}`} placed={false} />
           </div>
         ))}

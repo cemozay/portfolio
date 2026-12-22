@@ -14,9 +14,13 @@ for (const [width, height] of [
         sizes.push(response.body().then((body) => body.length));
     });
     await page.goto("/en");
-    await expect(page.locator("canvas")).toHaveAttribute("data-ready", "true", {
-      timeout: 12_000,
-    });
+    await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+      "data-ready",
+      "true",
+      {
+        timeout: 12_000,
+      },
+    );
     await page.waitForLoadState("networkidle");
     const total = (await Promise.all(sizes)).reduce((a, b) => a + b, 0);
     expect(total / 1024).toBeLessThan(500);
@@ -46,7 +50,7 @@ for (const locale of ["en", "tr"])
       page.on("pageerror", (e) => problems.push(String(e)));
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`/${locale}`);
-      await expect(page.locator("canvas")).toHaveAttribute(
+      await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
         "data-ready",
         "true",
         { timeout: 40_000 },

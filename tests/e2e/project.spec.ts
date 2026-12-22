@@ -39,6 +39,19 @@ test("a role that isn't written yet leaves no empty heading", async ({
   await expect(page.getByText("My role")).toHaveCount(0);
 });
 
+test("a line on a project's page brings up its screen on the phone", async ({
+  page,
+}) => {
+  await page.goto("/en/work/frames");
+  const canvas = page.locator("[data-scene] > canvas");
+  await expect(canvas).toHaveAttribute("data-screen", "0", { timeout: 12_000 });
+  const diary = page.getByRole("button", { name: /diary/ });
+  await expect(diary).toHaveAttribute("aria-pressed", "false");
+  await diary.click();
+  await expect(canvas).toHaveAttribute("data-screen", "2");
+  await expect(diary).toHaveAttribute("aria-pressed", "true");
+});
+
 test("switching language stays on the project", async ({ page }) => {
   await page.goto("/en/work/wappi");
   await page.getByRole("link", { name: "Türkçe" }).click();

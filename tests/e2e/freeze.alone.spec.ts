@@ -18,9 +18,13 @@ test("building the 3D never freezes a slow phone for long", async ({
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await page.goto("/en");
-  await expect(page.locator("canvas")).toHaveAttribute("data-ready", "true", {
-    timeout: 30_000,
-  });
+  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-ready",
+    "true",
+    {
+      timeout: 30_000,
+    },
+  );
   await page.waitForTimeout(1500);
   const longest = await page.evaluate(() =>
     Math.max(0, ...(window as unknown as { tasks: number[] }).tasks),

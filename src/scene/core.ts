@@ -2,8 +2,6 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-/** Black and white, or color. Also the index of the matching picture. */
-export type Tone = 0 | 1;
 export type Picture = HTMLCanvasElement;
 
 export function loadImage(src: string) {
@@ -22,10 +20,12 @@ export function makeCanvas(width: number, height: number) {
   return canvas;
 }
 
+/** For pictures that become textures. The setting keeps them out of the graphics
+ * card until then; otherwise a slow phone freezes while it draws them there. */
 export const draw2d = (canvas: HTMLCanvasElement) =>
   canvas.getContext("2d", { willReadFrequently: true })!;
 
-export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+export { lerp } from "@/lib/work";
 
 /** A canvas whose colors reach the screen unchanged. */
 export function screenTexture(canvas: HTMLCanvasElement) {
@@ -166,38 +166,4 @@ export function roundedShape(w: number, h: number, r: number) {
   shape.lineTo(x, y + r);
   shape.quadraticCurveTo(x, y, x + r, y);
   return shape;
-}
-
-/** Turns a picture into black and white dots, the way early Macs did (Atkinson). */
-export function dither(source: Picture, contrast: number, lift = 0): Picture {
-  const { width: w, height: h } = source;
-  const out = makeCanvas(w, h);
-  const context = draw2d(out);
-  const { data } = draw2d(source).getImageData(0, 0, w, h);
-  const grey = new Float32Array(w * h);
-  for (let i = 0; i < grey.length; i++) {
-    const [r, g, b] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
-    const value = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
-    grey[i] = (value - 0.5) * contrast + 0.5 + lift;
-  }
-  const spread = [
-    [1, 0],
-    [2, 0],
-    [-1, 1],
-    [0, 1],
-    [1, 1],
-    [0, 2],
-  ];
-  const image = context.createImageData(w, h);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      const on = grey[i] > 0.5;
-      const error = (grey[i] - (on ? 1 : 0)) / 8;
-      image.data.set(on ? [240, 243, 246, 255] : [20, 21, 26, 255], i * 4);
-      for (const [a, b] of spread)
-        if (x + a >= 0 && x + a < w && y + b < h) grey[i + a + b * w] += error;
-    }
-  context.putImageData(image, 0, 0);
-  return out;
 }

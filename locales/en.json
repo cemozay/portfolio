@@ -18,7 +18,6 @@
     "resume": "Resume"
   },
   "screen": {
-    "color": "Color",
     "me": ["Full-stack", "developer"],
     "frames": [
       "Track what you watch, and see",
@@ -46,11 +45,21 @@
     },
     "frames": {
       "short": "A social app for film and TV lovers. Rate, review and keep track of what you watch, on iOS, Android and the web.",
+      "screens": [
+        "What your friends are watching.",
+        "Rate and review what you watch.",
+        "A diary of what you’ve watched.",
+        "Your own lists."
+      ],
       "long": "Keep a diary of everything you watch, make lists, and see what your friends are watching.",
       "role": ""
     },
     "wappi": {
       "short": "The mobile app for Workcube, an ERP system. It brings warehouse and HR tasks to your phone, in sync with the main system.",
+      "screens": [
+        "Picking a shipment in the warehouse.",
+        "Checking in at work with a QR code."
+      ],
       "long": "Warehouse teams use it to pick shipments, and employees check in by scanning a QR code.",
       "role": ""
     }

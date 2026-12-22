@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { jobs, projects, skills, spoken, visibleLinks } from "@/data/site";
+import { drawnScreens } from "@/scene/standin";
 import en from "../../locales/en.json";
 import tr from "../../locales/tr.json";
 
@@ -70,6 +71,17 @@ describe.each(Object.entries(files))("%s text", (_, text) => {
       expect(row.length, row).toBeLessThanOrEqual(32);
     }
   });
+});
+
+test("every screen on the phone has its line in both languages", () => {
+  for (const { id, shots } of Object.values(projects))
+    for (const text of Object.values(files)) {
+      const { screens } = text.projects[id];
+      expect(screens).toHaveLength(shots.length || drawnScreens[id].length);
+      // Two lines at most in the project's window.
+      for (const line of screens)
+        expect(line.length, line).toBeLessThanOrEqual(60);
+    }
 });
 
 test("Frames has no links until it is live", () => {

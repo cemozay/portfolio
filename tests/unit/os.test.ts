@@ -15,7 +15,6 @@ function fakeCanvas() {
 
 const text: ScreenText = {
   titles: { me: "Moi", frames: "Frames", wappi: "Wappi", resume: "CV" },
-  color: "Couleur",
   me: ["a", "b", "c"],
   frames: ["a", "b"],
   wappi: ["a", "b"],
@@ -30,7 +29,7 @@ let typed: string;
 const start = (reduced = true) => {
   const os = createOS({
     desk: { fill: "#000", dot: "#000" },
-    art: { photo: [], frames: [], wappi: [] } as unknown as Art,
+    art: {} as Art,
     text,
     reduced,
     onOpen: (id) => opened.push(id),
@@ -59,11 +58,28 @@ test("clicking an icon opens its window", () => {
   expect(os.windows().map((w) => w.id)).toEqual(["me", "wappi"]);
 });
 
-test("the close box closes a window", () => {
+test("the cross in a window's corner closes it, and nothing else does", () => {
   const os = start();
   const [me] = os.windows();
-  click(os, me.x + 28, me.y + 16);
+  click(os, me.x + 16, me.y + 16);
+  click(os, me.x + me.w - 60, me.y + 16);
+  expect(os.windows()).toHaveLength(1);
+  click(os, me.x + me.w - 16, me.y + 16);
   expect(os.windows()).toEqual([]);
+});
+
+test("the pointer shows that a window can be moved by its title bar", () => {
+  const os = start();
+  const [me] = os.windows();
+  os.move(me.x + 200, me.y + 100);
+  expect(os.pointer).toBe("arrow");
+  os.move(me.x + 200, me.y + 10);
+  expect(os.pointer).toBe("move");
+  os.move(me.x + me.w - 16, me.y + 16);
+  expect(os.pointer).toBe("arrow");
+  os.down(me.x + 200, me.y + 10);
+  os.move(me.x + 210, me.y + 300);
+  expect(os.pointer).toBe("move");
 });
 
 test("a window moves by its title bar and can't be lost off the screen", () => {
@@ -78,18 +94,6 @@ test("a window moves by its title bar and can't be lost off the screen", () => {
   os.move(-5000, -5000);
   expect(os.windows()[0].x).toBeGreaterThanOrEqual(-300);
   expect(os.windows()[0].y).toBeGreaterThanOrEqual(34);
-});
-
-test("the color label works along its whole length", () => {
-  const os = start();
-  expect(os.color).toBe(1);
-  click(os, 95, 16);
-  expect(os.color).toBe(0);
-  // "[ ] Couleur" is 11 letters, so it ends at 90 + 154.
-  click(os, 240, 16);
-  expect(os.color).toBe(1);
-  click(os, 300, 16);
-  expect(os.color).toBe(1);
 });
 
 test("the demo shows every window once, then stops", () => {

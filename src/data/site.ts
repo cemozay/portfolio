@@ -18,7 +18,8 @@ export interface Project {
   /** Off until the app can be downloaded. Hides its links. */
   live: boolean;
   tech: string[];
-  /** Screenshots for the project page, as paths under /public. */
+  /** Whole screenshots, as paths under /public, in the order of the lines in
+   * locales/*.json (projects.<id>.screens). The phone shows drawings until then. */
   shots: string[];
   links: Partial<Record<LinkKind, string>>;
   /** Parts still waiting for the real thing. Must be empty before going live. */
@@ -37,7 +38,6 @@ export const projects: Record<AppId, Project> = {
         "https://play.google.com/store/apps/details?id=com.frames.social",
       web: "https://frames.is",
     },
-    // "screen": the phone shows film posters, which belong to their studios.
     standIns: ["screen", "role"],
   },
   wappi: {

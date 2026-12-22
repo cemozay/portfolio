@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import Blink from "@/components/Blink";
 import Header from "@/components/Header";
 import { site } from "@/data/site";
 import { routing } from "@/i18n/routing";
@@ -36,6 +37,7 @@ export default async function LocaleLayout({
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <NextIntlClientProvider>
+          <Blink />
           <Header />
           {children}
         </NextIntlClientProvider>

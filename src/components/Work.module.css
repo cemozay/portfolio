@@ -43,7 +43,7 @@
 
 /* Pinned: one project at a time, while the section scrolls past. */
 .work[data-pinned] {
-  height: 560vh;
+  height: 600vh;
 }
 
 .work[data-pinned] .inner {
@@ -88,6 +88,15 @@
   box-shadow: 0 0 0 0.5rem var(--page);
 }
 
+/* The outlines a window opens with; see outlines.ts. */
+.inner > [data-outline] {
+  border: 2px solid var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
 /* Hidden, but the keyboard and screen readers can still reach it. */
 .work[data-pinned] .project:not([data-shown]) > * {
   opacity: 0;
@@ -129,7 +138,9 @@
   .work[data-pinned] .window {
     align-self: end;
     grid-area: 2 / 1;
-    position: static;
+    left: 0;
+    position: relative;
+    top: 0;
     translate: none;
     width: auto;
   }

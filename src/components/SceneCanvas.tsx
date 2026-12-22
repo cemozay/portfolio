@@ -14,6 +14,8 @@ import { reducedMotion } from "@/lib/steps";
 import styles from "./SceneCanvas.module.css";
 import { useScreenText } from "./useScreenText";
 
+type Stage = Awaited<ReturnType<typeof import("@/scene/stage").createStage>>;
+
 /** `off` means this visitor gets no 3D, so the page has to do without. */
 type Status = "waiting" | "ready" | "off";
 
@@ -24,6 +26,9 @@ interface Scene {
   /** The window last opened on the computer. */
   current: WindowId;
   open(id: WindowId): void;
+  /** The screen on a project page's phone, and how to change it. */
+  screen: number;
+  show(screen: number): void;
 }
 
 const SceneContext = createContext<Scene>({
@@ -31,6 +36,8 @@ const SceneContext = createContext<Scene>({
   chosen: false,
   current: "me",
   open() {},
+  screen: 0,
+  show() {},
 });
 
 export const useScene = () => useContext(SceneContext);
@@ -56,10 +63,11 @@ export default function SceneCanvas({
 }) {
   const text = useScreenText();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const stage = useRef<{ open(id: WindowId): void } | null>(null);
+  const stage = useRef<Stage>(null);
   const [status, setStatus] = useState<Status>("waiting");
   const [current, setCurrent] = useState<WindowId>("me");
   const [chosen, setChosen] = useState(false);
+  const [screen, setScreen] = useState(0);
 
   useEffect(() => {
     const visit = new AbortController();
@@ -101,9 +109,13 @@ export default function SceneCanvas({
     setChosen(true);
     stage.current?.open(id);
   }, []);
+  const show = useCallback((next: number) => {
+    setScreen(next);
+    stage.current?.show(next);
+  }, []);
   const scene = useMemo(
-    () => ({ status, chosen, current, open }),
-    [status, chosen, current, open],
+    () => ({ status, chosen, current, open, screen, show }),
+    [status, chosen, current, open, screen, show],
   );
 
   return (

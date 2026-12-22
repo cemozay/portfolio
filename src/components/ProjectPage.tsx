@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { appIds, projects, type AppId } from "@/data/site";
 import { Link } from "@/i18n/navigation";
+import { PhoneButtons } from "./PhoneScreens";
 import ProjectLinks from "./ProjectLinks";
 import styles from "./ProjectPage.module.css";
 import Still from "./Still";
@@ -12,6 +13,7 @@ export default function ProjectPage({ id }: { id: AppId }) {
   const names = useTranslations("windows");
   const { tech, shots } = projects[id];
   const role = t(`${id}.role`);
+  const lines: string[] = t.raw(`${id}.screens`);
   const next = appIds[(appIds.indexOf(id) + 1) % appIds.length];
 
   return (
@@ -33,6 +35,7 @@ export default function ProjectPage({ id }: { id: AppId }) {
               {tech.length > 0 && (
                 <p className={styles.tech}>{tech.join(", ")}</p>
               )}
+              <PhoneButtons id={id} />
               <div className={styles.links}>
                 <ProjectLinks id={id} />
               </div>
@@ -42,7 +45,7 @@ export default function ProjectPage({ id }: { id: AppId }) {
       </section>
       {shots.length > 0 && (
         <ul className={styles.shots}>
-          {shots.map((src) => (
+          {shots.map((src, i) => (
             <li key={src}>
               <Image
                 src={src}
@@ -51,11 +54,12 @@ export default function ProjectPage({ id }: { id: AppId }) {
                 height={1170}
                 sizes="(max-width: 760px) 60vw, 300px"
               />
+              <p>{lines[i]}</p>
             </li>
           ))}
         </ul>
       )}
-      <Link href={`/work/${next}`} className={styles.next}>
+      <Link href={`/work/${next}`} className={styles.next} data-blink>
         {t("next", { name: names(next) })}
       </Link>
     </main>

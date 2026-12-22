@@ -52,6 +52,14 @@ button {
   font: inherit;
 }
 
+/* Pressed, or blinking before it acts (see Blink.tsx). */
+[data-blink]:active,
+[data-blink][data-lit] {
+  background: var(--paper) !important;
+  box-shadow: inset 0 0 0 2px var(--ink) !important;
+  color: var(--ink) !important;
+}
+
 p {
   text-wrap: pretty;
 }

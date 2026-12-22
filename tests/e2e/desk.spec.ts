@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const ready = (page: Page) =>
-  expect(page.locator("canvas")).toHaveAttribute("data-ready", "true", {
-    timeout: 15_000,
-  });
+  expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-ready",
+    "true",
+    {
+      timeout: 15_000,
+    },
+  );
 const slow = { timeout: 15_000 };
 
 const scrollTo = (page: Page, progress: number) =>
@@ -20,7 +24,7 @@ test("an app's button puts its disk in the computer, one at a time", async ({
   test.slow();
   await page.goto("/en");
   await ready(page);
-  const canvas = page.locator("canvas");
+  const canvas = page.locator("[data-scene] > canvas");
   const press = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await press("Frames");
@@ -37,7 +41,7 @@ test("scrolling to Work puts the Frames disk in, and back out", async ({
   await page.goto("/en");
   await ready(page);
   await page.getByRole("button", { name: "Me", exact: true }).click();
-  const canvas = page.locator("canvas");
+  const canvas = page.locator("[data-scene] > canvas");
   await scrollTo(page, 0.1);
   await expect(canvas).toHaveAttribute("data-disk", "frames", slow);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -50,7 +54,7 @@ test("a light runs along the cable before each app shows on the phone", async ({
   test.slow();
   await page.goto("/en");
   await ready(page);
-  const canvas = page.locator("canvas");
+  const canvas = page.locator("[data-scene] > canvas");
   for (const [progress, lit] of [
     [0.1, false],
     [0.24, true],
@@ -71,7 +75,7 @@ test("the light goes out when there is no longer room to pin Work", async ({
   await page.goto("/en");
   await ready(page);
   await scrollTo(page, 0.24);
-  const canvas = page.locator("canvas");
+  const canvas = page.locator("[data-scene] > canvas");
   await expect(canvas).toHaveAttribute("data-light", "true", slow);
   await page.setViewportSize({ width: 1440, height: 500 });
   await expect(page.locator("#work")).not.toHaveAttribute("data-pinned", /./);
@@ -88,7 +92,10 @@ test("with reduced motion no light runs along the cable", async ({ page }) => {
   for (const progress of [0.24, 0.6]) {
     await scrollTo(page, progress);
     await page.waitForTimeout(1500);
-    await expect(page.locator("canvas")).not.toHaveAttribute("data-light", /./);
+    await expect(page.locator("[data-scene] > canvas")).not.toHaveAttribute(
+      "data-light",
+      /./,
+    );
   }
 });
 
@@ -99,7 +106,10 @@ test("with reduced motion a disk is simply in the computer", async ({
   await page.goto("/en");
   await ready(page);
   await page.getByRole("button", { name: "Wappi", exact: true }).click();
-  await expect(page.locator("canvas")).toHaveAttribute("data-disk", "wappi");
+  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-disk",
+    "wappi",
+  );
 });
 
 test("a computer that can't keep up gets a less sharp picture", async ({
@@ -110,7 +120,7 @@ test("a computer that can't keep up gets a less sharp picture", async ({
   await page.goto("/en");
   await ready(page);
   const sharpness = () =>
-    page.locator("canvas").evaluate((c: HTMLCanvasElement) => {
+    page.locator("[data-scene] > canvas").evaluate((c: HTMLCanvasElement) => {
       return c.width / c.clientWidth;
     });
   await expect.poll(sharpness, { timeout: 40_000 }).toBeLessThan(0.8);
@@ -128,7 +138,7 @@ test("a page the browser holds back stays sharp", async ({ page }) => {
   await ready(page);
   await page.waitForTimeout(12_000);
   const sharpness = await page
-    .locator("canvas")
+    .locator("[data-scene] > canvas")
     .evaluate((c: HTMLCanvasElement) => c.width / c.clientWidth);
   expect(sharpness).toBe(1);
 });

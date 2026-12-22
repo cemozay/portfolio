@@ -4,7 +4,6 @@ import { vertexShader } from "./computer";
 import {
   box,
   colors,
-  dither,
   draw2d,
   light,
   makeCanvas,
@@ -14,12 +13,14 @@ import {
   screenTexture,
   slab,
   type Picture,
-  type Tone,
 } from "./core";
 
 const W = 640;
 const H = 1000;
 const STATUS_BAR = 58;
+/** The room for the app itself. */
+const ROOM = H - STATUS_BAR;
+export const SHOT = { width: W, height: ROOM };
 
 // An early phone's coarse pixels, and light sliding over the glass.
 const fragmentShader = /* glsl */ `
@@ -46,7 +47,7 @@ export type Phone = ReturnType<typeof makePhone>;
 
 /** The phone, 3 units high around its own middle. */
 export function makePhone(
-  screens: Partial<Record<AppId, Picture>>,
+  screens: Partial<Record<AppId, Picture[]>>,
   titles: Record<AppId, string>,
 ) {
   const group = new THREE.Group();
@@ -107,25 +108,23 @@ export function makePhone(
   screen.position.set(0, 0.16, 0.104);
   group.add(screen);
 
-  const inBlackAndWhite: Partial<Record<AppId, Picture>> = {};
   let shown = "";
 
-  /** Shows an app, scrolled from 0 (top) to 1 (bottom). */
-  function draw(app: AppId, scroll: number, tone: Tone) {
-    const full = screens[app];
-    if (!full) return;
-    if (!tone) inBlackAndWhite[app] ??= dither(full, 1.15, 0.03);
-    const picture = tone ? full : inBlackAndWhite[app]!;
-    const top = Math.round(scroll * (picture.height - (H - STATUS_BAR)));
+  /** Shows an app's screen number `at`, or two while one swipes to the next. */
+  function draw(app: AppId, at: number) {
+    const pictures = screens[app];
+    if (!pictures) return;
+    const left = Math.round((at % 1) * W);
     const now = new Date();
     const two = (n: number) => String(n).padStart(2, "0");
     const clock = `${two(now.getHours())}:${two(now.getMinutes())}`;
-    const key = [app, top, tone, clock].join();
+    const first = Math.floor(at);
+    const key = [app, first, left, clock].join();
     if (key === shown) return;
     shown = key;
 
-    const room = H - STATUS_BAR;
-    x.drawImage(picture, 0, top, W, room, 0, STATUS_BAR, W, room);
+    x.drawImage(pictures[first], -left, STATUS_BAR);
+    if (left) x.drawImage(pictures[first + 1], W - left, STATUS_BAR);
     x.fillStyle = "#fbfaf6";
     x.fillRect(0, 0, W, STATUS_BAR);
     x.fillStyle = "#14151a";
@@ -142,10 +141,14 @@ export function makePhone(
   return { group, uniforms, draw };
 }
 
-/** Fits a screenshot to the phone's screen width. */
+/** Fits a whole screenshot on the phone's screen, in its own top colour. */
 export function phonePicture(image: HTMLImageElement) {
-  const canvas = makeCanvas(W, Math.round((image.height * W) / image.width));
-  draw2d(canvas).drawImage(image, 0, 0, W, canvas.height);
+  const canvas = makeCanvas(W, ROOM);
+  const x = draw2d(canvas);
+  x.drawImage(image, 0, 0, 1, 1, 0, 0, W, ROOM);
+  const size = Math.min(W / image.width, ROOM / image.height);
+  const [w, h] = [image.width * size, image.height * size];
+  x.drawImage(image, (W - w) / 2, (ROOM - h) / 2, w, h);
   return canvas;
 }
 

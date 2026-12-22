@@ -19,7 +19,6 @@ export function useScreenText(): ScreenText {
         wappi: t("windows.wappi"),
         resume: t("windows.resume"),
       },
-      color: t("screen.color"),
       me: t.raw("screen.me"),
       frames: t.raw("screen.frames"),
       wappi: t.raw("screen.wappi"),

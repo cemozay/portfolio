@@ -1,0 +1,17 @@
+.typed {
+  display: inline-block;
+  position: relative;
+}
+
+.typed > span {
+  display: block;
+}
+
+.typed > i {
+  background: var(--accent);
+  bottom: 0.16em;
+  margin-left: 0.08em;
+  position: absolute;
+  top: 0.16em;
+  width: 0.45em;
+}

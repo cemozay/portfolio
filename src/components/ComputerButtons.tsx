@@ -29,6 +29,7 @@ export default function ComputerButtons() {
             key={id}
             type="button"
             data-open={id}
+            data-blink
             aria-pressed={id === current}
             onClick={() => open(id)}
           >

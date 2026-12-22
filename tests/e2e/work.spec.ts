@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const ready = (page: Page) =>
-  expect(page.locator("canvas")).toHaveAttribute("data-ready", "true", {
-    timeout: 12_000,
-  });
+  expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-ready",
+    "true",
+    {
+      timeout: 12_000,
+    },
+  );
 
 /** Scrolls to a point of the Work section, from 0 (start) to 1 (end). */
 const scrollTo = (page: Page, progress: number) =>
@@ -26,10 +30,37 @@ test("scrolling moves from Frames to Wappi, on the page and on the phone", async
   await ready(page);
   await scrollTo(page, 0.25);
   await shows(page, "frames", "wappi");
-  await expect(page.locator("canvas")).toHaveAttribute("data-app", "frames");
+  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-app",
+    "frames",
+  );
   await scrollTo(page, 0.75);
   await shows(page, "wappi", "frames");
-  await expect(page.locator("canvas")).toHaveAttribute("data-app", "wappi");
+  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-app",
+    "wappi",
+  );
+});
+
+test("the phone shows one whole screen at a time, each with its line", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/en");
+  await ready(page);
+  const canvas = page.locator("[data-scene] > canvas");
+  const lines = page.locator("#w-frames li");
+  for (const [progress, at] of [
+    [0.36, 0],
+    [0.45, 1],
+    [0.52, 2],
+    [0.6, 3],
+  ]) {
+    await scrollTo(page, progress);
+    await expect(canvas).toHaveAttribute("data-screen", String(at));
+    for (let i = 0; i < 4; i++)
+      await expect(lines.nth(i)).toHaveCSS("opacity", i === at ? "1" : "0");
+  }
 });
 
 test("Tab goes from the Frames window on to the Wappi window", async ({
@@ -98,7 +129,10 @@ test("with reduced motion the window changes at once", async ({ page }) => {
   await ready(page);
   await scrollTo(page, 0.75);
   await shows(page, "wappi", "frames");
-  await expect(page.locator("canvas")).toHaveAttribute("data-app", "wappi");
+  await expect(page.locator("[data-scene] > canvas")).toHaveAttribute(
+    "data-app",
+    "wappi",
+  );
 });
 
 test("an address with #about ends up at About", async ({ page }) => {

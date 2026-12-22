@@ -1,8 +1,9 @@
 "use client";
 
-import { animate, inView, stagger } from "motion";
+import { animate, stagger } from "motion";
 import { useEffect, useRef } from "react";
-import { reducedMotion, steps } from "@/lib/steps";
+import { onArrival } from "@/lib/arrival";
+import { steps } from "@/lib/steps";
 
 /**
  * A list whose rows are printed from left to right, once, when it comes into
@@ -18,29 +19,19 @@ export default function PrintedRows({
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    const element = list.current!;
-    const below = element.getBoundingClientRect().top > innerHeight;
-    if (!below || reducedMotion()) return;
-    const rows = [...element.children] as HTMLElement[];
-    const show = () => rows.forEach((row) => (row.style.clipPath = ""));
-    for (const row of rows) row.style.clipPath = "inset(0 100% 0 0)";
-    let printing: { stop(): void } | null = null;
-    const stopLooking = inView(
-      element,
-      () => {
-        printing = animate(
+    const rows = [...list.current!.children] as HTMLElement[];
+    const clip = (value: string) =>
+      rows.forEach((row) => (row.style.clipPath = value));
+    return onArrival(list.current!, {
+      hide: () => clip("inset(0 100% 0 0)"),
+      play: () =>
+        animate(
           rows,
           { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
           { delay: stagger(0.12), duration: 0.5, ease: steps(14) },
-        );
-      },
-      { amount: 0.25 },
-    );
-    return () => {
-      stopLooking();
-      printing?.stop();
-      show();
-    };
+        ),
+      reset: () => clip(""),
+    });
   }, []);
 
   return (

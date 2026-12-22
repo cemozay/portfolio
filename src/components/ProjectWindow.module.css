@@ -53,3 +53,10 @@
     margin-top: 0.75rem;
   }
 }
+
+/* On a small phone the picture matters more; the project's page has these. */
+@media (max-width: 759px) and (max-height: 720px) {
+  .tech {
+    display: none;
+  }
+}

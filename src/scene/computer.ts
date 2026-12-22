@@ -6,7 +6,6 @@ import {
   light,
   parts,
   plastic,
-  print,
   roundedShape,
   screenTexture,
   slab,
@@ -117,10 +116,26 @@ export function makeComputer(
   for (let i = 0; i < 8; i++)
     add(box(0.045, 0.16, 0.04, 0.012, 1), dark, 0.66 + i * 0.09, 1.21, 0.99);
   add(box(0.1, 0.1, 0.05, 0.02), light(), 1.52, 1.21, 0.985);
-  add(box(0.6, 0.29, 0.03, 0.02), dark, -1.3, 1.21, 0.995);
+  // Name plate: dark, in a metal frame
+  const metal = plastic("#cfc6b4", 0.3, { metalness: 0.9 });
+  const [plateX, plateY] = [-1.17, 1.225];
+  add(box(0.96, 0.47, 0.05, 0.022, 4), metal, plateX, plateY, 0.99);
+  add(box(0.89, 0.4, 0.05, 0.015), dark, plateX, plateY, 0.997);
   join();
-  const plate = print(0.5, 0.225, [445, 200], (x) => x.drawImage(logo, 0, 0));
-  plate.position.set(-1.3, 1.21, 1.013);
+  // The logo keeps its own colours, whatever the light.
+  const logoMap = new THREE.Texture(logo);
+  logoMap.colorSpace = THREE.SRGBColorSpace;
+  logoMap.anisotropy = 8;
+  logoMap.needsUpdate = true;
+  const plate = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.69, 0.31),
+    new THREE.MeshBasicMaterial({
+      map: logoMap,
+      transparent: true,
+      toneMapped: false,
+    }),
+  );
+  plate.position.set(plateX, plateY, 1.025);
   group.add(plate);
 
   // Picture tube

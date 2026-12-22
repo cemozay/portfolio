@@ -1,12 +1,12 @@
-import { dither, draw2d, makeCanvas, type Picture } from "./core";
+import { draw2d, makeCanvas, type Picture } from "./core";
 
-/** Pictures for the windows, each in black and white and in color. */
+/** Pictures for the computer's screen. */
 export interface Art {
-  photo: [Picture, Picture];
-  frames: [Picture, Picture];
-  wappi: [Picture, Picture];
+  photo: Picture;
+  frames: Picture;
+  wappi: Picture;
   logo: CanvasImageSource;
-  /** The site's own logo, for starting up. */
+  /** The site's own logo. */
   badge: CanvasImageSource;
 }
 
@@ -18,25 +18,15 @@ export function makeArt(
   logo: CanvasImageSource,
   badge: CanvasImageSource,
 ): Art {
-  // Twice the size it is shown at, except in dots, which must match the screen's.
-  const face = (size: number) => {
-    const canvas = makeCanvas(size, size);
-    draw2d(canvas).drawImage(portrait, 124, 72, 552, 552, 0, 0, size, size);
-    return canvas;
-  };
-  const wappi = drawWappi();
-  return {
-    photo: [dither(face(264), 1.25, 0.06), face(528)],
-    // The orange logo turns to mud in black and white, so it goes white first.
-    frames: [dither(drawFrames(logo, true), 1.3), drawFrames(logo, false)],
-    wappi: [dither(wappi, 1.2), wappi],
-    logo,
-    badge,
-  };
+  // Twice the size it is shown at.
+  const size = 528;
+  const photo = makeCanvas(size, size);
+  draw2d(photo).drawImage(portrait, 124, 72, 552, 552, 0, 0, size, size);
+  return { photo, frames: drawFrames(logo), wappi: drawWappi(), logo, badge };
 }
 
 /** The Frames logo over two rows of invented film posters. */
-function drawFrames(logo: CanvasImageSource, whiteLogo: boolean) {
+function drawFrames(logo: CanvasImageSource) {
   const canvas = makeCanvas(W, H);
   const x = draw2d(canvas);
   const posters = [
@@ -83,9 +73,7 @@ function drawFrames(logo: CanvasImageSource, whiteLogo: boolean) {
   x.font = '66px "Departure Mono"';
   x.textBaseline = "middle";
   x.fillText("Frames", 210, 100);
-  if (whiteLogo) x.filter = "brightness(0) invert(1)";
   x.drawImage(logo, 62, 24, 152, 152);
-  x.filter = "none";
   return canvas;
 }
 

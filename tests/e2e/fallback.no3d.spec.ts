@@ -41,6 +41,11 @@ test("each button shows its window's words under the buttons", async ({
 test("project pages show the phone's picture", async ({ page }) => {
   await page.goto("/en/work/wappi");
   await expect(page.locator('[data-still="phone-wappi"] img')).toBeVisible();
+  // Nothing to press, as there is no phone that could change its screen.
+  await expect(
+    page.getByText("Checking in at work with a QR code."),
+  ).toBeVisible();
+  await expect(page.locator("main button")).toHaveCount(0);
 });
 
 test("without the 3D both projects are listed one after the other", async ({
@@ -51,4 +56,6 @@ test("without the 3D both projects are listed one after the other", async ({
   expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
   await expect(page.locator("#w-frames")).toHaveCSS("opacity", "1");
   await expect(page.locator("#w-wappi")).toHaveCSS("opacity", "1");
+  for (const line of await page.locator("#work li").all())
+    await expect(line).toHaveCSS("opacity", "1");
 });

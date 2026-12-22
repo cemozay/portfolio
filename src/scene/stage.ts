@@ -3,14 +3,14 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { animate } from "motion";
-import type { AppId, WindowId } from "@/data/site";
+import { projects, type AppId, type WindowId } from "@/data/site";
 import {
   appAt,
   copied,
   diskIn,
   lift,
   lightAlong,
-  shotScroll,
+  screenAt,
   travel,
 } from "@/lib/work";
 import { makeArt } from "./art";
@@ -22,8 +22,8 @@ import { makeDisks } from "./disks";
 import { makeKeyboard } from "./keyboard";
 import { createOS, SCREEN_H, SCREEN_W, type ScreenText } from "./os";
 import { makePhone, makeStand, phonePicture } from "./phone";
-import { wappiStandIn } from "./standin";
-import { aim, between, viewOf, type Frame, type View } from "./views";
+import { drawScreens } from "./standin";
+import { aim, between, lean, viewOf, type Frame, type View } from "./views";
 
 export interface StageOptions {
   canvas: HTMLCanvasElement;
@@ -64,11 +64,18 @@ export async function createStage(options: StageOptions) {
   const styles = getComputedStyle(document.documentElement);
   const css = (name: string) => styles.getPropertyValue(name).trim();
   const home = page.kind === "home";
-  const [portrait, logo, badge, framesShot] = await Promise.all([
+  const screensOf = async (app: AppId) => {
+    if (!home && page.app !== app) return [];
+    const { shots } = projects[app];
+    if (!shots.length) return drawScreens(app);
+    return (await Promise.all(shots.map(loadImage))).map(phonePicture);
+  };
+  const [portrait, logo, badge, frames, wappi] = await Promise.all([
     home ? loadImage("/images/portrait.jpg") : null,
     home ? loadImage("/images/frames-logo.png") : null,
     home ? loadImage("/images/logo.webp") : null,
-    loadImage("/images/frames-home.jpg"),
+    screensOf("frames"),
+    screensOf("wappi"),
     document.fonts.load('22px "Departure Mono"', "aÖ"),
   ]);
   if (signal.aborted) return null;
@@ -203,10 +210,8 @@ export async function createStage(options: StageOptions) {
   if (disks) scene.add(disks.group);
   await pause();
   if (gone()) return null;
-  const phone = makePhone(
-    { frames: phonePicture(framesShot), wappi: wappiStandIn() },
-    text.titles,
-  );
+  const screens = { frames, wappi };
+  const phone = makePhone(screens, text.titles);
   phone.group.rotation.order = "YXZ";
   const stand = makeStand();
   stand.position.set(PHONE_X, 0, 1.2);
@@ -219,6 +224,28 @@ export async function createStage(options: StageOptions) {
   // Shaders are the slowest part; where the browser can, it prepares them aside.
   await renderer.compileAsync(scene, camera);
   if (gone()) return null;
+  // The first time anything is drawn it goes to the graphics card, which is slow.
+  // So draw one thing at a time, very small and still out of sight.
+  renderer.setSize(64, 64, false);
+  await pause();
+  if (gone()) return null;
+  aim(
+    camera,
+    viewOf(home ? "computer" : "phone", { x: 32, y: 32, unit: 8 }),
+    64,
+    64,
+  );
+  const things = scene.children.filter(
+    (thing) => thing instanceof THREE.Mesh || thing instanceof THREE.Group,
+  );
+  for (const thing of things) thing.visible = false;
+  for (const thing of things) {
+    thing.visible = true;
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    await pause();
+    if (gone()) return null;
+  }
 
   // The page decides where things are: each view is framed by the place of its
   // still picture (see Still.tsx), so the two can't disagree.
@@ -251,9 +278,12 @@ export async function createStage(options: StageOptions) {
   }
 
   function measure() {
+    const before = [width, height].join();
     width = canvas.clientWidth || 1;
     height = canvas.clientHeight || 1;
-    renderer.setSize(width, height, false);
+    // Even to the same size, this empties the canvas and waits for the graphics.
+    if ([width, height].join() !== before)
+      renderer.setSize(width, height, false);
     const atPhone = frameOf("phone", PHONE_UNITS);
     views = {
       computer: viewOf("computer", frameOf("computer", COMPUTER_UNITS)),
@@ -348,6 +378,7 @@ export async function createStage(options: StageOptions) {
   canvas.dataset.app = shown;
   function show(next: AppId) {
     shown = next;
+    at = -1;
     canvas.dataset.app = next;
   }
   function setApp(next: AppId) {
@@ -385,6 +416,10 @@ export async function createStage(options: StageOptions) {
   /** Where the camera is: 0 at the computer, 1 at the drive, 2 at the phone. */
   let place: number | null = null;
   let held: number | null = null;
+  /** The phone's screen: the one asked for on a project's page, and where the
+   * phone is, between two numbers while one swipes to the next. */
+  let asked = 0;
+  let at = 0;
   /** How far through Work the light on the cable is; it runs, never jumps. */
   let sent: number | null = null;
   let phonePose = "";
@@ -457,17 +492,21 @@ export async function createStage(options: StageOptions) {
   }
 
   function movePhone(scroll: number, seconds: number) {
-    let read = clamp(scroll / (height * 0.6), 0, 1);
+    let screen = asked;
     let up = 1;
     if (work) {
       const progress =
         (scroll - work.start) / Math.max(1, work.end - work.start);
       setApp(appAt(progress));
-      read = shotScroll(shown, progress);
+      screen = screenAt(shown, progress, screens[shown].length);
       if (!reduced) up = lift(progress);
     }
     held = reduced ? up : lerp(held ?? up, up, 1 - Math.exp(-seconds * 7));
-    phone.draw(shown, read, os?.color ?? 1);
+    // It swipes to another screen, but another app's is simply there.
+    if (at < 0 || reduced || Math.abs(screen - at) < 0.003) at = screen;
+    else at = lerp(at, screen, 1 - Math.exp(-seconds * 13));
+    phone.draw(shown, at);
+    canvas.dataset.screen = String(screen);
     phone.uniforms.on.value = clamp(held * 1.6 - 0.3, 0, 1);
     phone.uniforms.sheen.value = pointer.smoothX * 0.35 + Math.sin(turn) * 0.6;
     const float = reduced ? 0 : Math.sin(time * 1.1) * 0.03 * held;
@@ -535,13 +574,17 @@ export async function createStage(options: StageOptions) {
       computer.uniforms.on.value = switchedOn;
     }
 
-    // The visitor's head moves a little with the pointer.
-    view.away.x += pointer.smoothX * 0.7;
-    view.away.y -= pointer.smoothY * 0.4;
-    aim(camera, view, width, height);
+    const leaning = lean(view, pointer.smoothX, pointer.smoothY);
+    aim(camera, leaning, width, height);
     renderer.render(scene, camera);
   }
-  renderer.setAnimationLoop(frame);
+  // Ready once there is something to see and to click on.
+  await new Promise<void>((drawn) =>
+    renderer.setAnimationLoop((now) => {
+      frame(now);
+      drawn();
+    }),
+  );
 
   return {
     open(id: WindowId) {
@@ -551,6 +594,10 @@ export async function createStage(options: StageOptions) {
       // An app's window opens once its disk is in.
       if (isApp(id) && !reduced && scrollY < height) waiting = id;
       else os?.open(id);
+    },
+    /** Swipes a project page's phone to another of the app's screens. */
+    show(screen: number) {
+      asked = screen;
     },
   };
 }

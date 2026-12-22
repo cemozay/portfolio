@@ -2,7 +2,9 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { jobs, site, skills, spoken } from "@/data/site";
 import styles from "./About.module.css";
+import DottedPicture from "./DottedPicture";
 import PrintedRows from "./PrintedRows";
+import Typed from "./Typed";
 import Window from "./Window";
 
 export default function About() {
@@ -15,19 +17,23 @@ export default function About() {
   return (
     <section id="about" className={styles.about}>
       <div className={styles.menu}>
-        <h2>{nav("about")}</h2>
+        <h2>
+          <Typed>{nav("about")}</Typed>
+        </h2>
       </div>
       <div className={styles.desktop}>
         <div className={styles.column}>
           <Window title={windows("me")}>
             <div className={styles.me}>
-              <Image
-                src="/images/portrait-large.jpg"
-                alt={site.name}
-                width={1200}
-                height={1200}
-                sizes="(max-width: 520px) 90vw, (min-width: 1600px) 27vw, 340px"
-              />
+              <DottedPicture>
+                <Image
+                  src="/images/portrait-large.jpg"
+                  alt={site.name}
+                  width={1200}
+                  height={1200}
+                  sizes="(max-width: 520px) 90vw, (min-width: 1600px) 27vw, 340px"
+                />
+              </DottedPicture>
               <p>{t("text")}</p>
             </div>
           </Window>
@@ -70,7 +76,12 @@ export default function About() {
             <div className={styles.contact}>
               <p>{contact("text")}</p>
               <div>
-                <a href={site.linkedin} rel="me" className={styles.main}>
+                <a
+                  href={site.linkedin}
+                  rel="me"
+                  className={styles.main}
+                  data-blink
+                >
                   LinkedIn
                 </a>
                 <a href={site.github} rel="me">
