@@ -12,7 +12,7 @@ test.describe("without JavaScript", () => {
     const about = page.locator("#about");
     for (const text of [
       "I’m a full-stack developer, now building Frames",
-      "Electrical Engineering",
+      "2021 – 2025",
       "Yıldız Technical University",
       "IEEE YTU",
       "Saint Benoît French High School",
