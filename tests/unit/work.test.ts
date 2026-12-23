@@ -9,6 +9,7 @@ import {
   onPhone,
   progressFor,
   screenAt,
+  stepFrom,
   storyStart,
   travel,
 } from "@/lib/work";
@@ -56,6 +57,25 @@ test("the place to scroll to for a screen shows that screen", () => {
         expect(screenAt(app, progress, count)).toBe(screen);
         expect(lift(progress)).toBe(1);
       }
+});
+
+test("one scroll goes from each screen to the next, and back", () => {
+  for (const app of apps) {
+    const place = (screen: number) => progressFor(app, screen, 4);
+    for (const screen of [0, 1, 2]) {
+      expect(stepFrom(place(screen), 1, 4)).toBe(place(screen + 1));
+      expect(stepFrom(place(screen + 1), -1, 4)).toBe(place(screen));
+    }
+    // Then the phone goes back to sleep, and the page scrolls on as always.
+    const before = stepFrom(place(0), -1, 4)!;
+    expect(lift(before)).toBeCloseTo(0);
+    expect(stepFrom(before, -1, 4)).toBeNull();
+    expect(stepFrom(before, 1, 4)).toBe(place(0));
+    const after = stepFrom(place(3), 1, 4)!;
+    expect(stepFrom(after, 1, 4)).toBeNull();
+    expect(after).toBeGreaterThan(place(3));
+    expect(stepFrom(storyStart(app), 1, 4)).toBeNull();
+  }
 });
 
 test("both apps have the same story, one step after the other", () => {

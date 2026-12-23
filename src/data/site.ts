@@ -78,11 +78,30 @@ export const jobs: { id: JobId; from: string; to: string | null }[] = [
   { id: "saintBenoit", from: "2016", to: "2021" },
 ];
 
-export const skills = {
-  web: ["React", "Next.js", "Vue.js", "TypeScript"],
-  mobile: ["React Native", "Expo", "Unity"],
-  server: ["Node.js", "Firebase", "PostgreSQL", "MSSQL", "ColdFusion"],
-  tools: ["Git"],
+/** Each skill, and the apps or places it was used for. */
+export const skills: Record<
+  "web" | "mobile" | "server" | "tools",
+  Record<string, (AppId | JobId)[]>
+> = {
+  web: {
+    React: ["frames"],
+    "Next.js": ["frames"],
+    "Vue.js": ["workcube"],
+    TypeScript: ["frames"],
+  },
+  mobile: {
+    "React Native": ["frames", "wappi"],
+    Expo: ["frames"],
+    Unity: ["ieee"],
+  },
+  server: {
+    "Node.js": ["frames"],
+    Firebase: ["frames"],
+    PostgreSQL: ["workcube"],
+    MSSQL: ["workcube"],
+    ColdFusion: ["workcube"],
+  },
+  tools: { Git: ["frames", "wappi"] },
 };
 
 export const spoken: {

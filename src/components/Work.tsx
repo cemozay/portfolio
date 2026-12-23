@@ -13,7 +13,8 @@ import { appIds, type AppId } from "@/data/site";
 import { drawOutlines, OUTLINES } from "@/lib/outlines";
 import { reducedMotion, steps } from "@/lib/steps";
 import { appNow, scrollToWork } from "@/lib/go";
-import { progressFor, screenAt } from "@/lib/work";
+import { onSteps } from "@/lib/stepping";
+import { appAt, progressFor, screenAt, stepFrom } from "@/lib/work";
 import ProjectWindow from "./ProjectWindow";
 import { useScene } from "./SceneCanvas";
 import Still from "./Still";
@@ -77,7 +78,18 @@ export default function Work() {
     };
     update();
     addEventListener("scroll", update, { passive: true });
-    return () => removeEventListener("scroll", update);
+    const stop = onSteps(section.current!, (way, dry) => {
+      const { top, length } = range();
+      const progress = (scrollY - top) / length;
+      const { length: count } = projects.raw(`${appAt(progress)}.screens`);
+      const next = stepFrom(progress, way, count);
+      if (next !== null && !dry) scrollToWork(next);
+      return next !== null;
+    });
+    return () => {
+      removeEventListener("scroll", update);
+      stop();
+    };
   }, [pinned, projects]);
 
   // Outlines grow from the phone to the window, then its lines appear one by

@@ -63,6 +63,31 @@ test("the phone shows one whole screen at a time, each with its line", async ({
   }
 });
 
+test("one notch of the wheel is one screen on the phone", async ({ page }) => {
+  test.slow();
+  await page.goto("/en");
+  await ready(page);
+  await page.mouse.move(200, 300);
+  for (const [app, start] of [
+    ["frames", 0.247],
+    ["wappi", 0.776],
+  ] as const) {
+    await scrollTo(page, start);
+    const boxes = page.locator(`#w-${app} button`);
+    const shown = (screen: number) =>
+      expect(boxes.nth(screen)).toHaveAttribute("aria-pressed", "true");
+    await shown(0);
+    for (const screen of [1, 2, 3]) {
+      await page.mouse.wheel(0, 100);
+      await shown(screen);
+    }
+    for (const screen of [2, 1, 0]) {
+      await page.mouse.wheel(0, -100);
+      await shown(screen);
+    }
+  }
+});
+
 test("Tab goes from the Frames window on to the Wappi window", async ({
   page,
 }) => {

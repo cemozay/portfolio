@@ -1,12 +1,13 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { jobs, site, skills, spoken } from "@/data/site";
+import { jobs, projects, site, skills, spoken } from "@/data/site";
 import key from "./Key.module.css";
 import styles from "./About.module.css";
 import DottedPicture from "./DottedPicture";
 import PrintedRows from "./PrintedRows";
 import Typed from "./Typed";
 import Window from "./Window";
+import Wire from "./Wire";
 
 export default function About() {
   const t = useTranslations("about");
@@ -14,6 +15,10 @@ export default function About() {
   const contact = useTranslations("contact");
   const nav = useTranslations("nav");
   const groups = Object.keys(skills) as (keyof typeof skills)[];
+  const nameOf = (id: keyof typeof projects | (typeof jobs)[number]["id"]) =>
+    id in projects
+      ? windows(id as keyof typeof projects)
+      : t(`jobs.${id as (typeof jobs)[number]["id"]}.name`);
 
   return (
     <section id="about" className={styles.about} tabIndex={-1}>
@@ -56,26 +61,33 @@ export default function About() {
               {groups.map((group) => (
                 <div key={group}>
                   <dt>{t(`skillGroups.${group}`)}</dt>
-                  <dd>{skills[group].join(", ")}</dd>
+                  {Object.entries(skills[group]).map(([skill, places]) => (
+                    <dd key={skill}>
+                      {skill}{" "}
+                      <span className={styles.where}>
+                        {places.map(nameOf).join(", ")}
+                      </span>
+                    </dd>
+                  ))}
                 </div>
               ))}
               <div>
                 <dt>{t("spoken")}</dt>
-                <dd>
-                  {spoken
-                    .map(({ id, level }) => {
-                      const shown =
-                        level === "native" ? t("languages.native") : level;
-                      return `${t(`languages.${id}`)} (${shown})`;
-                    })
-                    .join(", ")}
-                </dd>
+                {spoken.map(({ id, level }) => (
+                  <dd key={id}>
+                    {t(`languages.${id}`)}{" "}
+                    <span>
+                      {level === "native" ? t("languages.native") : level}
+                    </span>
+                  </dd>
+                ))}
               </div>
             </dl>
           </Window>
           <Window id="contact" title={contact("title")}>
             <div className={styles.contact}>
               <p>{contact("text")}</p>
+              <Wire />
               <div>
                 <a href={site.linkedin} rel="me" className={key.key} data-blink>
                   LinkedIn

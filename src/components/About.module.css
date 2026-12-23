@@ -74,13 +74,11 @@
   border-top: 2px dotted var(--ink);
 }
 
-.jobs li:first-child,
-.facts > :first-child {
+.jobs li:first-child {
   padding-top: 0;
 }
 
-.jobs li:last-child,
-.facts > :last-child {
+.jobs li:last-child {
   padding-bottom: 0;
 }
 
@@ -99,29 +97,108 @@
   grid-column: 1 / -1;
 }
 
+/* A disk's contents, as an old computer lists them: folders, and what is in
+ * them. */
+.facts {
+  display: grid;
+  gap: 0.875rem;
+}
+
 .facts > div {
-  padding: 0.5rem 0;
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .facts dt {
-  color: var(--muted);
+  align-items: center;
+  display: flex;
+  font-family: var(--pixel);
+  font-size: 1.125rem;
+  gap: 0.625rem;
+  grid-column: 1 / -1;
+}
+
+.facts dt::before {
+  aspect-ratio: 11 / 9;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath fill='%231c1210' d='M1 0h4v1h5v1h1v6h-1v1H1V8H0V1h1z'/%3E%3Cpath fill='%23ff9d1c' d='M1 1h4v1h5v6H1z'/%3E%3Cpath fill='%23ffc873' d='M1 3h9v1H1z'/%3E%3C/svg%3E")
+    0 0 / 100% 100%;
+  content: "";
+  flex: none;
+  width: 22px;
 }
 
 .facts dd {
   font-weight: 500;
+  padding-left: calc(22px + 0.625rem);
+}
+
+.facts dd span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.contact {
+  display: grid;
+  gap: 1.125rem;
 }
 
 .contact p {
   font-size: 1.1875rem;
-  margin-bottom: 1.125rem;
 }
 
-.contact div {
+.contact > :last-child {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   font-family: var(--pixel);
   gap: 0.75rem 1.125rem;
+}
+
+/* Alone in its row, the list has room for one skill a line, on the branches of a
+ * tree, and for where each was used. */
+@media (max-width: 900px), (min-width: 1600px) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts dd {
+    position: relative;
+  }
+
+  .facts dd::before,
+  .facts dd::after {
+    border: 0 dotted var(--ink);
+    content: "";
+    left: 10px;
+    position: absolute;
+  }
+
+  .facts dd::before {
+    border-left-width: 2px;
+    height: 100%;
+    top: 0;
+  }
+
+  .facts dd:last-child::before {
+    height: 50%;
+  }
+
+  .facts dd::after {
+    border-top-width: 2px;
+    top: 50%;
+    width: 0.875rem;
+  }
+
+  .facts dd span {
+    float: right;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1599px) {
+  .where {
+    display: none;
+  }
 }
 
 /* Enough room to lay every window out side by side. */
@@ -156,39 +233,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* As tall as its neighbours, with the groups spread over that height. */
+  /* As tall as its neighbours. */
   .facts {
-    display: flex;
-    flex-direction: column;
-    font-size: 1.1875rem;
+    align-content: space-between;
+    font-size: 1.125rem;
     height: 100%;
   }
 
-  .facts > div {
-    flex: 1 0 auto;
-    padding: 0.875rem 0;
-  }
-
-  .facts > div + div {
-    border-top: 2px dotted var(--ink);
+  .facts dd {
+    line-height: 1.7;
   }
 
   /* It ends where the window about me does, so the words fill that room. */
   .contact {
     align-content: space-between;
-    display: grid;
-    gap: 2rem;
     height: 100%;
   }
 
   .contact p {
-    font: 2.25rem / 1.2 var(--pixel);
+    font: 1.75rem / 1.2 var(--pixel);
     letter-spacing: -0.03em;
-    margin: 0;
-  }
-
-  .contact div {
-    font-size: 1.25rem;
+    text-wrap: balance;
   }
 }
 

@@ -45,6 +45,28 @@ export function screenAt(app: AppId, progress: number, count: number) {
 export const progressFor = (app: AppId, screen = 0, count = 1) =>
   (BEGINS[app] + SCREENS + (screen / count) * (END - SCREENS) + 0.15) / LENGTH;
 
+/** Where one scroll down (1) or up (-1) leads while the phone shows an app: to
+ * its next screen or the one before, or past them all. Null where the page just
+ * scrolls. */
+export function stepFrom(progress: number, way: 1 | -1, count: number) {
+  const app = appAt(progress);
+  const [wakes, done] = [SCREENS - 0.35, END + 0.02].map(
+    (at) => (BEGINS[app] + at) / LENGTH,
+  );
+  if (progress < wakes || progress > done) return null;
+  const screens = Array.from({ length: count }, (_, i) =>
+    progressFor(app, i, count),
+  );
+  const stops = [wakes, ...screens, done];
+  // Scrolled to a whole pixel, a place is never exactly where it should be.
+  const near = 0.002;
+  return (
+    (way > 0
+      ? stops.find((stop) => stop > progress + near)
+      : stops.findLast((stop) => stop < progress - near)) ?? null
+  );
+}
+
 /** Where an app's disk starts to go in, with the camera at the computer. */
 export const storyStart = (app: AppId) =>
   app === "frames" ? 0 : (BEGINS[app] - 0.27) / LENGTH;
