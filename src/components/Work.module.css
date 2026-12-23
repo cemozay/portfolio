@@ -48,8 +48,8 @@
 
 /* Pinned: one project at a time, while the section scrolls past. */
 .work[data-pinned] {
-  /* One screen more than LENGTH in work.ts. */
-  height: 850vh;
+  /* One screen, and four to scroll for the whole story (see work.ts). */
+  height: 500vh;
 }
 
 .work[data-pinned] .inner {

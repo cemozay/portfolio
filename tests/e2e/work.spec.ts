@@ -72,7 +72,7 @@ test("Tab goes from the Frames window on to the Wappi window", async ({
   await shows(page, "frames", "wappi");
   await page.locator("#w-frames a").last().focus();
   await page.keyboard.press("Tab");
-  await expect(page.locator("#w-wappi a").first()).toBeFocused();
+  await expect(page.locator("#w-wappi button").first()).toBeFocused();
   await shows(page, "wappi", "frames");
   await expect(page.locator("#w-wappi")).toBeInViewport({ ratio: 1 });
 

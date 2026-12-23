@@ -18,7 +18,7 @@
     "wappi": "Wappi"
   },
   "screen": {
-    "me": ["Full-stack", "geliştirici"],
+    "me": ["Full-stack", "geliştirici", "Mobil ve web"],
     "copying": ["{app} telefona", "kopyalanıyor"]
   },
   "projects": {
@@ -51,11 +51,11 @@
         "Hızlıca kurum rehberine ulaş."
       ],
       "long": "Barkod okuyor, Bluetooth ile etiket basıyor, çalışanlar turnikeden QR kodla geçiyor.",
-      "role": "2024’ten beri Workcube’de küçük bir ekiple Wappi’yi geliştiriyoruz. İnsan kaynakları taleplerini, anlık bildirimleri ve etiket yazdırmayı ben geliştirdim. Mal kabul, lot ve irsaliye işlemlerinde de çalışıyorum."
+      "role": "2024’ten beri Wappi üzerinde çalışıyorum: önce Workcube’de küçük bir ekiple, şimdi yarı zamanlı. İnsan kaynakları taleplerini, anlık bildirimleri ve etiket yazdırmayı ben geliştirdim. Mal kabul, lot ve irsaliye işlemlerinde de çalışıyorum."
     }
   },
   "about": {
-    "text": "Workcube’de full-stack geliştiriciyim. 2022’de stajyer olarak başladım. Yazılıma Unity ile mobil oyunlar yaparak girdim. Yıldız Teknik Üniversitesi’nde Elektrik Mühendisliği okurken çalışmaya başladım. İş dışında oyun oynuyor, film ve dizi izliyorum.",
+    "text": "Full-stack geliştiriciyim. Şu sıralar Frames’i geliştiriyor, yarı zamanlı olarak da Wappi üzerinde çalışıyorum. 2022’den 2026’ya kadar Workcube’deydim. Stajyer olarak başladım, full-stack geliştirici olarak ayrıldım. Yazılıma Unity ile mobil oyunlar yaparak girdim. Yıldız Teknik Üniversitesi’nde Elektrik Mühendisliği okurken çalışmaya başladım. İş dışında oyun oynuyor, film ve dizi izliyorum.",
     "experience": "Deneyim",
     "skills": "Yetkinlikler",
     "spoken": "Diller",
@@ -63,7 +63,7 @@
     "jobs": {
       "workcube": {
         "name": "Workcube",
-        "role": "Full-stack geliştirici"
+        "role": "Stajyer, geliştirici, ardından full-stack geliştirici"
       },
       "ytu": {
         "name": "Yıldız Teknik Üniversitesi",

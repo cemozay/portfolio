@@ -43,9 +43,7 @@ export default function About() {
               {jobs.map(({ id, from, to }) => (
                 <li key={id}>
                   <b>{t(`jobs.${id}.name`)}</b>
-                  <time>
-                    {to === undefined ? from : `${from} – ${to ?? t("now")}`}
-                  </time>
+                  <time>{`${from} – ${to ?? t("now")}`}</time>
                   <span>{t(`jobs.${id}.role`)}</span>
                 </li>
               ))}
@@ -82,7 +80,11 @@ export default function About() {
                 <a href={site.linkedin} rel="me" className={key.key} data-blink>
                   LinkedIn
                 </a>
-                <a href={site.github} rel="me">
+                <a
+                  href={site.github}
+                  rel="me"
+                  className={`${key.key} ${key.light}`}
+                >
                   GitHub
                 </a>
               </div>

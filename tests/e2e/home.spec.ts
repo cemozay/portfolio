@@ -11,15 +11,15 @@ test.describe("without JavaScript", () => {
 
     const about = page.locator("#about");
     for (const text of [
-      "I’m a full-stack developer at Workcube",
+      "I’m a full-stack developer, now building Frames",
       "Electrical Engineering",
       "Yıldız Technical University",
       "IEEE YTU",
       "Saint Benoît French High School",
-      "2022 – present",
+      "2022 – 2026",
       "2016 – 2021",
       "PostgreSQL",
-      "Docker",
+      "ColdFusion",
       "French",
     ])
       await expect(about.getByText(text).first()).toBeVisible();

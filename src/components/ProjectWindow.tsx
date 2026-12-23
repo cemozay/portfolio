@@ -11,11 +11,14 @@ import Window from "./Window";
 export default function ProjectWindow({
   id,
   screen,
+  onPick,
   className,
 }: {
   id: AppId;
   /** The screen on the phone beside the window, if there is one. */
   screen?: number;
+  /** Shows another of the app's screens. */
+  onPick?: (screen: number) => void;
   className?: string;
 }) {
   const t = useTranslations("projects");
@@ -31,7 +34,7 @@ export default function ProjectWindow({
       {tech.length > 0 && (
         <p className={`${styles.text} ${styles.tech}`}>{tech.join(", ")}</p>
       )}
-      <PhoneScreens id={id} at={screen} />
+      <PhoneScreens id={id} at={screen} onPick={onPick} />
       <div className={styles.links}>
         <Link
           href={`/work/${id}`}

@@ -47,6 +47,17 @@ test("the place to scroll to for an app shows that app on the phone", () => {
   }
 });
 
+test("the place to scroll to for a screen shows that screen", () => {
+  for (const app of apps)
+    for (const count of [3, 4])
+      for (let screen = 0; screen < count; screen++) {
+        const progress = progressFor(app, screen, count);
+        expect(appAt(progress)).toBe(app);
+        expect(screenAt(app, progress, count)).toBe(screen);
+        expect(lift(progress)).toBe(1);
+      }
+});
+
 test("both apps have the same story, one step after the other", () => {
   for (const app of apps) {
     const story = during(app).filter(

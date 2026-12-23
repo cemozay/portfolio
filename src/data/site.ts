@@ -70,10 +70,10 @@ export function visibleLinks({ live, links }: Project) {
   );
 }
 
-/** `to: null` means it is still going on. Without `to`, only the start shows. */
-export const jobs: { id: JobId; from: string; to?: string | null }[] = [
-  { id: "workcube", from: "2022", to: null },
-  { id: "ytu", from: "2021" },
+/** `to: null` means it is still going on. */
+export const jobs: { id: JobId; from: string; to: string | null }[] = [
+  { id: "workcube", from: "2022", to: "2026" },
+  { id: "ytu", from: "2021", to: "2025" },
   { id: "ieee", from: "2021", to: "2024" },
   { id: "saintBenoit", from: "2016", to: "2021" },
 ];
@@ -81,8 +81,8 @@ export const jobs: { id: JobId; from: string; to?: string | null }[] = [
 export const skills = {
   web: ["React", "Next.js", "Vue.js", "TypeScript"],
   mobile: ["React Native", "Expo", "Unity"],
-  server: ["Node.js", "ColdFusion", "MSSQL", "PostgreSQL", "Firebase"],
-  tools: ["Git", "Docker", "n8n"],
+  server: ["Node.js", "Firebase", "PostgreSQL", "MSSQL", "ColdFusion"],
+  tools: ["Git"],
 };
 
 export const spoken: {

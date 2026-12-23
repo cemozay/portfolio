@@ -145,6 +145,10 @@ export default function Work() {
             <ProjectWindow
               id={id}
               screen={pinned ? screen : undefined}
+              onPick={(picked) => {
+                const { length } = projects.raw(`${id}.screens`);
+                scrollToWork(progressFor(id, picked, length));
+              }}
               className={styles.window}
             />
             <Still name={`phone-${id}`} placed={false} />

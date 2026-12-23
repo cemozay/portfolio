@@ -222,3 +222,22 @@ test("a window in front of the computer keeps its own clicks", async ({
   await page.mouse.move(691, 300);
   expect(await page.evaluate(() => document.body.style.cursor)).toBe("");
 });
+
+test("the boxes in a window bring up the app's screens", async ({ page }) => {
+  await page.goto("/en#work");
+  const canvas = page.locator("[data-scene] > canvas");
+  await expect(canvas).toHaveAttribute("data-ready", "true", {
+    timeout: 15_000,
+  });
+  const frames = page.locator("#w-frames");
+  // Also from the computer, before anything has been copied.
+  for (const [name, screen] of [
+    ["Rank it your way.", "3"],
+    ["Better with friends.", "1"],
+  ]) {
+    const box = frames.getByRole("button", { name });
+    await box.click();
+    await expect(box).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas).toHaveAttribute("data-screen", screen);
+  }
+});

@@ -16,7 +16,8 @@ export const smooth = (n: number) => {
   return k * k * (3 - 2 * k);
 };
 
-// Times are in screens scrolled. Work.module.css makes the section one longer.
+// Times are in steps of the scroll. How far one step is to scroll depends only on
+// the section's height, in Work.module.css: 500vh makes it about half a screen.
 const LENGTH = 7.5;
 /** When each chapter begins. */
 const BEGINS: Record<AppId, number> = { frames: 0, wappi: 3.97 };
@@ -29,7 +30,7 @@ const [SCREENS, END] = [1.7, 3.2];
 export const appAt = (progress: number): AppId =>
   progress * LENGTH < BEGINS.wappi - BACK ? "frames" : "wappi";
 
-/** Screens scrolled since that chapter began; less than 0 on the way back. */
+/** Steps scrolled since that chapter began; less than 0 on the way back. */
 const since = (progress: number) => progress * LENGTH - BEGINS[appAt(progress)];
 
 /** Which of an app's screens the phone shows. Each has an equal part of the
@@ -40,9 +41,9 @@ export function screenAt(app: AppId, progress: number, count: number) {
   return Math.min(count - 1, Math.floor(part * count));
 }
 
-/** Where the phone shows an app's first screen. */
-export const progressFor = (app: AppId) =>
-  (BEGINS[app] + SCREENS + 0.15) / LENGTH;
+/** Where the phone shows one of an app's `count` screens, or else its first. */
+export const progressFor = (app: AppId, screen = 0, count = 1) =>
+  (BEGINS[app] + SCREENS + (screen / count) * (END - SCREENS) + 0.15) / LENGTH;
 
 /** Where an app's disk starts to go in, with the camera at the computer. */
 export const storyStart = (app: AppId) =>

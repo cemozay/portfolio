@@ -121,11 +121,7 @@
   display: flex;
   flex-wrap: wrap;
   font-family: var(--pixel);
-  gap: 0.625rem 1.125rem;
-}
-
-.contact a:not([class]) {
-  padding: 0.5rem 0;
+  gap: 0.75rem 1.125rem;
 }
 
 /* Enough room to lay every window out side by side. */
@@ -175,6 +171,24 @@
 
   .facts > div + div {
     border-top: 2px dotted var(--ink);
+  }
+
+  /* It ends where the window about me does, so the words fill that room. */
+  .contact {
+    align-content: space-between;
+    display: grid;
+    gap: 2rem;
+    height: 100%;
+  }
+
+  .contact p {
+    font: 2.25rem / 1.2 var(--pixel);
+    letter-spacing: -0.03em;
+    margin: 0;
+  }
+
+  .contact div {
+    font-size: 1.25rem;
   }
 }
 

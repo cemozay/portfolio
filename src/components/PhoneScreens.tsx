@@ -7,10 +7,18 @@ import { useScene } from "./SceneCanvas";
 
 /**
  * One line for each screen of an app: all of them as a list, or only the line
- * of the screen on the phone now, if `at` says which. Screen readers always get
- * the whole list.
+ * of the screen on the phone now, if `at` says which, with a box to press for
+ * each. Screen readers always get the whole list.
  */
-export function PhoneScreens({ id, at }: { id: AppId; at?: number }) {
+export function PhoneScreens({
+  id,
+  at,
+  onPick,
+}: {
+  id: AppId;
+  at?: number;
+  onPick?: (screen: number) => void;
+}) {
   const lines: string[] = useTranslations("projects").raw(`${id}.screens`);
   const one = at !== undefined;
 
@@ -24,9 +32,15 @@ export function PhoneScreens({ id, at }: { id: AppId; at?: number }) {
         ))}
       </ol>
       {one && (
-        <div className={styles.marks} aria-hidden="true">
+        <div className={styles.marks}>
           {lines.map((line, i) => (
-            <i key={line} data-at={i === at || undefined} />
+            <button
+              key={line}
+              type="button"
+              aria-label={line}
+              aria-pressed={i === at}
+              onClick={() => onPick?.(i)}
+            />
           ))}
         </div>
       )}
