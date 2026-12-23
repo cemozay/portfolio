@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { jobs, projects, skills, spoken, visibleLinks } from "@/data/site";
 import en from "../../locales/en.json";
@@ -63,6 +64,14 @@ test("every screen on the phone has its line in both languages", () => {
       // Two lines at most in the project's window.
       for (const line of screens)
         expect(line.length, line).toBeLessThanOrEqual(60);
+    }
+});
+
+test("every screen has its drawing for the phone", () => {
+  for (const { shots } of Object.values(projects))
+    for (const shot of shots) {
+      const drawing = shot.replace(".webp", "-pixels.png");
+      expect(existsSync(`public${drawing}`), drawing).toBe(true);
     }
 });
 

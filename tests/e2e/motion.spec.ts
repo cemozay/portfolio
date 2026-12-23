@@ -34,7 +34,7 @@ test("with reduced motion everything is in place at once", async ({ page }) => {
   await page.goto("/en");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   for (const letter of await page.locator(letters).all())
-    await expect(letter).toHaveCSS("opacity", "1");
+    await expect(letter).toHaveCSS("visibility", "visible");
   await ready(page);
   for (const row of await page.locator("[data-jobs] > li").all())
     await expect(row).toHaveCSS("clip-path", "none");
@@ -59,7 +59,7 @@ test("the name is typed on the first load only", async ({ page }) => {
   await expect(page.locator(letters)).toHaveCount(14);
   const first = page.locator(letters).first();
   await expect(first).not.toHaveCSS("animation-name", "none");
-  await expect(page.locator(letters).last()).toHaveCSS("opacity", "1");
+  await expect(page.locator(letters).last()).toHaveCSS("visibility", "visible");
 
   await page.goto("/en/work/frames");
   await page.locator("header").getByRole("link").first().click();
@@ -225,4 +225,56 @@ test("the jobs are there when the page is opened at About", async ({
   await page.locator("[data-jobs]").scrollIntoViewIfNeeded();
   for (const row of await page.locator("[data-jobs] > li").all())
     await expect(row).toHaveCSS("clip-path", /^(none|inset\(0px( 0%.*)?\))$/);
+});
+
+for (const [name, from] of [
+  ["About me", 0],
+  ["About", 0],
+  ["Work", 1e6],
+] as const)
+  test(`the link "${name}" cuts to its section, past nothing in between`, async ({
+    page,
+  }) => {
+    await page.goto("/en");
+    await expect(page.locator("#work")).toHaveAttribute("data-pinned", "true");
+    await page.evaluate((top) => {
+      scrollTo({ top, behavior: "instant" });
+      const seen = new Set<number>();
+      Object.assign(window, { seen });
+      const look = () => {
+        seen.add(Math.round(scrollY));
+        requestAnimationFrame(look);
+      };
+      look();
+    }, from);
+    await page
+      .getByRole("link", { name, exact: true })
+      .first()
+      // The header is at the top of the page, out of sight from below.
+      .evaluate((link: HTMLElement) => link.click());
+    const place = name === "Work" ? "#work" : "#about";
+    await expect(page.locator(place)).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(`${place}$`));
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => [
+      ...(window as unknown as { seen: Set<number> }).seen,
+    ]);
+    expect(seen.length).toBeLessThanOrEqual(2);
+    const { y } = (await page.locator(place).boundingBox())!;
+    expect(Math.abs(y)).toBeLessThan(2);
+  });
+
+test("the opening text is typed on the first load, but not the buttons", async ({
+  page,
+}) => {
+  await page.goto("/en", { waitUntil: "commit" });
+  const letters = page.locator("h1 + p [aria-hidden] span");
+  await expect(letters.first()).toBeVisible();
+  const [first, last] = await letters.evaluateAll((all) =>
+    [all[0], all.at(-1)!].map((l) =>
+      parseFloat(getComputedStyle(l).animationDelay),
+    ),
+  );
+  expect(last - first).toBeGreaterThan(1);
+  await expect(letters.last()).toHaveCSS("visibility", "visible");
 });

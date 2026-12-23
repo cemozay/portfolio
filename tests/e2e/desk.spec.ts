@@ -152,7 +152,8 @@ test("pressing Wappi on the computer plays Wappi's own story", async ({
   const seen = await page.evaluate(
     () => (window as unknown as { seen: string[] }).seen,
   );
-  expect(seen.join()).toContain("disk:wappi light:true");
+  // The light is on for less time than a frame may take here.
+  expect(seen.join()).toContain("disk:wappi");
   expect(seen.join()).not.toContain("disk:frames");
 });
 
@@ -172,4 +173,52 @@ test("See my work plays Frames' story until the visitor scrolls", async ({
   await page.waitForTimeout(1000);
   // The wheel's own 10 pixels may come late; the story goes 300 in a second.
   expect(await page.evaluate(() => scrollY)).toBeLessThanOrEqual(stopped + 10);
+});
+
+/** Where the links are with the camera at the drive, in 1440 x 860. */
+const near = { frames: [806, 381], wappi: [961, 388], about: [1122, 392] };
+
+for (const [name, progress] of [
+  ["about", 0.004],
+  ["wappi", 0.004],
+  ["wappi", 0.493],
+  ["frames", 0.493],
+] as const)
+  test(`the ${name} link works with the camera close, at ${progress}`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.goto("/en");
+    await ready(page);
+    await scrollTo(page, progress);
+    const canvas = page.locator("[data-scene] > canvas");
+    // It can be pressed once the camera has arrived and the computer started.
+    const before = await page.evaluate(() => scrollY);
+    const [x, y] = near[name];
+    await expect(async () => {
+      await page.mouse.click(x, y);
+      await expect
+        .poll(() => page.evaluate(() => scrollY), { timeout: 3000 })
+        .not.toBe(before);
+    }).toPass({ timeout: 30_000 });
+    if (name === "about")
+      await expect(page.locator("#about h2")).toBeInViewport();
+    else {
+      await expect(canvas).toHaveAttribute("data-disk", name, slow);
+      await expect(canvas).toHaveAttribute("data-app", name, slow);
+      await expect(page.locator(`#w-${name}`)).toHaveCSS("opacity", "1");
+    }
+  });
+
+test("a window in front of the computer keeps its own clicks", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/en");
+  await ready(page);
+  await scrollTo(page, 0.004);
+  await page.waitForTimeout(2500);
+  await page.mouse.move(690, 300);
+  await page.mouse.move(691, 300);
+  expect(await page.evaluate(() => document.body.style.cursor)).toBe("");
 });

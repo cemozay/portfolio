@@ -16,7 +16,7 @@ export default function About() {
   const groups = Object.keys(skills) as (keyof typeof skills)[];
 
   return (
-    <section id="about" className={styles.about}>
+    <section id="about" className={styles.about} tabIndex={-1}>
       <div className={styles.menu}>
         <h2>
           <Typed>{nav("about")}</Typed>

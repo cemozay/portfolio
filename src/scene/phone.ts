@@ -12,53 +12,30 @@ import {
   roundedShape,
   screenTexture,
   slab,
-  type Picture,
 } from "./core";
 
-const W = 640;
-const H = 1000;
-const STATUS_BAR = 58;
-/** The room for the app itself. */
-const ROOM = H - STATUS_BAR;
-export const SHOT = { width: W, height: ROOM };
+/** Each of an app's pixels is 3 by 3 of the screen's; see scripts/pixels.mjs. */
+const DOT = 3;
+export const PIXELS = { width: 213, height: 314 };
+const STATUS_BAR = 19 * DOT;
+const W = PIXELS.width * DOT;
+const H = PIXELS.height * DOT + STATUS_BAR;
 
-// An early phone's coarse pixels in six tones of a sunset, whatever the app's
-// own colours are, and light sliding over the glass.
+// An early phone's screen: thin lines between coarse pixels, and light sliding
+// over the glass.
 const fragmentShader = /* glsl */ `
   varying vec2 u;
   uniform sampler2D t;
   uniform float sheen;
   uniform float on;
-  uniform vec3 tones[6];
-
-  float bayer(vec2 p) {
-    p = floor(mod(p, 4.));
-    vec2 a = mod(p, 2.);
-    vec2 b = floor(p / 2.);
-    float low = mod(a.x * 2. + a.y * 3. - a.x * a.y * 4., 4.);
-    float high = mod(b.x * 2. + b.y * 3. - b.x * b.y * 4., 4.);
-    return (low * 4. + high + .5) / 16. - .5;
-  }
-
-  vec3 toned(float l) {
-    vec3 color = tones[0];
-    for (int i = 1; i < 6; i++)
-      color = mix(color, tones[i], clamp(l - float(i - 1), 0., 1.));
-    return color;
-  }
 
   void main() {
-    vec2 p = u * vec2(320., 500.);
-    vec2 f = fwidth(p);
-    // Single pixels show only where they are big enough not to flicker.
-    float coarse = 1. - smoothstep(.55, .95, max(f.x, f.y));
-    vec3 seen = mix(texture2D(t, u).rgb,
-      texture2D(t, (floor(p) + .5) / vec2(320., 500.)).rgb, coarse);
-    float l = clamp((dot(seen, vec3(.3, .59, .11)) - .05) / .88, 0., 1.) * 5.;
-    float dotted = clamp(floor(l + bayer(p) * .7 + .5), 0., 5.);
-    vec3 color = toned(mix(l, dotted, coarse));
-    vec2 g = smoothstep(.42, .5, abs(fract(p) - .5));
-    color *= 1. - .14 * max(g.x, g.y) * (1. - smoothstep(.3, .6, max(f.x, f.y)));
+    vec3 color = texture2D(t, u).rgb;
+    vec2 p = u * vec2(213., 333.);
+    vec2 g = smoothstep(.38, .5, abs(fract(p) - .5));
+    // Only where the pixels are big enough for lines not to flicker.
+    float fine = smoothstep(.3, .6, max(fwidth(p.x), fwidth(p.y)));
+    color *= 1. - .16 * max(g.x, g.y) * (1. - fine);
     float d = u.x * .7 + u.y - .95 - sheen;
     float shine = .10 * smoothstep(.16, .0, abs(d));
     shine += .05 * smoothstep(.05, .0, abs(d - .3));
@@ -69,25 +46,11 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-const TONES = [
-  "#1c0f0b",
-  "#52230f",
-  "#a03f12",
-  "#ea6f1c",
-  "#fbb765",
-  "#fdf0d5",
-];
-/** A colour as the page has it; the shader writes to the screen as it is. */
-const rgb = (hex: string) =>
-  new THREE.Vector3(
-    ...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255),
-  );
-
 export type Phone = ReturnType<typeof makePhone>;
 
 /** The phone, 3 units high around its own middle. */
 export function makePhone(
-  screens: Partial<Record<AppId, Picture[]>>,
+  screens: Partial<Record<AppId, CanvasImageSource[]>>,
   titles: Record<AppId, string>,
 ) {
   const group = new THREE.Group();
@@ -135,12 +98,12 @@ export function makePhone(
   // Screen
   const canvas = makeCanvas(W, H);
   const x = draw2d(canvas);
+  x.imageSmoothingEnabled = false;
   const map = screenTexture(canvas);
   const uniforms = {
     t: { value: map },
     sheen: { value: 0 },
     on: { value: 1 },
-    tones: { value: TONES.map(rgb) },
   };
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(1.33, (1.33 * H) / W),
@@ -155,7 +118,7 @@ export function makePhone(
   function draw(app: AppId, at: number) {
     const pictures = screens[app];
     if (!pictures) return;
-    const left = Math.round((at % 1) * W);
+    const left = Math.round((at % 1) * PIXELS.width) * DOT;
     const now = new Date();
     const two = (n: number) => String(n).padStart(2, "0");
     const clock = `${two(now.getHours())}:${two(now.getMinutes())}`;
@@ -164,12 +127,14 @@ export function makePhone(
     if (key === shown) return;
     shown = key;
 
-    x.drawImage(pictures[first], -left, STATUS_BAR);
-    if (left) x.drawImage(pictures[first + 1], W - left, STATUS_BAR);
+    const place = (picture: CanvasImageSource, a: number) =>
+      x.drawImage(picture, a, STATUS_BAR, W, H - STATUS_BAR);
+    place(pictures[first], -left);
+    if (left) place(pictures[first + 1], W - left);
     x.fillStyle = "#fbfaf6";
     x.fillRect(0, 0, W, STATUS_BAR);
     x.fillStyle = "#14151a";
-    x.fillRect(0, STATUS_BAR - 4, W, 4);
+    x.fillRect(0, STATUS_BAR - DOT, W, DOT);
     x.font = '33px "Departure Mono"';
     x.textBaseline = "middle";
     x.textAlign = "left";
@@ -180,17 +145,6 @@ export function makePhone(
   }
 
   return { group, uniforms, draw };
-}
-
-/** Fits a whole screenshot on the phone's screen, in its own top colour. */
-export function phonePicture(image: HTMLImageElement) {
-  const canvas = makeCanvas(W, ROOM);
-  const x = draw2d(canvas);
-  x.drawImage(image, 0, 0, 1, 1, 0, 0, W, ROOM);
-  const size = Math.min(W / image.width, ROOM / image.height);
-  const [w, h] = [image.width * size, image.height * size];
-  x.drawImage(image, (W - w) / 2, (ROOM - h) / 2, w, h);
-  return canvas;
 }
 
 /** The phone's charging stand, at height 0. */

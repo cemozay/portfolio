@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { site } from "@/data/site";
-import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
+import PlaceLink from "./PlaceLink";
 import styles from "./Header.module.css";
 
 export default function Header() {
@@ -10,7 +10,7 @@ export default function Header() {
 
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.home}>
+      <PlaceLink place="top" className={styles.home}>
         <Image
           src="/images/logo.webp"
           alt={site.name}
@@ -19,9 +19,9 @@ export default function Header() {
           priority
           unoptimized
         />
-      </Link>
-      <Link href={{ pathname: "/", hash: "work" }}>{t("work")}</Link>
-      <Link href={{ pathname: "/", hash: "about" }}>{t("about")}</Link>
+      </PlaceLink>
+      <PlaceLink place="work">{t("work")}</PlaceLink>
+      <PlaceLink place="about">{t("about")}</PlaceLink>
       <LanguageSwitcher />
     </header>
   );

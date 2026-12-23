@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run tests/unit",
     "e2e": "playwright test",
+    "pixels": "node scripts/pixels.mjs",
     "stills": "node scripts/stills.mjs",
     "check:launch": "vitest run tests/launch"
   },

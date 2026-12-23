@@ -31,7 +31,6 @@ html {
   -webkit-text-size-adjust: 100%;
   /* Every size is in rem, so on a big monitor the whole page grows together. */
   font-size: max(100%, min(0.9vw, 1.8vh));
-  scroll-behavior: smooth;
 }
 
 body {
@@ -81,10 +80,4 @@ dd {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }

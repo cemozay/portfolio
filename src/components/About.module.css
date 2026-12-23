@@ -7,6 +7,11 @@
   z-index: 3;
 }
 
+/* Gets focus only from a link to it; that needs no outline. */
+.about:focus {
+  outline: none;
+}
+
 .about :focus-visible {
   outline-color: var(--ink);
 }

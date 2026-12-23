@@ -1,10 +1,25 @@
 import { useTranslations } from "next-intl";
 import { site } from "@/data/site";
-import { Link } from "@/i18n/navigation";
 import key from "./Key.module.css";
+import PlaceLink from "./PlaceLink";
 import Still from "./Still";
-import WorkLink from "./WorkLink";
 import styles from "./Hero.module.css";
+
+/** Words that are typed letter by letter on the first load; see the CSS. */
+function Letters({ children }: { children: string }) {
+  return (
+    <>
+      <span className={styles.aloud}>{children}</span>
+      <span aria-hidden="true">
+        {[...children].map((letter, i) => (
+          <span key={i} style={{ "--i": i } as React.CSSProperties}>
+            {letter}
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
 
 export default function Hero() {
   const t = useTranslations("hero");
@@ -14,26 +29,22 @@ export default function Hero() {
       <Still name="computer" />
       <div className={styles.text}>
         <h1>
-          <span className={styles.name}>{site.name}</span>
-          {/* The same name, typed letter by letter. */}
-          <span aria-hidden="true">
-            {[...site.name].map((letter, i) => (
-              <span key={i} style={{ "--i": i } as React.CSSProperties}>
-                {letter}
-              </span>
-            ))}
-          </span>
+          <Letters>{site.name}</Letters>
         </h1>
-        <p>{t("text")}</p>
+        <p>
+          <Letters>{t("text")}</Letters>
+        </p>
         <div className={styles.buttons}>
-          <WorkLink className={key.key}>{t("work")}</WorkLink>
-          <Link
-            href={{ pathname: "/", hash: "about" }}
+          <PlaceLink place="work" plays="frames" className={key.key} data-blink>
+            {t("work")}
+          </PlaceLink>
+          <PlaceLink
+            place="about"
             className={`${key.key} ${key.light}`}
             data-blink
           >
             {t("about")}
-          </Link>
+          </PlaceLink>
         </div>
       </div>
     </section>

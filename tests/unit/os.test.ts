@@ -85,14 +85,23 @@ test("a link lights up only while it is pointed at", () => {
   expect(os.draw(0)).toBe(false);
 });
 
-test("the computer starts up, then types the name", () => {
+test("the computer starts up, then types all its text", () => {
   const os = start(false);
   run(os, 0.5);
   expect(words).toEqual(["YCÖ"]);
   run(os, 3.5);
   expect(words).toContain("Yunus Cem");
   expect(words).toContain("Özay");
-  expect(typed).toBe("Yunus Cem Özay");
+  expect(words).toContain("c");
+  expect(typed).toBe("Yunus CemÖzayabc");
+});
+
+test("the text comes letter by letter, but the links are there at once", () => {
+  const os = start(false);
+  run(os, 1.9);
+  expect(words).toContain("Frames");
+  expect(words).not.toContain("Yunus Cem");
+  expect(words).not.toContain("a");
 });
 
 test("links that can't be seen yet can't be pressed", () => {

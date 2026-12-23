@@ -35,7 +35,7 @@ export default async function LocaleLayout({
   const locale = await pageLocale(params);
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth">
+    <html lang={locale}>
       <body>
         <NextIntlClientProvider>
           <Blink />

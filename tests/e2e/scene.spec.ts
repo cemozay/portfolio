@@ -72,11 +72,11 @@ test("leaving before the 3D has loaded leaves nothing behind", async ({
   page,
 }) => {
   const problems = watch(page);
-  await page.route("**/images/portrait.jpg", async (route) => {
+  await page.route("**/images/portrait-pixels.png", async (route) => {
     await new Promise((r) => setTimeout(r, 1500));
     await route.continue().catch(() => {});
   });
-  const asked = page.waitForRequest("**/images/portrait.jpg");
+  const asked = page.waitForRequest("**/images/portrait-pixels.png");
   await page.goto("/en", { waitUntil: "commit" });
   await asked;
   await page

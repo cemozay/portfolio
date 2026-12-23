@@ -29,7 +29,7 @@ import {
   type Place,
   type ScreenText,
 } from "./os";
-import { makePhone, makeStand, phonePicture } from "./phone";
+import { makePhone, makeStand } from "./phone";
 import { aim, between, lean, viewOf, type Frame, type View } from "./views";
 
 export interface StageOptions {
@@ -72,13 +72,14 @@ export async function createStage(options: StageOptions) {
   const styles = getComputedStyle(document.documentElement);
   const css = (name: string) => styles.getPropertyValue(name).trim();
   const home = page.kind === "home";
-  const screensOf = async (app: AppId) => {
-    if (!home && page.app !== app) return [];
-    const { shots } = projects[app];
-    return (await Promise.all(shots.map(loadImage))).map(phonePicture);
-  };
+  const pixels = (src: string) =>
+    loadImage(src.replace(/\.\w+$/, "-pixels.png"));
+  const screensOf = async (app: AppId) =>
+    home || page.app === app
+      ? Promise.all(projects[app].shots.map(pixels))
+      : [];
   const [portrait, frames, wappi] = await Promise.all([
-    home ? loadImage("/images/portrait.jpg") : null,
+    home ? pixels("/images/portrait.jpg") : null,
     screensOf("frames"),
     screensOf("wappi"),
     document.fonts.load('22px "Departure Mono"', "aÖ"),
@@ -89,6 +90,21 @@ export async function createStage(options: StageOptions) {
   const live = new AbortController();
   signal.addEventListener("abort", () => live.abort(), { once: true });
   const gone = () => live.signal.aborted;
+
+  /** Lets the graphics card finish. Changing the canvas's size would also wait
+   * for that, but with the whole page frozen. */
+  async function caughtUp() {
+    const done = context!.fenceSync(context!.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    context!.flush();
+    do await pause();
+    while (
+      done &&
+      !gone() &&
+      context!.getSyncParameter(done, context!.SYNC_STATUS) !==
+        context!.SIGNALED
+    );
+    context!.deleteSync(done);
+  }
 
   const renderer = new THREE.WebGLRenderer({ canvas, context });
   let sharpness = Math.min(devicePixelRatio, 2);
@@ -216,6 +232,7 @@ export async function createStage(options: StageOptions) {
   os?.first();
   // Shaders are the slowest part; where the browser can, it prepares them aside.
   await renderer.compileAsync(scene, camera);
+  await caughtUp();
   if (gone()) return null;
   // The first time anything is drawn it goes to the graphics card, which is slow.
   // So draw one thing at a time, very small and still out of sight.
@@ -236,7 +253,7 @@ export async function createStage(options: StageOptions) {
     thing.visible = true;
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
-    await pause();
+    await caughtUp();
     if (gone()) return null;
   }
 
@@ -302,24 +319,39 @@ export async function createStage(options: StageOptions) {
   const pointer = { x: 0, y: 0, smoothX: 0, smoothY: 0 };
   const ray = new THREE.Raycaster();
   const point = new THREE.Vector2();
-  const onControl = (e: Event) =>
-    e.target instanceof Element && !!e.target.closest("a, button");
-  /** The spot on the computer's screen under the pointer, if any. */
-  function screenSpot(e: MouseEvent): [number, number] | null {
-    if (!computer || scrollY > height || onControl(e)) return null;
-    point.set((e.clientX / width) * 2 - 1, 1 - (e.clientY / height) * 2);
+  /** Whether something of the page is in front of the desk there. */
+  const covered = (target: EventTarget | null) =>
+    !(target instanceof Element) ||
+    !!target.closest("a, button, article, header, #about");
+  /** The spot on the computer's screen at a point of the window, if any. */
+  function spotAt(
+    x: number,
+    y: number,
+    target: EventTarget | null,
+  ): [number, number] | null {
+    if (!computer || blank || covered(target)) return null;
+    point.set((x / width) * 2 - 1, 1 - (y / height) * 2);
     ray.setFromCamera(point, camera);
     const uv = ray.intersectObject(computer.screen)[0]?.uv;
     if (!uv) return null;
     // The same bend as in the tube's shader.
-    const x = uv.x - 0.5;
-    const y = uv.y - 0.5;
-    const bend = 1.02 + 0.07 * (x * x + y * y);
-    return [(x * bend + 0.5) * SCREEN_W, (0.5 - y * bend) * SCREEN_H];
+    const [a, b] = [uv.x - 0.5, uv.y - 0.5];
+    const bend = 1.02 + 0.07 * (a * a + b * b);
+    return [(a * bend + 0.5) * SCREEN_W, (0.5 - b * bend) * SCREEN_H];
+  }
+  const screenSpot = (e: MouseEvent) => spotAt(e.clientX, e.clientY, e.target);
+
+  /** Where the visitor's mouse is; a finger has no place until it presses. */
+  let mouse: { x: number; y: number } | null = null;
+  /** Shows the pointer on the computer's screen while the mouse is over it. */
+  function hover(spot: [number, number] | null) {
+    document.body.style.cursor = spot ? "none" : "";
+    if (spot) os?.move(...spot);
+    else os?.leave();
   }
 
   /** Where the visitor pressed the screen, until they let go. */
-  let pressed: { x: number; y: number } | null = null;
+  let pressed: { x: number; y: number; spot: [number, number] } | null = null;
   const listen = <K extends keyof WindowEventMap>(
     type: K,
     act: (e: WindowEventMap[K]) => void,
@@ -328,25 +360,24 @@ export async function createStage(options: StageOptions) {
     pointer.x = (e.clientX / width) * 2 - 1;
     pointer.y = (e.clientY / height) * 2 - 1;
     if (!os || e.pointerType !== "mouse") return;
-    const spot = screenSpot(e);
-    document.body.style.cursor = spot ? "none" : "";
-    if (spot) os.move(...spot);
-    else os.leave();
+    mouse = { x: e.clientX, y: e.clientY };
+    hover(screenSpot(e));
   });
   listen("pointerdown", (e) => {
-    const press = os && e.button === 0 && screenSpot(e);
-    pressed = press ? { x: e.clientX, y: e.clientY } : null;
+    const spot = os && e.button === 0 ? screenSpot(e) : null;
+    pressed = spot && { x: e.clientX, y: e.clientY, spot };
   });
   listen("mousedown", (e) => {
     if (screenSpot(e)) e.preventDefault();
   });
   // Like any link, it acts on letting go: a finger may be starting to scroll.
+  // What counts is where it was pressed, as the camera may still be moving.
   listen("pointerup", (e) => {
     if (!pressed) return;
     const moved = Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y);
-    const spot = moved < 10 ? screenSpot(e) : null;
+    const { spot } = pressed;
     pressed = null;
-    if (spot) os?.press(...spot);
+    if (moved < 10) os?.press(...spot);
   });
   listen("pointercancel", () => {
     pressed = null;
@@ -510,6 +541,11 @@ export async function createStage(options: StageOptions) {
     time += seconds;
     keepUp(since);
     const scroll = scrollY;
+    // After a cut to another part of the page, everything is simply there.
+    if (Math.abs(scroll - lastScroll) > height * 1.5)
+      place = sent = held = null;
+    const travelled = scroll !== lastScroll;
+    const before = place;
     const pace = reduced ? 0 : clamp((scroll - lastScroll) / 60, -1, 1);
     speed = lerp(speed, pace, 0.12);
     lastScroll = scroll;
@@ -519,6 +555,7 @@ export async function createStage(options: StageOptions) {
     const view = viewAt(scroll, seconds);
     if (!view) {
       if (!blank) renderer.clear();
+      if (!blank && mouse) hover(null);
       blank = true;
       return;
     }
@@ -539,6 +576,11 @@ export async function createStage(options: StageOptions) {
     const leaning = lean(view, pointer.smoothX, pointer.smoothY);
     aim(camera, leaning, width, height);
     renderer.render(scene, camera);
+    // The desk moved under a mouse that didn't.
+    if (mouse && (travelled || place !== before)) {
+      const { x, y } = mouse;
+      hover(spotAt(x, y, document.elementFromPoint(x, y)));
+    }
   }
   // Ready once there is something to see and to click on.
   await new Promise<void>((drawn) =>

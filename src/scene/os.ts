@@ -1,7 +1,7 @@
 // What the computer's screen shows, drawn on a canvas: a small old web page
 // whose links lead down the real one.
 import type { AppId } from "@/data/site";
-import { draw2d, makeCanvas } from "./core";
+import { makeCanvas } from "./core";
 
 export const SCREEN_W = 640;
 export const SCREEN_H = 480;
@@ -11,7 +11,7 @@ const SHARP = 2;
 const NAME = ["Yunus Cem", "Özay"];
 /** Seconds of starting up, and letters typed in a second. */
 const START_UP = 1.5;
-const TYPING = 16;
+const TYPING = 20;
 
 /** The pixel font is only sharp at multiples of 11 px. */
 const font = (size: 22 | 33 | 44 | 66) => `${size}px "Departure Mono"`;
@@ -27,6 +27,7 @@ const COPY_BLOCKS = 14;
 /** The glass hides a little of the screen's edges, so this has room to spare. */
 const MENU_BAR = 42;
 const PAGE = { x: 12, y: 52, w: 616, h: 416 };
+/** Each dot of the portrait is 2 by 2 here; see scripts/pixels.mjs. */
 const PHOTO = 264;
 
 /** A part of the page that the screen has a link to. */
@@ -68,9 +69,17 @@ export function createOS(options: {
   const x = canvas.getContext("2d")!;
   x.scale(SHARP, SHARP);
 
-  const size = PHOTO * SHARP;
-  const photo = makeCanvas(size, size);
-  draw2d(photo).drawImage(portrait, 124, 72, 552, 552, 0, 0, size, size);
+  /** What the computer types after starting up. */
+  const lines = [
+    ...NAME.map((words, i) => ({ words, y: 142 + i * 50, size: 44 as const })),
+    ...text.me.map((words, i) => ({
+      words,
+      y: 274 + i * 40,
+      size: 33 as const,
+    })),
+  ];
+  const all = lines.map(({ words }) => words).join("");
+  const nameEnds = NAME.join("").length;
 
   let dirty = true;
   /** Where the visitor's pointer is, if it is on the screen. */
@@ -80,7 +89,7 @@ export function createOS(options: {
   /** How many blocks the copy window's bar has, or null if it isn't open. */
   let copying: number | null = null;
   let copied: AppId = "frames";
-  /** How much of the name has been typed; it can't be typed twice. */
+  /** How many letters have been typed; nothing is typed twice. */
   let typed = Infinity;
 
   const rect = (fill: string, a: number, b: number, w: number, h: number) => {
@@ -115,19 +124,19 @@ export function createOS(options: {
       (l) => a > l.x && a < l.x + l.w && b > l.y - 6 && b < l.y + l.h + 6,
     );
 
-  function drawName(a: number, b: number) {
-    const count = Math.floor(typed);
-    const [first, last] = NAME;
-    const words = [
-      first.slice(0, count),
-      last.slice(0, Math.max(0, count - first.length - 1)),
-    ];
-    words.forEach((line, i) => write(line, a, b + i * 50, { size: 44 }));
-    if (count >= NAME.join(" ").length) return true;
-    const line = count > first.length ? 1 : 0;
-    const after = x.measureText(words[line]).width;
-    rect(ORANGE, a + 4 + after, b - 32 + line * 50, 20, 34);
-    return false;
+  /** As much as has been typed, with a block after the last letter. */
+  function drawTyped(a: number) {
+    let left = Math.floor(typed);
+    for (const { words, y, size } of lines) {
+      const part = words.slice(0, left);
+      write(part, a, y, { size });
+      left -= words.length;
+      if (left >= 0) continue;
+      const after = x.measureText(part).width;
+      const high = (size * 3) / 4;
+      rect(ORANGE, a + 4 + after, y - high + 1, size * 0.45, high + 1);
+      return;
+    }
   }
 
   function drawPage() {
@@ -141,16 +150,13 @@ export function createOS(options: {
     write("cemozay.com", a + w / 2, b + 25, { align: "center" });
     rect(INK, a, b + 34, w, 2);
 
-    x.drawImage(photo, a + 20, b + 56, PHOTO, PHOTO);
+    x.imageSmoothingEnabled = false;
+    x.drawImage(portrait, a + 20, b + 56, PHOTO, PHOTO);
     x.strokeStyle = INK;
     x.lineWidth = 2;
     x.strokeRect(a + 19, b + 55, PHOTO + 2, PHOTO + 2);
-    if (drawName(a + 306, b + 90)) {
-      stripes(a + 306, b + 158, 280, 5, 2);
-      text.me.forEach((line, i) =>
-        write(line, a + 306, b + 222 + i * 40, { size: 33 }),
-      );
-    }
+    drawTyped(a + 306);
+    if (typed >= nameEnds) stripes(a + 306, b + 158, 280, 5, 2);
 
     const aimed = cursor && linkAt(cursor.x, cursor.y);
     for (const link of links) {
@@ -237,12 +243,11 @@ export function createOS(options: {
   }
 
   function type(seconds: number) {
-    const name = NAME.join(" ");
-    if (typed >= name.length) return;
+    if (typed >= all.length) return;
     const before = Math.floor(typed);
     typed += Math.min(seconds * TYPING, 1);
     dirty = true;
-    if (Math.floor(typed) > before) onType?.(name[before]);
+    if (Math.floor(typed) > before) onType?.(all[before]);
   }
 
   return {
@@ -264,7 +269,6 @@ export function createOS(options: {
 
       x.imageSmoothingEnabled = false;
       x.drawImage(backdrop, 0, 0);
-      x.imageSmoothingEnabled = true;
       drawPage();
       drawCopy();
       drawMenuBar();

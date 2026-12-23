@@ -1,8 +1,9 @@
 import { animate } from "motion";
 import type { AppId } from "@/data/site";
 import type { Place } from "@/scene/os";
+import { openUp } from "./opening";
 import { reducedMotion } from "./steps";
-import { appAt, lerp, progressFor, smooth, storyStart } from "./work";
+import { appAt, lerp, progressFor, smooth, storyStart, travel } from "./work";
 
 function range() {
   const work = document.getElementById("work")!;
@@ -14,6 +15,12 @@ function range() {
 }
 
 const jump = (top: number) => scrollTo({ top, behavior: "instant" });
+/** Not a setting for the whole page: the browser would also glide on its own,
+ * while the page is still being put together, and end up elsewhere. */
+const glide = (top: number) =>
+  reducedMotion() ? jump(top) : scrollTo({ top, behavior: "smooth" });
+const topOf = (id: string) =>
+  document.getElementById(id)!.getBoundingClientRect().top + scrollY;
 
 /** Scrolls to a point in the pinned Work section, from 0 to 1. */
 export function scrollToWork(progress: number) {
@@ -36,16 +43,25 @@ function play(app: AppId) {
   playing?.stop();
   const { top, length } = range();
   const from = scrollY;
-  const [start, end] = [storyStart(app), progressFor(app)];
+  const now = (from - top) / length;
+  const end = progressFor(app);
+  let start = storyStart(app);
+  let approach = APPROACH;
+  // Pressed with the camera at the computer already, it starts at once, and
+  // doesn't repeat what has been seen of it.
+  if (now > 0 && travel(now) < 0.5) {
+    approach = 0;
+    if (now > start && now < end) start = now;
+  }
   const story = (end - start) * WHOLE;
   const touched = new AbortController();
-  const moving = animate(0, APPROACH + story, {
-    duration: APPROACH + story,
+  const moving = animate(0, approach + story, {
+    duration: approach + story,
     ease: "linear",
     onUpdate(time) {
-      const progress = (time - APPROACH) / story;
+      const progress = (time - approach) / story;
       // Both stories begin at the computer, so nobody sees Frames skipped.
-      if (progress <= 0) jump(lerp(from, top, smooth(time / APPROACH)));
+      if (progress < 0) jump(lerp(from, top, smooth(time / approach)));
       else jump(top + length * lerp(start, end, progress));
     },
     onComplete: () => stop(),
@@ -70,11 +86,24 @@ export const playable = () =>
   !!document.querySelector('[data-scene="ready"]') &&
   !reducedMotion();
 
+/**
+ * Goes to the top of the main page or to one of its sections. Far away, it cuts
+ * to it, like opening a window: on the way there the whole of Work would run
+ * past.
+ */
+export function goTo(place: "top" | "work" | "about") {
+  playing?.stop();
+  const top = place === "top" ? 0 : topOf(place);
+  if (Math.abs(top - scrollY) < innerHeight * 1.5) return glide(top);
+  jump(top);
+  openUp();
+}
+
 /** Takes the visitor to where a link on the computer's screen leads. */
 export function go(place: Place) {
-  if (place === "about") document.getElementById("about")!.scrollIntoView();
+  if (place === "about") goTo(place);
   else if (playable()) play(place);
   else if (document.querySelector("#work[data-pinned]"))
     scrollToWork(progressFor(place));
-  else document.getElementById(`w-${place}`)!.scrollIntoView();
+  else glide(topOf(`w-${place}`));
 }
