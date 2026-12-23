@@ -3,30 +3,36 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run tests/unit",
+    "e2e": "playwright test",
+    "pixels": "node scripts/pixels.mjs",
+    "stills": "node scripts/stills.mjs",
+    "check:launch": "vitest run tests/launch"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
-    "framer-motion": "^12.23.22",
-    "lucide-react": "^0.545.0",
-    "next": "15.5.7",
-    "next-intl": "^4.3.11",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "@fontsource/departure-mono": "5.2.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "next-intl": "4.17.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "autoprefixer": "^10.4.21",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.7",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.18",
-    "typescript": "^5"
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.188.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "sharp": "0.35.6",
+    "typescript": "~6.0",
+    "vitest": "5.1.2"
   }
 }

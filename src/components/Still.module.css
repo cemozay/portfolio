@@ -1,0 +1,77 @@
+.still {
+  pointer-events: none;
+}
+
+.still img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/*
+ * The 3D scene frames the desk by where these pictures are (see frameOf() in
+ * src/scene/stage.ts). --unit is one unit of the scene; the pictures are 15 by
+ * 7 and 5.4 by 4.4 units. The desk melts into the page at their edges.
+ */
+.computer,
+.phone {
+  mask:
+    linear-gradient(90deg, #0000, #000 18%, #000 82%, #0000),
+    linear-gradient(#000 78%, #0000);
+  mask-composite: intersect;
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.computer {
+  --unit: min(9.6vw, var(--screen) * 0.158);
+  height: calc(var(--unit) * 7);
+  left: 71%;
+  top: calc(var(--screen) * 0.5);
+  width: calc(var(--unit) * 15);
+}
+
+.phone {
+  --unit: min(14vw, var(--screen) * 0.215);
+  height: calc(var(--unit) * 4.4);
+  left: 72%;
+  top: calc(var(--screen) * 0.53);
+  width: calc(var(--unit) * 5.4);
+}
+
+.loose {
+  aspect-ratio: 3.1 / 4.4;
+  flex: none;
+  height: min(76svh, 37.5rem);
+  min-height: 20rem;
+}
+
+:global([data-scene="ready"]) .still[data-placed] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-scene="ready"]) .still[data-placed] {
+    transition: opacity 0.2s;
+  }
+}
+
+@media (max-width: 759px) {
+  .computer {
+    --unit: min(20.5vw, var(--screen) * 0.115);
+    left: 53%;
+    top: calc(var(--screen) * 0.68);
+    width: calc(var(--unit) * 7);
+  }
+
+  .phone {
+    --unit: calc(var(--screen) * 0.124);
+    left: 60%;
+    top: calc(var(--screen) * 0.335);
+  }
+
+  .loose {
+    height: 21.25rem;
+  }
+}

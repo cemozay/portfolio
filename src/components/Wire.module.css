@@ -1,0 +1,67 @@
+/* Drawn in dots, each a whole number of pixels. The cable takes the room there
+ * is between the two computers. */
+.wire {
+  --dot: round(0.2rem, 1px);
+  display: flex;
+  height: calc(27 * var(--dot));
+}
+
+.wire svg {
+  flex: none;
+  height: calc(23 * var(--dot));
+  shape-rendering: crispEdges;
+  width: calc(25 * var(--dot));
+}
+
+/* Down to the desk, along it, and up again. */
+.cable {
+  border: solid var(--ink);
+  border-width: 0 calc(2 * var(--dot)) calc(2 * var(--dot));
+  flex: 1;
+  margin: calc(19 * var(--dot)) calc(6 * var(--dot)) var(--dot);
+  position: relative;
+}
+
+.cable::before,
+.cable::after {
+  background: var(--ink);
+  content: "";
+  height: calc(2 * var(--dot));
+  position: absolute;
+  top: 0;
+  width: calc(8 * var(--dot));
+}
+
+.cable::before {
+  right: 100%;
+}
+
+.cable::after {
+  left: 100%;
+}
+
+.cable i {
+  background: #ffd27a;
+  border: var(--dot) solid var(--desk);
+  bottom: calc(-3 * var(--dot));
+  height: calc(4 * var(--dot));
+  left: calc(50% - 3 * var(--dot));
+  position: absolute;
+  width: calc(6 * var(--dot));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :has(> .wire):has(a:is(:hover, :focus-visible)) .cable i {
+    animation: run 0.9s steps(12) infinite;
+  }
+}
+
+@keyframes run {
+  from {
+    left: 0;
+  }
+
+  to {
+    left: calc(100% - 6 * var(--dot));
+  }
+}

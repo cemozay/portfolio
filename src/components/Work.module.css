@@ -1,0 +1,164 @@
+/* Gets focus only when "See my work" is pressed; that needs no outline. */
+.work:focus {
+  outline: none;
+}
+
+/* A plain list, unless pinned (below). */
+.inner {
+  background: radial-gradient(
+    50% 60% at 72% 50%,
+    var(--glow) 0,
+    var(--page) 78%
+  );
+  padding: clamp(1.75rem, 7vh, 4.375rem) var(--pad) 7.5rem;
+}
+
+.inner h2 {
+  position: relative;
+  font-size: clamp(1.625rem, 4vw, 3.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.project {
+  align-items: center;
+  display: flex;
+  gap: clamp(1.5rem, 6vw, 5.625rem);
+  justify-content: space-between;
+  min-height: min(80svh, 40rem);
+}
+
+.window {
+  flex: 0 1 40rem;
+  min-width: 0;
+}
+
+@media (max-width: 759px) {
+  .window {
+    flex: none;
+    width: 100%;
+  }
+
+  .project {
+    flex-direction: column-reverse;
+    min-height: 0;
+    padding: 2rem 0.5rem 2rem 0;
+  }
+}
+
+/* Pinned: one project at a time, while the section scrolls past. */
+.work[data-pinned] {
+  /* One screen, and four to scroll for the whole story (see work.ts). */
+  height: 500vh;
+}
+
+.work[data-pinned] .inner {
+  height: var(--screen);
+  overflow: clip;
+  padding: 0;
+  position: sticky;
+  top: 0;
+}
+
+.work[data-pinned] h2 {
+  left: var(--pad);
+  position: absolute;
+  top: clamp(1.375rem, 7vh, 4.375rem);
+  z-index: 2;
+}
+
+.work[data-pinned] .project {
+  display: block;
+  padding: 0;
+}
+
+.work[data-pinned] .window {
+  left: var(--pad);
+  position: absolute;
+  top: 54%;
+  /* Not transform: that belongs to the opening movement in Work.tsx. */
+  translate: 0 -50%;
+  width: min(46vw, 40rem);
+  z-index: 2;
+}
+
+/* The canvas is behind it then, with the desk. */
+:global([data-scene="ready"]) .work[data-pinned] .inner {
+  background: none;
+  z-index: 2;
+}
+
+/* Readable while the computer passes behind it. */
+:global([data-scene="ready"]) .work[data-pinned] h2 {
+  background: var(--page);
+  box-shadow: 0 0 0 0.5rem var(--page);
+}
+
+/* The outlines a window opens with; see outlines.ts. */
+.inner > [data-outline] {
+  border: 2px solid var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+/* Hidden, but the keyboard and screen readers can still reach it. */
+.work[data-pinned] .project:not([data-shown]) > * {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The scene draws the phone here too; see Still.module.css. */
+.work[data-pinned] [data-still] {
+  --unit: min(14vw, var(--screen) * 0.225);
+  height: calc(var(--unit) * 4.4);
+  left: 72%;
+  min-height: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+:global([data-scene="ready"]) .work[data-pinned] [data-still] {
+  opacity: 0;
+}
+
+@media (max-width: 759px) {
+  /* The phone gets whatever room the taller window leaves above it. */
+  .work[data-pinned] .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 0.875rem calc(var(--pad) + 0.5rem) 1.625rem var(--pad);
+  }
+
+  .work[data-pinned] h2 {
+    top: 1.375rem;
+  }
+
+  .work[data-pinned] .project {
+    display: contents;
+  }
+
+  .work[data-pinned] .window {
+    align-self: end;
+    grid-area: 2 / 1;
+    left: 0;
+    position: relative;
+    top: 0;
+    translate: none;
+    width: auto;
+  }
+
+  .work[data-pinned] [data-still] {
+    align-self: center;
+    grid-area: 1 / 1;
+    height: min(100%, var(--screen) * 0.535);
+    justify-self: center;
+    left: 10%;
+    position: relative;
+    top: 0;
+    transform: none;
+  }
+}

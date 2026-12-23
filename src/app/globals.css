@@ -1,116 +1,83 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 :root {
-  --background: #faf4e5;
-  --foreground: #0d0d0d;
-  --primary: #e67e22;
-  --accent: #f39c12;
-  --border: #e67e22;
-}
-
-.dark {
-  --background: #0d0d0d;
-  --foreground: #faf4e5;
-  --primary: #f39c12;
-  --accent: #e67e22;
-  --border: #f39c12;
+  /* The logo's cream, red, orange and amber on dark brown. */
+  --page: #1f0f0a;
+  --glow: #4a1c0c;
+  --text: #fdf0d5;
+  --heading: #fdf0d5;
+  --accent: #ff9507;
+  --line: #985228;
+  --ink: #1c1210;
+  --paper: #fdf6e6;
+  --muted: #645a4c;
+  --hover: #c8320a;
+  --red: #ff2a04;
+  --orange: #ff6207;
+  /* The computer's desktop, on its screen and behind About. */
+  --desk: #e4551b;
+  --desk-dot: #d84b13;
+  --pixel: "Departure Mono", monospace;
+  --reading: "IBM Plex Sans", sans-serif;
+  --pad: max(clamp(20px, 4.5vw, 4.5rem), (100vw - 112rem) / 2);
+  /* Height of the first screen; the 3D scene and its still pictures use it too. */
+  --screen: max(100svh, 600px);
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
+  -webkit-text-size-adjust: 100%;
+  /* Every size is in rem, so on a big monitor the whole page grows together. */
+  font-size: max(100%, min(0.9vw, 1.8vh));
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: "Space Mono", monospace;
-  line-height: 1.6;
-  overflow-x: hidden;
+  background: var(--page);
+  color: var(--text);
+  font: 1.0625rem/1.55 var(--reading);
+  overflow-x: clip;
 }
 
-/* Retro pixel border utility */
-.pixel-border {
-  border: 2px solid var(--border);
-  position: relative;
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
 }
 
-.pixel-border::before {
-  content: "";
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
-  border: 2px solid var(--border);
-  z-index: -1;
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
 }
 
-/* Scanline effect */
-.scanlines {
-  position: relative;
-  overflow: hidden;
+/* Pressed, or blinking before it acts (see Blink.tsx). */
+[data-blink]:active,
+[data-blink][data-lit] {
+  background: var(--paper) !important;
+  box-shadow: inset 0 0 0 2px var(--ink) !important;
+  color: var(--ink) !important;
 }
 
-.scanlines::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(transparent 50%, rgba(255, 152, 0, 0.03) 50%);
-  background-size: 100% 4px;
-  pointer-events: none;
-  z-index: 1;
+p {
+  text-wrap: pretty;
 }
 
-/* CRT flicker effect */
-.crt-flicker {
-  animation: flicker 0.15s infinite linear;
+h1,
+h2,
+h3 {
+  font-family: var(--pixel);
+  font-weight: 400;
 }
 
-/* Pixel glow effect */
-.pixel-glow {
-  animation: pixel-glow 2s ease-in-out infinite alternate;
+ul,
+dl,
+dd {
+  list-style: none;
+  padding: 0;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--background);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--primary);
-  border-radius: 0;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-/* Selection color */
-::selection {
-  background: var(--primary);
-  color: var(--background);
-}
-
-/* Smooth transitions */
-* {
-  transition: color 0.3s ease, background-color 0.3s ease,
-    border-color 0.3s ease;
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }

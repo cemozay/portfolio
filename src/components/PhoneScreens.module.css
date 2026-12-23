@@ -1,0 +1,110 @@
+.all ol,
+.one ol {
+  display: grid;
+  list-style: none;
+  padding: 0;
+}
+
+.all ol {
+  gap: 0.25rem;
+}
+
+/* A small square before each line, filled for the screen on the phone. */
+.all li {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.all li::before,
+.marks button::before {
+  border: 2px solid var(--ink);
+  content: "";
+  flex: none;
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.all li::before {
+  margin-top: 0.4em;
+}
+
+.all li[data-at]::before,
+.marks [aria-pressed="true"]::before {
+  background: var(--ink);
+}
+
+.marks button:hover:not([aria-pressed="true"])::before {
+  background: var(--accent);
+}
+
+.all button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+}
+
+.all button:hover,
+.all li[data-at] button {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+/* All lines share one place, so the window is always as tall as the longest. */
+.one {
+  border-top: 3px solid var(--ink);
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+}
+
+.all,
+.one {
+  font-size: clamp(1rem, 1.35vw, 1.1875rem);
+}
+
+.one li {
+  grid-area: 1 / 1;
+}
+
+.one li:not([data-at]) {
+  opacity: 0;
+}
+
+/* The boxes look small, but the room around them can be pressed too. */
+.marks {
+  display: flex;
+  margin: 0.125rem -0.25rem -0.375rem;
+}
+
+.marks button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  padding: 0.375rem 0.25rem;
+}
+
+.marks button::before {
+  height: 1rem;
+  width: 1rem;
+}
+
+@media (max-width: 759px) {
+  .one {
+    line-height: 1.4;
+    margin-top: 0.625rem;
+    padding-top: 0.5rem;
+  }
+
+  /* Beside the app's name, to leave more room for the phone. */
+  .marks {
+    margin: 0;
+    position: absolute;
+    right: 0.75rem;
+    top: 3.25rem;
+  }
+
+  .marks button {
+    padding: 0.75rem 0.5rem;
+  }
+}

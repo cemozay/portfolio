@@ -1,0 +1,9 @@
+/* A window's outline; its shadow covers everything the window hasn't reached. */
+.opening {
+  border: 3px solid var(--paper);
+  box-shadow: 0 0 0 200vmax var(--page);
+  inset: 38%;
+  pointer-events: none;
+  position: fixed;
+  z-index: 4;
+}

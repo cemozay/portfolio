@@ -1,61 +1,32 @@
-# 🎮 Cem Ozay - Retro Portfolio
+# cemozay.com
 
-Modern portfolio website with retro pixel art aesthetics. Built with Next.js 15, TypeScript, Tailwind CSS, and Framer Motion.
+The portfolio of Yunus Cem Özay, full-stack developer. One main page (an early colour Macintosh whose screen shows who I am and my work, then the projects on an old phone, then About and contact) and a page for each project: Frames and Wappi.
 
-## ✨ Features
+In English and Turkish: `/en`, `/tr`.
 
-- **🎨 Retro Design**: Pixel art aesthetics with modern web technologies
-- **🌙 Dark/Light Mode**: Toggle between themes with smooth transitions
-- **🌍 Internationalization**: English and Turkish language support
-- **📱 Responsive**: Mobile-first design that works on all devices
-- **🎭 Animations**: Smooth Framer Motion animations and retro effects
-- **📜 Scroll Snap**: Section-based scrolling with snap effects
-- **♿ Accessible**: Semantic HTML and ARIA labels for accessibility
-- **⚡ Performance**: Optimized with Next.js 15 and modern best practices
-- **📧 Contact Form**: Functional contact form with EmailJS integration
+## Built with
 
-## 🛠️ Tech Stack
+- Next.js 16 (App Router), React 19, TypeScript
+- next-intl for the two languages
+- Three.js for the computer and the phone, drawn on one canvas
+- Motion (motion.dev) for the page's own movement
+- Plain CSS modules
+- Vitest and Playwright for tests
 
-- **Framework**: Next.js 15 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Animations**: Framer Motion
-- **Internationalization**: next-intl
-- **Icons**: Lucide React
-- **Fonts**: Space Mono (Monospace)
-- **Email Service**: EmailJS
+The page works without JavaScript and without 3D: photographs of the objects stand in for them, and everything can be read and used with a keyboard or a screen reader. With reduced motion switched on, nothing moves.
 
-## 🌍 Internationalization
+There is no contact form and no email address on the site; the way to reach me is [LinkedIn](https://www.linkedin.com/in/yunuscemozay).
 
-The website supports multiple languages:
+## Running it
 
-- **English** (default): `/en`
-- **Turkish**: `/tr`
-
-Language files are located in the `locales/` directory:
-
-- `locales/en.json` - English translations
-- `locales/tr.json` - Turkish translations
-
-## 📱 Responsive Design
-
-The website is built with a mobile-first approach:
-
-- **Mobile**: 320px - 768px
-- **Tablet**: 768px - 1024px
-- **Desktop**: 1024px+
-
-## 🎭 Animations
-
-Animations are powered by Framer Motion:
-
-- **Page Transitions**: Smooth page-to-page transitions
-- **Scroll Animations**: Elements animate in on scroll
-- **Hover Effects**: Interactive hover states
-- **Loading States**: Retro loading animations
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build
+npm test           # unit tests (after a build)
+npm run e2e        # browser tests (after a build; uses the installed Chrome)
+```
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-Made with ❤️ and pixels by [Yunus Cem Özay](https://github.com/cemozay)
+MIT, see [LICENSE](LICENSE).

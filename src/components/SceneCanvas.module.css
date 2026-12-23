@@ -1,0 +1,27 @@
+.canvas {
+  display: block;
+  height: var(--screen);
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1;
+}
+
+.canvas[data-ready] {
+  opacity: 1;
+}
+
+/*
+ * While Work is pinned the desk runs on from one section to the next, so the
+ * canvas brings its own background and covers the sections'.
+ */
+.scene:has([data-pinned]) .canvas[data-ready] {
+  background: radial-gradient(
+    60% 65% at 71% 46%,
+    var(--glow) 0,
+    var(--page) 78%
+  );
+}

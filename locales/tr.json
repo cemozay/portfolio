@@ -1,203 +1,102 @@
 {
-  "common": {
-    "navigation": {
-      "home": "Ana Sayfa",
-      "about": "Hakkımda",
-      "contact": "İletişim"
-    },
-    "buttons": {
-      "aboutMe": "Beni Tanıyın",
-      "getInTouch": "İletişime Geç",
-      "viewCode": "Kodu Gör",
-      "sendMessage": "Mesaj Gönder"
-    },
-    "language": {
-      "changeLanguage": "Dili Değiştir",
-      "languages": {
-        "en": "English",
-        "tr": "Türkçe",
-        "fr": "Français"
-      }
-    }
+  "nav": {
+    "work": "Projeler",
+    "about": "Hakkımda",
+    "language": "Dil"
   },
-  "home": {
-    "hero": {
-      "title": "Merhaba, Ben Yunus Cem",
-      "subtitle": "Full-Stack Developer",
-      "description": "Modern web ve mobil uygulamalar geliştiriyorum. Temiz koda ve pixel-perfect tasarımlara tutkuluyum."
+  "meta": {
+    "description": "Yunus Cem Özay, full-stack geliştirici. Mobil ve web uygulamalarını veritabanından mağaza yayınına kadar geliştiriyor."
+  },
+  "hero": {
+    "text": "Full-stack geliştiriciyim. Mobil ve web uygulamalarını veritabanından mağaza yayınına kadar geliştiriyorum.",
+    "work": "Projelerim",
+    "about": "Hakkımda"
+  },
+  "windows": {
+    "me": "Ben",
+    "frames": "Frames",
+    "wappi": "Wappi"
+  },
+  "screen": {
+    "me": ["Full-stack", "geliştirici", "Mobil ve web"],
+    "copying": ["{app} telefona", "kopyalanıyor"]
+  },
+  "projects": {
+    "soon": "Yakında",
+    "see": "Projeyi incele",
+    "next": "Sıradaki proje: {name}",
+    "role": "Projedeki rolüm",
+    "links": {
+      "appStore": "App Store",
+      "googlePlay": "Google Play",
+      "web": "Web sitesi"
     },
-    "featuredProjects": {
-      "title": "Öne Çıkan Projeler",
-      "subtitle": "Son çalışmalarımdan bazıları"
+    "frames": {
+      "short": "Film ve dizi severler için sosyal bir uygulama. İzlediklerini puanla, yorumla, takip et. iOS’te ve web’de.",
+      "screens": [
+        "Puanla. İncele.",
+        "Arkadaşlarla daha güzel.",
+        "Gün be gün.",
+        "İstediğin gibi sırala."
+      ],
+      "long": "Başka bir uygulamadan mı geliyorsun? Letterboxd, Trakt, IMDb veya TV Time geçmişini Frames’e taşı.",
+      "role": "Frames’i ben başlattım, iki kişi geliştiriyoruz. Uygulamada giriş sistemini, diğer servislerden veri aktarmayı ve verileri dışa aktarmayı ben yaptım. Web sitesinin büyük kısmını da ben yazıyorum."
     },
-    "skills": {
-      "title": "Teknolojiler",
-      "subtitle": "Çalıştığım teknolojiler",
-      "categories": {
-        "all": "Tümü",
-        "frontend": "Front-end",
-        "backend": "Back-end",
-        "mobile": "Mobil",
-        "tools": "Araçlar"
-      }
+    "wappi": {
+      "short": "Workcube ERP’nin mobil uygulaması. Depo ekipleri stok işlemlerini, çalışanlar izin ve harcama taleplerini telefondan yapıyor.",
+      "screens": [
+        "Olay ve duyurulardan haberdar ol.",
+        "İnsan kaynakları taleplerini oluştur.",
+        "Depo hareketlerini yönet.",
+        "Hızlıca kurum rehberine ulaş."
+      ],
+      "long": "Barkod okuyor, Bluetooth ile etiket basıyor, çalışanlar turnikeden QR kodla geçiyor.",
+      "role": "2024’ten beri Wappi üzerinde çalışıyorum: önce Workcube’de küçük bir ekiple, şimdi yarı zamanlı. İnsan kaynakları taleplerini, anlık bildirimleri ve etiket yazdırmayı ben geliştirdim. Mal kabul, lot ve irsaliye işlemlerinde de çalışıyorum."
     }
   },
   "about": {
-    "title": "Hakkımda",
-    "subtitle": "Kısa bir tanıtım",
-    "description": "Web, mobil ve oyun geliştirme deneyimine sahip tutkulu bir full-stack geliştiriciyim. Programlamaya Unity ile mobil oyunlar geliştirerek başladım; şimdi modern teknolojilerle çalışıyorum.",
-    "education": {
-      "title": "Eğitim",
-      "items": {
-        "university": {
-          "degree": "Elektrik Mühendisliği",
-          "school": "Yıldız Teknik Üniversitesi",
-          "year": "2021"
-        },
-        "highschool": {
-          "degree": "Lise Diploması",
-          "school": "Saint Benoît Fransız Lisesi",
-          "year": "2016 - 2021"
-        }
+    "text": "Full-stack geliştiriciyim. Şu sıralar Frames’i geliştiriyor, yarı zamanlı olarak da Wappi üzerinde çalışıyorum. 2022’den 2026’ya kadar Workcube’deydim. Stajyer olarak başladım, full-stack geliştirici olarak ayrıldım. Yazılıma Unity ile mobil oyunlar yaparak girdim. Yıldız Teknik Üniversitesi’nde Elektrik Mühendisliği okurken çalışmaya başladım. İş dışında oyun oynuyor, film ve dizi izliyorum.",
+    "experience": "Deneyim",
+    "skills": "Yetkinlikler",
+    "spoken": "Diller",
+    "now": "halen",
+    "jobs": {
+      "workcube": {
+        "name": "Workcube",
+        "role": "Stajyer, geliştirici, ardından full-stack geliştirici"
+      },
+      "ytu": {
+        "name": "Yıldız Teknik Üniversitesi",
+        "role": "Elektrik Mühendisliği"
+      },
+      "ieee": {
+        "name": "IEEE YTÜ",
+        "role": "Computer Society, Unity ile mobil oyun geliştirme"
+      },
+      "saintBenoit": {
+        "name": "Saint Benoît Fransız Lisesi",
+        "role": "Lise"
       }
     },
-    "experience": {
-      "title": "Deneyim",
-      "current": "Güncel",
-      "items": {
-        "fullstack": {
-          "title": "Full-Stack Developer",
-          "company": "Workcube Türkiye",
-          "period": "Ekim 2023 - Güncel",
-          "description": "ColdFusion, MSSQL, PostgreSQL ve Vue.js kullanarak full stack geliştirme. Ölçeklenebilir web ve mobil uygulamalar geliştirme, RESTful API'lar geliştirme ve sistem performansını optimize etme. Wappi mobil uygulamasının geliştirilmesine katkıda bulundum."
-        },
-        "junior": {
-          "title": "Junior Yazılım Geliştirici",
-          "company": "Workcube Türkiye",
-          "period": "Şubat 2022 - Eylül 2023",
-          "description": "Stajyer olarak başladım ve üç ay içinde Junior Yazılım Geliştirici pozisyonuna yükseldim. ColdFusion ve MSSQL kullanarak web uygulamaları üzerinde çalıştım."
-        }
-      }
-    },
-    "interests": {
-      "title": "İlgi Alanları",
-      "items": {
-        "gamedev": {
-          "name": "Oyun Geliştirme",
-          "description": "Unity ile hyper-casual mobil oyunlar geliştirdim; oynanış, fizik, animasyon ve mobil UI/UX üzerine çalıştım."
-        },
-        "webdev": {
-          "name": "Web Geliştirme",
-          "description": "En son teknolojiler ve en iyi uygulamalarla modern, ölçeklenebilir web uygulamaları geliştirme."
-        },
-        "mobiledev": {
-          "name": "Mobil Geliştirme",
-          "description": "React Native ve Expo ile çapraz platform mobil uygulamalar geliştirme, performans ve kullanıcı deneyimine odaklanma."
-        },
-        "gaming": {
-          "name": "Oyun Oynama",
-          "description": "Video oyunları oynamaya ve yeni oyunları keşfetmeye tutkulu."
-        },
-        "movies": {
-          "name": "Film ve Diziler",
-          "description": "Film ve dizi hayranıyım. İçerikleri takip etmek ve tartışmak için sosyal bir inceleme platformu olan Moview'i oluşturdum."
-        },
-        "learning": {
-          "name": "Yeni Teknolojiler Öğrenme",
-          "description": "Yeni teknolojileri keşfetmeye, sistem verimliliğini artırmaya ve endüstri trendleriyle güncel kalmaya her zaman istekli."
-        }
-      }
+    "skillGroups": {
+      "web": "Web",
+      "mobile": "Mobil",
+      "server": "Backend",
+      "tools": "Araçlar"
     },
     "languages": {
-      "title": "Diller",
-      "items": {
-        "turkish": {
-          "language": "Türkçe",
-          "level": "Ana Dil"
-        },
-        "english": {
-          "language": "İngilizce",
-          "level": "İleri Seviye"
-        },
-        "french": {
-          "language": "Fransızca",
-          "level": "İleri Seviye"
-        }
-      }
+      "tr": "Türkçe",
+      "en": "İngilizce",
+      "fr": "Fransızca",
+      "native": "ana dil"
     }
   },
   "contact": {
-    "title": "İletişime Geçin",
-    "subtitle": "Birlikte çalışalım",
-    "description": "Her zaman yeni fırsatlar ve heyecan verici projelerle ilgileniyorum. Çekinmeden iletişime geçin!",
-    "form": {
-      "name": "İsim",
-      "email": "E-posta",
-      "subject": "Konu",
-      "message": "Mesaj",
-      "send": "Mesaj Gönder",
-      "sending": "Gönderiliyor...",
-      "success": "Mesaj başarıyla gönderildi!",
-      "error": "Mesaj gönderilemedi. Lütfen tekrar deneyin.",
-      "validation": {
-        "required": "Bu alan zorunludur",
-        "email": "Lütfen geçerli bir e-posta adresi girin"
-      }
-    },
-    "social": {
-      "email": "E-posta",
-      "github": "GitHub",
-      "linkedin": "LinkedIn"
-    },
-    "getInTouch": "İletişime Geç",
-    "contactMe": "Benimle İletişime Geç"
-  },
-  "projects": {
-    "categories": {
-      "all": "Tümü",
-      "web": "Web",
-      "mobile": "Mobil",
-      "backend": "Backend",
-      "desktop": "Masaüstü",
-      "game": "Oyun"
-    },
-    "items": {
-      "moview-app": {
-        "title": "Moview",
-        "description": "Film keşfi, incelemeler ve topluluk etkileşimi için tam özellikli mobil uygulama",
-        "longDescription": "Film, dizi ve anime keşfi için Expo ile geliştirilmiş kapsamlı bir mobil uygulama. Kişiselleştirilmiş öneriler, kullanıcı incelemeleri, puanlamalar, sosyal özellikler ve gerçek zamanlı topluluk etkileşimi içerir. Backend hizmetleri için Firebase ve durum yönetimi için Zustand ile geliştirilmiştir."
-      },
-      "wappi-app": {
-        "title": "Wappi",
-        "description": "Yönetim ve iletişim için kurumsal mobil uygulama",
-        "longDescription": "Workcube Türkiye için React Native kullanılarak geliştirilmiş profesyonel bir mobil uygulama. Gerçek zamanlı mesajlaşma, kullanıcı profilleri, sosyal ağ ve kurumsal düzeyde güvenlik özellikleri içerir. Gerçek zamanlı veri senkronizasyonu ve ölçeklenebilir backend hizmetleri için Firebase ile geliştirilmiştir."
-      },
-      "party-games-bot": {
-        "title": "Party Games Bot",
-        "description": "Çok oyunculu oyunlar ve eğlence ile etkileşimli Discord botu",
-        "longDescription": "Node.js ve Discord.js ile geliştirilmiş, çeşitli çok oyunculu parti oyunları ve eğlence özellikleri sunan zengin özellikli bir Discord botu. Mini oyunlar, bilgi yarışması ve etkileşimli komutlar içerir."
-      },
-      "shutdown-timer": {
-        "title": "Shutdown Timer",
-        "description": "PC kapatma zamanlaması için Python masaüstü uygulaması",
-        "longDescription": "Kullanıcıların otomatik PC kapatma işlemlerini zamanlamasına olanak tanıyan Python masaüstü uygulaması. Zaman seçimi ve geri sayım ekranı ile basit bir GUI içerir."
-      },
-      "otso-game": {
-        "title": "Otso",
-        "description": "BUGLAB Tekmer için Unity oyun demosu",
-        "longDescription": "Sevimli ve basit oyun mekaniği ile Unity oyun demosu. Unity geliştirme becerilerini ve oyun tasarım prensiplerini sergiler."
-      },
-      "felaket-tellali-bot": {
-        "title": "Felaket Tellali Bot",
-        "description": "Afet ve acil durum bilgileri için Discord botu",
-        "longDescription": "Kullanıcılara afet ve acil durum bilgileri sağlayan Discord botu. JavaScript ve Node.js ile geliştirilmiş, gerçek zamanlı güncellemeler ve uyarı sistemleri içerir."
-      }
-    }
+    "title": "İletişim",
+    "text": "Bana en kolay LinkedIn’den ulaşabilirsiniz."
   },
   "notFound": {
-    "title": "404",
-    "message": "Aradığınız sayfa bu boyutta mevcut değil.",
-    "submessage": "Belki de piksel boşluğunda kayboldu?",
-    "returnHome": "Ana Sayfaya Dön"
+    "text": "Aradığınız sayfa bulunamadı.",
+    "home": "Ana sayfaya dön"
   }
 }
