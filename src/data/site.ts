@@ -28,30 +28,28 @@ export interface Project {
 export const projects: Record<AppId, Project> = {
   frames: {
     id: "frames",
-    live: false,
+    live: true,
     tech: ["React Native", "Expo", "Next.js", "TypeScript", "Firebase"],
     shots: [
-      "/images/frames/friends.webp",
       "/images/frames/review.webp",
+      "/images/frames/friends.webp",
       "/images/frames/diary.webp",
       "/images/frames/lists.webp",
     ],
     links: {
       appStore: "https://apps.apple.com/app/id6793526147",
-      googlePlay:
-        "https://play.google.com/store/apps/details?id=com.frames.social",
       web: "https://frames.is",
     },
-    standIns: ["role"],
+    standIns: [],
   },
   wappi: {
     id: "wappi",
     live: true,
-    tech: ["React Native"],
+    tech: ["React Native", "Redux"],
     shots: [
-      "/images/wappi/warehouse.webp",
-      "/images/wappi/requests.webp",
       "/images/wappi/calendar.webp",
+      "/images/wappi/requests.webp",
+      "/images/wappi/warehouse.webp",
       "/images/wappi/directory.webp",
     ],
     links: {
@@ -59,7 +57,7 @@ export const projects: Record<AppId, Project> = {
       googlePlay:
         "https://play.google.com/store/apps/details?id=com.ugilo.workcubewappi",
     },
-    standIns: ["role"],
+    standIns: [],
   },
 };
 
@@ -72,10 +70,10 @@ export function visibleLinks({ live, links }: Project) {
   );
 }
 
-/** `to: null` means it is still going on. */
-export const jobs: { id: JobId; from: string; to: string | null }[] = [
+/** `to: null` means it is still going on. Without `to`, only the start shows. */
+export const jobs: { id: JobId; from: string; to?: string | null }[] = [
   { id: "workcube", from: "2022", to: null },
-  { id: "ytu", from: "2021", to: null },
+  { id: "ytu", from: "2021" },
   { id: "ieee", from: "2021", to: "2024" },
   { id: "saintBenoit", from: "2016", to: "2021" },
 ];

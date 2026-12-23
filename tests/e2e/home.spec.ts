@@ -12,7 +12,7 @@ test.describe("without JavaScript", () => {
     const about = page.locator("#about");
     for (const text of [
       "I’m a full-stack developer at Workcube",
-      "Software developer",
+      "Electrical Engineering",
       "Yıldız Technical University",
       "IEEE YTU",
       "Saint Benoît French High School",
@@ -36,18 +36,17 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("Frames says it is coming, Wappi links to its stores", async ({
-  page,
-}) => {
+test("each app links to where it can be found", async ({ page }) => {
   await page.goto("/en");
-  const frames = page.locator("#w-frames");
-  await expect(frames.getByText("Coming soon")).toBeVisible();
-  await expect(frames.getByRole("link")).toHaveCount(1);
-
-  const wappi = page.locator("#w-wappi");
-  await expect(wappi.getByText("Coming soon")).toHaveCount(0);
-  for (const name of ["App Store", "Google Play"])
-    await expect(wappi.getByRole("link", { name })).toBeVisible();
+  for (const [id, names] of [
+    ["frames", ["App Store", "Website"]],
+    ["wappi", ["App Store", "Google Play"]],
+  ] as const) {
+    const app = page.locator(`#w-${id}`);
+    await expect(app.getByText("Coming soon")).toHaveCount(0);
+    for (const name of names)
+      await expect(app.getByRole("link", { name })).toHaveCount(1);
+  }
 });
 
 test("there is no way for a bot to write", async ({ request }) => {

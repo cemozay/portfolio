@@ -25,11 +25,10 @@ describe.each(Object.entries(files))("%s text", (_, text) => {
     expect(keys(text)).toEqual(keys(en));
   });
 
-  test("is filled in everywhere except the roles Cem still has to write", () => {
+  test("is filled in everywhere", () => {
     const empty = flatten(text)
       .filter(([, v]) => (Array.isArray(v) ? v.some((s) => !s) : !v))
-      .map(([key]) => key)
-      .filter((key) => !/^projects\.\w+\.role$/.test(key));
+      .map(([key]) => key);
     expect(empty).toEqual([]);
   });
 
@@ -75,9 +74,12 @@ test("every screen has its drawing for the phone", () => {
     }
 });
 
-test("Frames has no links until it is live", () => {
-  expect(visibleLinks(projects.frames)).toEqual([]);
-  expect(visibleLinks({ ...projects.frames, live: true })).toHaveLength(3);
+test("a project has no links until it is live", () => {
+  expect(visibleLinks({ ...projects.frames, live: false })).toEqual([]);
+  expect(visibleLinks(projects.frames).map((l) => l.kind)).toEqual([
+    "appStore",
+    "web",
+  ]);
 });
 
 test("Wappi links to both stores", () => {

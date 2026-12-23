@@ -32,30 +32,30 @@
       "web": "Website"
     },
     "frames": {
-      "short": "A social app for film and TV lovers. Rate, review and keep track of what you watch, on iOS, Android and the web.",
+      "short": "A social app for film and TV lovers. Rate, review and keep track of what you watch, on iOS and the web.",
       "screens": [
-        "What your friends are watching.",
-        "Rate and review what you watch.",
-        "A diary of what you’ve watched.",
-        "Your own lists."
+        "Rate it. Review it.",
+        "Better with friends.",
+        "Day by day.",
+        "Rank it your way."
       ],
-      "long": "Keep a diary of everything you watch, make lists, and see what your friends are watching.",
-      "role": ""
+      "long": "Coming from another app? Bring your history over from Letterboxd, Trakt, IMDb or TV Time.",
+      "role": "I started Frames and build it with another developer. In the app, I made sign-in, the import from other services and the data export. I also write most of the website."
     },
     "wappi": {
-      "short": "The mobile app for Workcube, an ERP system. It brings warehouse and HR tasks to your phone, in sync with the main system.",
+      "short": "The mobile app for Workcube, a business management (ERP) system. Warehouse teams use it to handle stock, and employees to request leave and expenses.",
       "screens": [
-        "Receiving, moving and shipping stock.",
-        "Asking for leave, an advance or expenses.",
-        "The day’s events on the calendar.",
-        "Finding a colleague by name or position."
+        "Keep up with events and news.",
+        "Create HR requests.",
+        "Manage warehouse operations.",
+        "Find any colleague quickly."
       ],
-      "long": "Warehouse teams use it to pick shipments, and employees check in by scanning a QR code.",
-      "role": ""
+      "long": "It scans barcodes, prints labels over Bluetooth, and lets employees through the turnstile with a QR code.",
+      "role": "I’ve worked on Wappi since 2024 with a small team at Workcube. I built the HR requests, live notifications and label printing. I also work on receiving goods, lots and delivery notes."
     }
   },
   "about": {
-    "text": "I’m a full-stack developer at Workcube. I joined as an intern in 2022 and never left. I got into programming by making mobile games in Unity, and I still spend most of my free time on video games, films and TV.",
+    "text": "I’m a full-stack developer at Workcube, where I started as an intern in 2022. I learned to code by making mobile games in Unity. I started working as a developer while studying Electrical Engineering at Yıldız Technical University. Outside work, it’s mostly games, films and TV.",
     "experience": "Experience",
     "skills": "Skills",
     "spoken": "Languages",
@@ -63,11 +63,11 @@
     "jobs": {
       "workcube": {
         "name": "Workcube",
-        "role": "Software developer"
+        "role": "Full-stack developer"
       },
       "ytu": {
         "name": "Yıldız Technical University",
-        "role": "BSc in Electrical Engineering"
+        "role": "Electrical Engineering"
       },
       "ieee": {
         "name": "IEEE YTU",

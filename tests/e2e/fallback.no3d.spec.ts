@@ -36,7 +36,7 @@ test("project pages show the phone's picture", async ({ page }) => {
   await expect(page.locator('[data-still="phone-wappi"] img')).toBeVisible();
   // Nothing to press, as there is no phone that could change its screen.
   await expect(
-    page.locator("main ol").getByText("The day’s events on the calendar."),
+    page.locator("main ol").getByText("Keep up with events and news."),
   ).toBeVisible();
   await expect(page.locator("main button")).toHaveCount(0);
 });

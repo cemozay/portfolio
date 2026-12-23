@@ -47,6 +47,7 @@ export default function ProjectPage({ id }: { id: AppId }) {
         <ul className={styles.shots}>
           {shots.map((src, i) => (
             <li key={src}>
+              <p>{lines[i]}</p>
               <Image
                 src={src}
                 alt=""
@@ -54,7 +55,6 @@ export default function ProjectPage({ id }: { id: AppId }) {
                 height={942}
                 sizes="(max-width: 760px) 60vw, 300px"
               />
-              <p>{lines[i]}</p>
             </li>
           ))}
         </ul>

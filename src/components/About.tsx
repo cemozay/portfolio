@@ -43,7 +43,9 @@ export default function About() {
               {jobs.map(({ id, from, to }) => (
                 <li key={id}>
                   <b>{t(`jobs.${id}.name`)}</b>
-                  <time>{`${from} – ${to ?? t("now")}`}</time>
+                  <time>
+                    {to === undefined ? from : `${from} – ${to ?? t("now")}`}
+                  </time>
                   <span>{t(`jobs.${id}.role`)}</span>
                 </li>
               ))}

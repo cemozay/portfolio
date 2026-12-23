@@ -33,11 +33,14 @@ test("an unknown project is not found, in the visitor's language", async ({
   await expect(page.getByText("Aradığınız sayfa bulunamadı.")).toBeVisible();
 });
 
-test("a role that isn't written yet leaves no empty heading", async ({
-  page,
-}) => {
-  await page.goto("/en/work/wappi");
-  await expect(page.getByText("My role")).toHaveCount(0);
+test("each project's page says what the role was", async ({ page }) => {
+  for (const [address, heading] of [
+    ["/en/work/frames", "My role"],
+    ["/tr/work/wappi", "Projedeki rolüm"],
+  ]) {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  }
 });
 
 test("a line on a project's page brings up its screen on the phone", async ({
@@ -46,7 +49,7 @@ test("a line on a project's page brings up its screen on the phone", async ({
   await page.goto("/en/work/frames");
   const canvas = page.locator("[data-scene] > canvas");
   await expect(canvas).toHaveAttribute("data-screen", "0", { timeout: 12_000 });
-  const diary = page.getByRole("button", { name: /diary/ });
+  const diary = page.getByRole("button", { name: "Day by day." });
   await expect(diary).toHaveAttribute("aria-pressed", "false");
   await diary.click();
   await expect(canvas).toHaveAttribute("data-screen", "2");
