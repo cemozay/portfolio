@@ -51,19 +51,23 @@
         "Find any colleague quickly."
       ],
       "long": "HR requests, warehouse operations, company news and the staff directory, all in one app. Its modules can be adapted to how each company works.",
-      "role": "I built Wappi with a small team at Workcube. I still work on it as a freelancer, adapting its modules to what companies ask for."
+      "role": "I work on Wappi with a small team at Ugilo. I’m on the core team and have worked on more than half of its modules."
     }
   },
   "about": {
-    "text": "I’m a full-stack developer and the co-founder of Frames, a social app for movies and TV. I got into programming by making mobile games in Unity, and started working while studying Electrical Engineering at Yıldız Technical University. I joined Workcube as an intern in 2022 and left in 2026 as a full-stack developer. I still do freelance work on its mobile app, Wappi. When I’m not working, I’m usually playing games or watching movies and shows.",
+    "text": "I’m a full-stack developer and the co-founder of Frames, a social app for movies and TV. I got into programming by making mobile games in Unity, and started working while studying Electrical Engineering at Yıldız Technical University. I joined Workcube as an intern in 2022 and left in 2026 as a full-stack developer. Since 2024 I’ve been working with Ugilo on Wappi, Workcube’s mobile app. When I’m not working, I’m usually playing games or watching movies and shows.",
     "experience": "Experience",
     "skills": "Skills",
     "spoken": "Languages",
     "now": "present",
     "jobs": {
+      "ugilo": {
+        "name": "Ugilo",
+        "role": "Full-stack developer. Wappi’s iOS and Android app, and its backend."
+      },
       "workcube": {
         "name": "Workcube",
-        "role": "Intern, then developer, then full-stack developer"
+        "role": "Intern, then developer, then full-stack developer. Integrations, data synchronization between systems, and databases. We also laid the groundwork for Wappi here."
       },
       "ytu": {
         "name": "Yıldız Technical University",

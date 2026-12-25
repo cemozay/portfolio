@@ -51,19 +51,23 @@
         "Hızlıca kurum rehberine ulaş."
       ],
       "long": "İnsan kaynakları talepleri, depo işlemleri, duyurular ve kurum rehberi tek uygulamada. Modülleri her şirketin çalışma biçimine göre geliştirilebiliyor.",
-      "role": "Wappi’yi Workcube’de küçük bir ekiple geliştirdik. Bugün de freelance olarak, şirketlerin isteklerine göre modüllerini geliştiriyorum."
+      "role": "Wappi’yi Ugilo’da küçük bir ekiple geliştiriyoruz. Çekirdek ekipteyim, modüllerin yarısından fazlasında çalıştım."
     }
   },
   "about": {
-    "text": "Full-stack geliştiriciyim ve Frames’in kurucu ortağıyım. Yazılıma Unity ile mobil oyunlar yaparak başladım, Yıldız Teknik Üniversitesi’nde Elektrik Mühendisliği okurken de çalışmaya başladım. 2022’de Workcube’e stajyer olarak girdim, 2026’da full-stack geliştirici olarak ayrıldım. Workcube’ün mobil uygulaması Wappi’yi freelance olarak geliştirmeye devam ediyorum. Çalışmadığım zamanlarda oyun oynuyor, film ve dizi izliyorum.",
+    "text": "Full-stack geliştiriciyim ve Frames’in kurucu ortağıyım. Yazılıma Unity ile mobil oyunlar yaparak başladım, Yıldız Teknik Üniversitesi’nde Elektrik Mühendisliği okurken de çalışmaya başladım. 2022’de Workcube’e stajyer olarak girdim, 2026’da full-stack geliştirici olarak ayrıldım. 2024’ten beri Ugilo ile Workcube’ün mobil uygulaması Wappi üzerinde çalışıyorum. Çalışmadığım zamanlarda oyun oynuyor, film ve dizi izliyorum.",
     "experience": "Deneyim",
     "skills": "Yetkinlikler",
     "spoken": "Diller",
     "now": "halen",
     "jobs": {
+      "ugilo": {
+        "name": "Ugilo",
+        "role": "Full-stack geliştirici. Wappi’nin iOS ve Android uygulaması ile backend’i."
+      },
       "workcube": {
         "name": "Workcube",
-        "role": "Stajyer, geliştirici, ardından full-stack geliştirici"
+        "role": "Stajyer, geliştirici, ardından full-stack geliştirici. Entegrasyonlar, sistemler arası veri senkronizasyonu ve veritabanları. Wappi’nin temelini de ekiple burada attık."
       },
       "ytu": {
         "name": "Yıldız Teknik Üniversitesi",
