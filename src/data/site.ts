@@ -2,7 +2,8 @@
 // matched by id.
 
 export type AppId = "frames" | "wappi";
-export type JobId = "ugilo" | "workcube" | "ytu" | "ieee" | "saintBenoit";
+export type JobId =
+  "frames" | "ugilo" | "workcube" | "ytu" | "ieee" | "saintBenoit";
 export type LinkKind = "appStore" | "googlePlay" | "web";
 
 export const site = {
@@ -74,6 +75,7 @@ export function visibleLinks({ live, links }: Project) {
 
 /** `to: null` means it is still going on. */
 export const jobs: { id: JobId; from: string; to: string | null }[] = [
+  { id: "frames", from: "2023", to: null },
   { id: "ugilo", from: "2024", to: null },
   { id: "workcube", from: "2022", to: "2026" },
   { id: "ytu", from: "2021", to: "2025" },
