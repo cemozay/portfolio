@@ -32,14 +32,14 @@
       "web": "Website"
     },
     "frames": {
-      "short": "A social app for film and TV lovers. Rate, review and keep track of what you watch, on iOS and the web.",
+      "short": "A social app for film and TV lovers. Rate, review and keep track of what you watch, on iOS, Android and the web.",
       "screens": [
         "Rate it. Review it.",
         "Better with friends.",
         "Day by day.",
         "Rank it your way."
       ],
-      "long": "Coming from another app? Bring your history over from Letterboxd, Trakt, IMDb or TV Time.",
+      "long": "Coming from another app? Import your watch history from its export file. You can also download all your data anytime.",
       "role": "I started Frames and build it with another developer. In the app, I made sign-in, the import from other services and the data export. I also write most of the website."
     },
     "wappi": {

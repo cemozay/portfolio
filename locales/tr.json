@@ -32,14 +32,14 @@
       "web": "Web sitesi"
     },
     "frames": {
-      "short": "Film ve dizi severler için sosyal bir uygulama. İzlediklerini puanla, yorumla, takip et. iOS’te ve web’de.",
+      "short": "Film ve dizi severler için sosyal bir uygulama. İzlediklerini puanla, yorumla, takip et. iOS, Android ve web’de.",
       "screens": [
         "Puanla. İncele.",
         "Arkadaşlarla daha güzel.",
         "Gün be gün.",
         "İstediğin gibi sırala."
       ],
-      "long": "Başka bir uygulamadan mı geliyorsun? Letterboxd, Trakt, IMDb veya TV Time geçmişini Frames’e taşı.",
+      "long": "Başka bir uygulamadan mı geliyorsun? İzleme geçmişini o uygulamadan aldığın dosyayla Frames’e aktar. Tüm verilerini de istediğin zaman indirebilirsin.",
       "role": "Frames’i ben başlattım, iki kişi geliştiriyoruz. Uygulamada giriş sistemini, diğer servislerden veri aktarmayı ve verileri dışa aktarmayı ben yaptım. Web sitesinin büyük kısmını da ben yazıyorum."
     },
     "wappi": {

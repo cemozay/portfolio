@@ -78,6 +78,7 @@ test("a project has no links until it is live", () => {
   expect(visibleLinks({ ...projects.frames, live: false })).toEqual([]);
   expect(visibleLinks(projects.frames).map((l) => l.kind)).toEqual([
     "appStore",
+    "googlePlay",
     "web",
   ]);
 });

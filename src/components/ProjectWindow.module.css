@@ -48,4 +48,10 @@
   .tech {
     display: none;
   }
+
+  /* The key and three links in two rows, not three. */
+  .links {
+    font-size: 0.875rem;
+    gap: 0.25rem 0.75rem;
+  }
 }

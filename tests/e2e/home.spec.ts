@@ -39,7 +39,7 @@ test.describe("without JavaScript", () => {
 test("each app links to where it can be found", async ({ page }) => {
   await page.goto("/en");
   for (const [id, names] of [
-    ["frames", ["App Store", "Website"]],
+    ["frames", ["App Store", "Google Play", "Website"]],
     ["wappi", ["App Store", "Google Play"]],
   ] as const) {
     const app = page.locator(`#w-${id}`);

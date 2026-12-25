@@ -38,6 +38,8 @@ export const projects: Record<AppId, Project> = {
     ],
     links: {
       appStore: "https://apps.apple.com/app/id6793526147",
+      googlePlay:
+        "https://play.google.com/store/apps/details?id=com.frames.social",
       web: "https://frames.is",
     },
     standIns: [],
