@@ -61,6 +61,10 @@
     "spoken": "Languages",
     "now": "present",
     "jobs": {
+      "frames": {
+        "name": "Frames",
+        "role": "Co-founder. The iOS and Android app, the website and the backend."
+      },
       "ugilo": {
         "name": "Ugilo",
         "role": "Full-stack developer. Wappi’s iOS and Android app, and its backend."

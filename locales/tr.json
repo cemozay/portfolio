@@ -61,6 +61,10 @@
     "spoken": "Diller",
     "now": "halen",
     "jobs": {
+      "frames": {
+        "name": "Frames",
+        "role": "Kurucu ortak. iOS ve Android uygulaması, web sitesi ve backend’i."
+      },
       "ugilo": {
         "name": "Ugilo",
         "role": "Full-stack geliştirici. Wappi’nin iOS ve Android uygulaması ile backend’i."
