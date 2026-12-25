@@ -2,8 +2,14 @@ import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
 const text = {
-  en: { frames: "A social app for film", wappi: "The mobile app for Workcube" },
-  tr: { frames: "Film ve dizi severler", wappi: "Workcube ERP’nin mobil" },
+  en: {
+    frames: "A diary for the movies",
+    wappi: "The mobile app for Workcube",
+  },
+  tr: {
+    frames: "İzlediğin filmlerin ve dizilerin günlüğü",
+    wappi: "Workcube ERP’nin mobil",
+  },
 };
 
 for (const [locale, projects] of Object.entries(text))

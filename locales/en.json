@@ -32,30 +32,30 @@
       "web": "Website"
     },
     "frames": {
-      "short": "A social app for film and TV lovers. Rate, review and keep track of what you watch, on iOS, Android and the web.",
+      "short": "A diary for the movies and shows you watch, and a social feed of what your friends are watching.",
       "screens": [
         "Rate it. Review it.",
         "Better with friends.",
         "Day by day.",
         "Rank it your way."
       ],
-      "long": "Coming from another app? Import your watch history from its export file. You can also download all your data anytime.",
-      "role": "I started Frames and build it with another developer. In the app, I made sign-in, the import from other services and the data export. I also write most of the website."
+      "long": "Log everything you watch, rate it, write about it, and keep a profile that actually looks like your taste. On iOS, Android and the web.",
+      "role": "I co-founded Frames. Two of us took it from an idea to the App Store and Google Play."
     },
     "wappi": {
-      "short": "The mobile app for Workcube, a business management (ERP) system. Warehouse teams use it to handle stock, and employees to request leave and expenses.",
+      "short": "The mobile app for Workcube, a business management (ERP) system. Everything you do in Workcube shows up in the app right away.",
       "screens": [
         "Keep up with events and news.",
         "Create HR requests.",
         "Manage warehouse operations.",
         "Find any colleague quickly."
       ],
-      "long": "It scans barcodes, prints labels over Bluetooth, and lets employees through the turnstile with a QR code.",
-      "role": "I’ve worked on Wappi since 2024, first with a small team at Workcube and now part-time. I built the HR requests, live notifications and label printing. I also work on receiving goods, lots and delivery notes."
+      "long": "HR requests, warehouse operations, company news and the staff directory, all in one app. Its modules can be adapted to how each company works.",
+      "role": "I built Wappi with a small team at Workcube. I still work on it as a freelancer, adapting its modules to what companies ask for."
     }
   },
   "about": {
-    "text": "I’m a full-stack developer, now building Frames and working part-time on Wappi. From 2022 to 2026 I was at Workcube, where I started as an intern and left as a full-stack developer. I learned to code by making mobile games in Unity. I started working as a developer while studying Electrical Engineering at Yıldız Technical University. Outside work, it’s mostly games, films and TV.",
+    "text": "I’m a full-stack developer and the co-founder of Frames, a social app for movies and TV. I got into programming by making mobile games in Unity, and started working while studying Electrical Engineering at Yıldız Technical University. I joined Workcube as an intern in 2022 and left in 2026 as a full-stack developer. I still do freelance work on its mobile app, Wappi. When I’m not working, I’m usually playing games or watching movies and shows.",
     "experience": "Experience",
     "skills": "Skills",
     "spoken": "Languages",
