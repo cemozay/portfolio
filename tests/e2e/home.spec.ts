@@ -6,12 +6,12 @@ test.describe("without JavaScript", () => {
   test("everything can be read", async ({ page }) => {
     await page.goto("/en");
     const work = page.locator("#work");
-    await expect(work.getByText("A social app for film")).toBeVisible();
+    await expect(work.getByText("A diary for the movies")).toBeVisible();
     await expect(work.getByText("The mobile app for Workcube")).toBeVisible();
 
     const about = page.locator("#about");
     for (const text of [
-      "I’m a full-stack developer, now building Frames",
+      "I’m a full-stack developer and the co-founder of Frames",
       "2021 – 2025",
       "Yıldız Technical University",
       "IEEE YTU",
@@ -19,7 +19,6 @@ test.describe("without JavaScript", () => {
       "2022 – 2026",
       "2016 – 2021",
       "PostgreSQL",
-      "ColdFusion",
       "French",
     ])
       await expect(about.getByText(text).first()).toBeVisible();
@@ -39,7 +38,7 @@ test.describe("without JavaScript", () => {
 test("each app links to where it can be found", async ({ page }) => {
   await page.goto("/en");
   for (const [id, names] of [
-    ["frames", ["App Store", "Website"]],
+    ["frames", ["App Store", "Google Play", "Website"]],
     ["wappi", ["App Store", "Google Play"]],
   ] as const) {
     const app = page.locator(`#w-${id}`);

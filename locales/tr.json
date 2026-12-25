@@ -32,30 +32,30 @@
       "web": "Web sitesi"
     },
     "frames": {
-      "short": "Film ve dizi severler için sosyal bir uygulama. İzlediklerini puanla, yorumla, takip et. iOS’te ve web’de.",
+      "short": "İzlediğin filmlerin ve dizilerin günlüğü, arkadaşlarının ne izlediğini gösteren sosyal bir akış.",
       "screens": [
         "Puanla. İncele.",
         "Arkadaşlarla daha güzel.",
         "Gün be gün.",
         "İstediğin gibi sırala."
       ],
-      "long": "Başka bir uygulamadan mı geliyorsun? Letterboxd, Trakt, IMDb veya TV Time geçmişini Frames’e taşı.",
-      "role": "Frames’i ben başlattım, iki kişi geliştiriyoruz. Uygulamada giriş sistemini, diğer servislerden veri aktarmayı ve verileri dışa aktarmayı ben yaptım. Web sitesinin büyük kısmını da ben yazıyorum."
+      "long": "İzlediğin her şeyi kaydet, puanla, üzerine yaz ve zevkini gerçekten yansıtan bir profil oluştur. iOS, Android ve web’de.",
+      "role": "Frames’in kurucu ortağıyım. Fikirden App Store ve Google Play’e kadar her aşamasını iki kişi yaptık."
     },
     "wappi": {
-      "short": "Workcube ERP’nin mobil uygulaması. Depo ekipleri stok işlemlerini, çalışanlar izin ve harcama taleplerini telefondan yapıyor.",
+      "short": "Workcube ERP’nin mobil uygulaması. Workcube’de yapılan her işlem anında uygulamada görünür.",
       "screens": [
         "Olay ve duyurulardan haberdar ol.",
         "İnsan kaynakları taleplerini oluştur.",
         "Depo hareketlerini yönet.",
         "Hızlıca kurum rehberine ulaş."
       ],
-      "long": "Barkod okuyor, Bluetooth ile etiket basıyor, çalışanlar turnikeden QR kodla geçiyor.",
-      "role": "2024’ten beri Wappi üzerinde çalışıyorum: önce Workcube’de küçük bir ekiple, şimdi yarı zamanlı. İnsan kaynakları taleplerini, anlık bildirimleri ve etiket yazdırmayı ben geliştirdim. Mal kabul, lot ve irsaliye işlemlerinde de çalışıyorum."
+      "long": "İnsan kaynakları talepleri, depo işlemleri, duyurular ve kurum rehberi tek uygulamada. Modülleri her şirketin çalışma biçimine göre geliştirilebiliyor.",
+      "role": "Wappi’yi Workcube’de küçük bir ekiple geliştirdik. Bugün de freelance olarak, şirketlerin isteklerine göre modüllerini geliştiriyorum."
     }
   },
   "about": {
-    "text": "Full-stack geliştiriciyim. Şu sıralar Frames’i geliştiriyor, yarı zamanlı olarak da Wappi üzerinde çalışıyorum. 2022’den 2026’ya kadar Workcube’deydim. Stajyer olarak başladım, full-stack geliştirici olarak ayrıldım. Yazılıma Unity ile mobil oyunlar yaparak girdim. Yıldız Teknik Üniversitesi’nde Elektrik Mühendisliği okurken çalışmaya başladım. İş dışında oyun oynuyor, film ve dizi izliyorum.",
+    "text": "Full-stack geliştiriciyim ve Frames’in kurucu ortağıyım. Yazılıma Unity ile mobil oyunlar yaparak başladım, Yıldız Teknik Üniversitesi’nde Elektrik Mühendisliği okurken de çalışmaya başladım. 2022’de Workcube’e stajyer olarak girdim, 2026’da full-stack geliştirici olarak ayrıldım. Workcube’ün mobil uygulaması Wappi’yi freelance olarak geliştirmeye devam ediyorum. Çalışmadığım zamanlarda oyun oynuyor, film ve dizi izliyorum.",
     "experience": "Deneyim",
     "skills": "Yetkinlikler",
     "spoken": "Diller",

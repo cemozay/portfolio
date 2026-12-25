@@ -38,6 +38,8 @@ export const projects: Record<AppId, Project> = {
     ],
     links: {
       appStore: "https://apps.apple.com/app/id6793526147",
+      googlePlay:
+        "https://play.google.com/store/apps/details?id=com.frames.social",
       web: "https://frames.is",
     },
     standIns: [],
@@ -86,22 +88,31 @@ export const skills: Record<
   web: {
     React: ["frames"],
     "Next.js": ["frames"],
-    "Vue.js": ["workcube"],
     TypeScript: ["frames"],
+    "Tailwind CSS": ["frames"],
+    "TanStack Query": ["frames"],
   },
   mobile: {
     "React Native": ["frames", "wappi"],
-    Expo: ["frames"],
-    Unity: ["ieee"],
+    Expo: ["frames", "wappi"],
+    Reanimated: ["frames", "wappi"],
+    Zustand: ["frames"],
+    Redux: ["wappi"],
   },
   server: {
     "Node.js": ["frames"],
     Firebase: ["frames"],
-    PostgreSQL: ["workcube"],
-    MSSQL: ["workcube"],
-    ColdFusion: ["workcube"],
+    PostgreSQL: ["workcube", "wappi"],
+    MSSQL: ["workcube", "wappi"],
   },
-  tools: { Git: ["frames", "wappi"] },
+  tools: {
+    Git: ["frames", "wappi"],
+    "GitHub Actions": ["frames"],
+    EAS: ["frames"],
+    Vercel: ["frames"],
+    Sentry: ["frames"],
+    PostHog: ["frames"],
+  },
 };
 
 export const spoken: {
